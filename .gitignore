@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+.env
+.env.*
+appsettings.Local.json
+secrets.json
+TestResults/
+.DS_Store
+.claude/settings.local.json

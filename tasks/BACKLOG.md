@@ -1,0 +1,34 @@
+# Backlog
+
+Work one slice at a time. Check a box only when tests pass and the slice is committed.
+
+## Setup (before slice 1)
+- [ ] git init, first commit of this scaffold
+- [ ] Spec Kit initialized for Claude Code (follow its README), with SPEC.md as the starting input
+- [ ] Confirm which Gherkin runner is current for .NET (Reqnroll is the expected choice) before adding it
+
+## Slice 1: core service
+- [ ] Solution and projects under src/ and tests/
+- [ ] Short code generator (consonant-only alphabet, blocklist, crypto RNG) with unit tests
+- [ ] POST /links, GET /{code}, GET /links/{code}/stats
+- [ ] URL validation and SSRF guard with unit tests
+- [ ] Rate limiting, health endpoint, problem-details errors, structured logging
+- [ ] SQL Server (Docker) with EF Core and a unique index on the code
+- [ ] Cosmos DB emulator for click events
+- [ ] docker-compose.yml, GitHub Actions workflow (build, test, format check)
+- [ ] features/links.feature passing
+
+## Slice 2: the agent
+- [ ] Agent interface and Anthropic implementation (model name from config)
+- [ ] fetch_page_summary tool behind the SSRF guard (timeout, size cap)
+- [ ] Structured verdict: allow, review, block
+- [ ] Pending state, approve and reject endpoints
+- [ ] Store each decision with prompt version, model, latency
+- [ ] features/agent-review.feature passing
+
+## Slice 3: evals and polish
+- [ ] Eval runner (separate command, not part of normal tests) and pass-rate report
+- [ ] Prompt-injection cases pass
+- [ ] README rewritten, architecture diagram, "How I built this with Claude Code"
+- [ ] 3 to 5 decision notes in docs/adr
+- [ ] Stop. No day 4 features.
