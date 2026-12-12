@@ -18,7 +18,8 @@ Specify, plan, tasks, tests, build, review, release. One slice at a time. Use /s
 - The agent never publishes a risky link on its own. A person approves.
 - Model name, API key and connection strings come from configuration. Nothing hard-coded.
 - Do not claim anything in the README that the code does not do.
-- Commit per slice, only when Jamey says so.
+- main is protected. Never edit, add, delete, commit or push on main. Work on a branch and merge through a pull request. Never bypass the hooks in .githooks/ or .claude/hooks/ (no --no-verify).
+- Commit per slice, only when Jamey says so or runs /save.
 - Always commit as the identity in `git config user.email`. Check it before every commit. If it is not set, stop and ask Jamey to set it. Never set it, guess it or override the author.
 
 ## When unsure

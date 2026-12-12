@@ -1,0 +1,6 @@
+#!/bin/sh
+# Warn after switching to main. The third argument is 1 for a branch switch and 0 for a file checkout.
+if [ "$3" = "1" ] && [ "$(git symbolic-ref --quiet --short HEAD)" = "main" ]; then
+  echo "WARNING: you are on main, which is protected. Make a branch before changing anything: git switch -c <name>" >&2
+fi
+exit 0

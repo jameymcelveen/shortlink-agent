@@ -1,0 +1,17 @@
+#!/bin/sh
+# Refuse any push made while on main, and any push from any branch that would update main.
+blocked() {
+  echo "BLOCKED: $1 Push a branch and open a pull request." >&2
+  exit 1
+}
+
+if [ "$(git symbolic-ref --quiet --short HEAD)" = "main" ]; then
+  blocked "you are on main."
+fi
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    blocked "this push would change main."
+  fi
+done
+exit 0
