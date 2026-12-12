@@ -13,7 +13,7 @@ Specify, plan, tasks, tests, build, review, release. One slice at a time. Use /s
 - Scenarios and failing tests first. Features live in features/, unit tests in tests/.
 - Keep to the stack in SPEC.md. Ask before adding any package.
 - Nullable on, warnings are errors, analyzers on. dotnet build, dotnet test and dotnet format --verify-no-changes must pass before you say a slice is done.
-- Never read .env files, never print secrets, never push, never call outside services other than the model API the agent is configured for.
+- Never read .env files, never print secrets, never push unless Jamey runs /publish, never call outside services other than the model API the agent is configured for.
 - Every outbound fetch goes through the SSRF guard.
 - The agent never publishes a risky link on its own. A person approves.
 - Model name, API key and connection strings come from configuration. Nothing hard-coded.
