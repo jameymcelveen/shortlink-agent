@@ -32,6 +32,10 @@ OPENAI_MODEL_VERSION="${OPENAI_MODEL_VERSION:-2026-03-17}"
 OPENAI_SKU="${OPENAI_SKU:-GlobalStandard}"   # DataZoneStandard keeps processing in the US
 OPENAI_CAPACITY="${OPENAI_CAPACITY:-10}"      # thousands of tokens per minute; a hard spend brake
 
+# Azure SQL regions to try, in order. East US 2 sometimes refuses new SQL servers.
+# The API reaches SQL across regions; the extra latency is a few milliseconds.
+SQL_REGIONS="${SQL_REGIONS:-centralus eastus westus3 southcentralus northcentralus eastus2}"
+
 COSMOS_MODE="${COSMOS_MODE:-free}"            # free (one per subscription) or serverless
 BUDGET_AMOUNT="${BUDGET_AMOUNT:-30}"          # US dollars per month
 LOG_DAILY_CAP_GB="${LOG_DAILY_CAP_GB:-0.2}"
@@ -254,10 +258,25 @@ create_sql() {
         fi
     else
         password="Sl-$(openssl rand -hex 20)A"
-        az sql server create -g "$RG" -n "$SQL_SERVER" -l "$LOCATION" \
-            --admin-user "$SQL_ADMIN" --admin-password "$password" --minimal-tls-version 1.2 -o none
+        # Some regions stop taking new SQL servers for a while, so try each region in turn.
+        local region err created=""
+        for region in $SQL_REGIONS; do
+            if err=$(az sql server create -g "$RG" -n "$SQL_SERVER" -l "$region" \
+                --admin-user "$SQL_ADMIN" --admin-password "$password" --minimal-tls-version 1.2 \
+                --only-show-errors -o none 2>&1); then
+                created="$region"
+                break
+            fi
+            case "$err" in
+                *RegionDoesNotAllowProvisioning*|*ProvisioningDisabled*|*"not accepting creation"*)
+                    printf '    %s is not taking new SQL servers right now, trying the next region\n' "$region"
+                    ;;
+                *) die "SQL server create failed in $region: $err" ;;
+            esac
+        done
+        [ -n "$created" ] || die "No region in SQL_REGIONS ($SQL_REGIONS) took a new SQL server. Set SQL_REGIONS to other US regions and run again."
         kv_set sql-admin-password "$password"
-        ok "$SQL_SERVER"
+        ok "$SQL_SERVER in $created"
     fi
 
     # Container Apps on the consumption plan have no fixed outbound address,

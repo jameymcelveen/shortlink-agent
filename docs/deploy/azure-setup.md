@@ -25,7 +25,7 @@ The script does the heavy lifting: [`infra/azure/setup.sh`](../../infra/azure/se
    GitHub Actions signs in with OIDC (no stored password) and deploys.
 ```
 
-Everything lives in one resource group, `rg-shortlink`, in **East US 2**. Deleting that group removes all of it.
+Everything lives in one resource group, `rg-shortlink`, in **East US 2**, except Azure SQL, which goes to the first region in `SQL_REGIONS` that accepts it (Central US by default). Deleting that group removes all of it.
 
 | Piece | Azure resource | Tier | Rough monthly cost |
 |---|---|---|---|
@@ -93,6 +93,7 @@ It takes 15 to 25 minutes, mostly Cosmos DB and the Container Apps environment. 
 | Variable | Default | When to change it |
 |---|---|---|
 | `LOCATION` | `eastus2` | Quota or capacity trouble |
+| `SQL_REGIONS` | `centralus eastus westus3 southcentralus northcentralus eastus2` | Regions tried in order for Azure SQL. East US 2 sometimes refuses new SQL servers, so SQL can live in a neighbouring region. The extra latency is a few milliseconds. |
 | `COSMOS_MODE` | `free` | You already used the one free Cosmos account in this subscription: use `serverless` |
 | `OPENAI_MODEL`, `OPENAI_MODEL_VERSION` | `gpt-5.4-mini`, `2026-03-17` | Quota, or you want a different model |
 | `BUDGET_AMOUNT` | `30` | |
