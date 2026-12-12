@@ -3,11 +3,13 @@
 Work one slice at a time. Check a box only when tests pass and the slice is committed.
 
 ## Setup (before slice 1)
-- [ ] git init, first commit of this scaffold
-- [ ] Spec Kit initialized for Claude Code (follow its README), with SPEC.md as the starting input
-- [ ] Confirm which Gherkin runner is current for .NET (Reqnroll is the expected choice) before adding it
+
+- [x] git init, first commit of this scaffold
+- [x] Spec Kit initialized for Claude Code (follow its README), with SPEC.md as the starting input
+- [x] Confirm which Gherkin runner is current for .NET (Reqnroll is the expected choice) before adding it
 
 ## Slice 1: core service
+
 - [ ] Solution and projects under src/ and tests/
 - [ ] Short code generator (consonant-only alphabet, blocklist, crypto RNG) with unit tests
 - [ ] POST /links, GET /{code}, GET /links/{code}/stats
@@ -19,6 +21,7 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 - [ ] features/links.feature passing
 
 ## Slice 2: the agent
+
 - [ ] Agent interface and Anthropic implementation (model name from config)
 - [ ] fetch_page_summary tool behind the SSRF guard (timeout, size cap)
 - [ ] Structured verdict: allow, review, block
@@ -27,6 +30,7 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 - [ ] features/agent-review.feature passing
 
 ## Slice 3: evals and polish
+
 - [ ] Eval runner (separate command, not part of normal tests) and pass-rate report
 - [ ] Prompt-injection cases pass
 - [ ] README rewritten, architecture diagram, "How I built this with Claude Code"
@@ -34,6 +38,7 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 - [ ] Stop. No day 4 features.
 
 ## Guardrails (add once the solution exists)
+
 - [ ] Claude Code hook: after an edit to a .cs file, run dotnet format on the project so style never drifts
 - [ ] Architecture tests (layering rules) so the code patterns are enforced, not just written down
 - [ ] Optional analyzers beyond the built-in ones (verify current packages before adding)

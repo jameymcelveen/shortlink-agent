@@ -19,6 +19,7 @@ Specify, plan, tasks, tests, build, review, release. One slice at a time. Use /s
 - Model name, API key and connection strings come from configuration. Nothing hard-coded.
 - Do not claim anything in the README that the code does not do.
 - Commit per slice, only when Jamey says so.
+- Always commit as the identity in `git config user.email`. Check it before every commit. If it is not set, stop and ask Jamey to set it. Never set it, guess it or override the author.
 
 ## When unsure
 Stop and ask Jamey one short question.
