@@ -10,3 +10,8 @@ secrets.json
 TestResults/
 .DS_Store
 .claude/settings.local.json
+
+# Certificates and keys never go in the repo
+*.pfx
+*.pem
+*.key

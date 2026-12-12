@@ -1,0 +1,290 @@
+# Setting up Azure for shortlink-agent
+
+A walkthrough for Jamey. You run every command yourself, on your Mac, with the Azure CLI. Nothing here was run against Azure by Claude, so the first run is the real test. Lines marked **(guess)** are my best reading of the docs and are worth checking as you go.
+
+The script does the heavy lifting: [`infra/azure/setup.sh`](../../infra/azure/setup.sh). It is safe to run again. Every step checks whether the thing exists before it creates it, and it never prints a secret.
+
+## What you end up with
+
+```
+                     Cloudflare (jamey.co)                        Vercel DNS (jameymcelveen.com)
+              US-only rule, rate limit, TLS at the edge                     DNS only
+                 |                            |                                |
+      lnk.jamey.co (API, short links)   agents-for-good.jamey.co     agents-for-good.jameymcelveen.com
+                 |                            |                                |
+                 v                            +---------------+----------------+
+    Azure Container Apps (scale to zero)                      v
+      .NET API, managed identity              Azure Static Web Apps (Free)
+        |        |         |       |            SKY UX Angular UI
+        v        v         v       v
+   Azure SQL  Cosmos DB  Azure    Key Vault
+   (free)     (free)     OpenAI   (connection strings)
+        \        |        /
+         Log Analytics + Application Insights
+
+   GitHub Actions signs in with OIDC (no stored password) and deploys.
+```
+
+Everything lives in one resource group, `rg-shortlink`, in **East US 2**. Deleting that group removes all of it.
+
+| Piece | Azure resource | Tier | Rough monthly cost |
+|---|---|---|---|
+| API | Container Apps, consumption plan, 0 to 2 replicas | Free monthly grant covers a demo | $0 |
+| UI | Static Web Apps | Free (2 custom domains) | $0 |
+| Links and approvals | Azure SQL Database | Free offer: 100,000 vCore seconds and 32 GB a month, pauses at the limit | $0 |
+| Click events | Cosmos DB | Free tier: 1000 RU/s and 25 GB (one per subscription) | $0 |
+| Agent model | Azure OpenAI, `gpt-5.4-mini`, Global Standard, 10K tokens a minute | Pay per token | $1 to $5 **(guess)** |
+| Images | Container Registry | Basic | about $5 |
+| Secrets | Key Vault | Standard | cents |
+| Logs and traces | Log Analytics and Application Insights | First 5 GB a month free, daily cap 0.2 GB | $0 to $2 |
+| **Total** | | | **about $6 to $12**, well inside the $10 to $30 budget |
+
+A $30 budget alert emails you at 50% and 80% of actual spend, and when the forecast passes 100%.
+
+## Step 1. Before you start
+
+1. Install or update the tools:
+   ```bash
+   brew update && brew install azure-cli    # or: brew upgrade azure-cli
+   az version                                # 2.60 or newer is fine
+   ```
+2. Sign in and pick the subscription:
+   ```bash
+   az login
+   az account list -o table
+   az account set --subscription "<name or id>"
+   ```
+3. Use a **pay-as-you-go** subscription. Free trial credit subscriptions often have no Azure OpenAI quota and cannot run ACR Tasks **(guess, based on reports)**. The script copes with the second one, but not the first.
+4. You need **Owner** (or Contributor plus User Access Administrator) on the subscription, because the script grants roles to the managed identities.
+5. Merge PR 1 first if you can. The script builds the API image from `src/ShortlinkAgent.Api/Dockerfile`. Without it, the API starts with a placeholder image until CI deploys the real one.
+
+## Step 2. Region and Azure OpenAI
+
+**Region: East US 2.** Every service here is offered there, including Static Web Apps (which only has a handful of regions) and the newest small OpenAI models. As of the Microsoft model availability page I checked on 12 Dec 2026, `gpt-5.4-mini` (version `2026-03-17`), `gpt-5-mini` and `gpt-4.1-mini` are all available as Global Standard in East US 2.
+
+**Access.** Azure OpenAI no longer needs an application form for these models; a pay-as-you-go subscription can create the resource straight away **(guess, check if the create step is refused)**.
+
+**Quota.** Quota is per subscription, per region, per model, counted in tokens per minute (TPM). Check it before you run the script:
+
+```bash
+az cognitiveservices usage list -l eastus2 -o table | grep -i "gpt-5.4-mini\|gpt-5-mini"
+```
+
+The script asks for 10K TPM. That is plenty for a demo and works as a spend brake: even a runaway loop cannot burn more than 10K tokens a minute. If you see 0 available, request more in the Azure AI Foundry portal under **Management > Quota**, or switch model:
+
+```bash
+OPENAI_MODEL=gpt-5-mini OPENAI_MODEL_VERSION=2025-08-07 infra/azure/setup.sh
+```
+
+**Global Standard or Data Zone.** Global Standard can process a request in any Azure region and is the cheapest. `OPENAI_SKU=DataZoneStandard` keeps processing inside the US for a little more money. For a nonprofit data story, Data Zone is a nice talking point; for this demo either is fine.
+
+**No OpenAI key.** The API signs in to Azure OpenAI with its managed identity (role *Cognitive Services OpenAI User*). There is no key to leak.
+
+## Step 3. Run the core setup
+
+From the repo root:
+
+```bash
+ALERT_EMAIL=<your email> infra/azure/setup.sh
+```
+
+It takes 15 to 25 minutes, mostly Cosmos DB and the Container Apps environment. You can change any setting with an environment variable; they are listed at the top of the script. The useful ones:
+
+| Variable | Default | When to change it |
+|---|---|---|
+| `LOCATION` | `eastus2` | Quota or capacity trouble |
+| `COSMOS_MODE` | `free` | You already used the one free Cosmos account in this subscription: use `serverless` |
+| `OPENAI_MODEL`, `OPENAI_MODEL_VERSION` | `gpt-5.4-mini`, `2026-03-17` | Quota, or you want a different model |
+| `BUDGET_AMOUNT` | `30` | |
+| `SUFFIX` | 6 characters from your subscription id | A global name (registry, vault, SQL, Cosmos, OpenAI) is taken |
+
+What it does, in order:
+
+1. Registers the resource providers it needs and adds the `containerapp` and `application-insights` CLI extensions.
+2. Creates the resource group, Log Analytics (30 day retention, daily cap) and Application Insights.
+3. Creates two managed identities: one the API runs as, one GitHub Actions signs in as.
+4. Creates the container registry. The API identity gets pull rights only.
+5. Creates Key Vault with role-based access. You get *Secrets Officer* so the script can write; the API gets *Secrets User* so it can read.
+6. Creates Azure SQL with the free offer and a random admin password that goes straight into Key Vault. The firewall allows Azure services only, because Container Apps on the consumption plan has no fixed outbound address.
+7. Creates Cosmos DB on the free tier with the `shortlinks` database at 1000 RU/s shared and the `clicks` container partitioned on `/code`, matching what the API expects. The connection string goes into Key Vault.
+8. Creates Azure OpenAI and the `agent` deployment.
+9. Creates the Container Apps environment and the API app: 0.25 vCPU, 0.5 GB, 0 to 2 replicas. Connection strings come from Key Vault references, so they never appear in the app's settings.
+10. Creates the Static Web App on the Free plan.
+11. Adds the GitHub OIDC trust: only workflows on `main` in `jameymcelveen/shortlink-agent` can sign in. That identity gets Contributor on this one resource group and push rights on the registry, nothing more.
+12. Creates the budget and prints the values GitHub needs.
+
+At the end, check the API answers on its Azure address (the script prints it):
+
+```bash
+curl https://<api fqdn>/health
+```
+
+The first call after a quiet spell is slow: the app scales up from zero (a few seconds) and the free SQL database resumes from pause (up to a minute). That is the price of $0 idle. Say so in the demo rather than hide it.
+
+## Step 4. Add the DNS records
+
+```bash
+infra/azure/setup.sh dns
+```
+
+It prints the exact records. They look like this:
+
+**Cloudflare, zone `jamey.co`.** Add each as **DNS only (grey cloud)** for now. Azure has to see its own address behind the name to issue and check certificates.
+
+| Type | Name | Value |
+|---|---|---|
+| CNAME | `lnk` | the API's `*.azurecontainerapps.io` address |
+| TXT | `asuid.lnk` | the API's domain verification id |
+| CNAME | `agents-for-good` | the Static Web App's `*.azurestaticapps.net` address |
+
+**Vercel DNS, domain `jameymcelveen.com`.** In the Vercel dashboard under **Domains > jameymcelveen.com > DNS Records**, or with the Vercel CLI:
+
+| Type | Name | Value |
+|---|---|---|
+| CNAME | `agents-for-good` | the Static Web App's `*.azurestaticapps.net` address |
+
+```bash
+vercel dns add jameymcelveen.com agents-for-good CNAME <swa default hostname>
+```
+
+Wait until `dig` shows the new records (the script prints the commands). Usually a minute or two.
+
+## Step 5. Certificate for lnk.jamey.co, then bind the domains
+
+`lnk.jamey.co` will sit behind the Cloudflare proxy. Azure's free managed certificate needs the name to point straight at Azure, so it cannot renew once the proxy is on **(the Container Apps docs name Cloudflare as a case that blocks issuance and renewal)**. The clean answer is a Cloudflare **Origin CA certificate**: free, valid for up to 15 years, and trusted by Cloudflare's edge.
+
+1. In Cloudflare: **jamey.co > SSL/TLS > Origin Server > Create Certificate**. Keep the defaults (RSA, 15 years) and list only `lnk.jamey.co`.
+2. Save the certificate as `lnk.pem` and the private key as `lnk.key`, somewhere outside the repo, for example `~/secure/`. The repo's `.gitignore` now refuses `*.pem`, `*.key` and `*.pfx` as a safety net.
+3. Turn them into a PFX file:
+   ```bash
+   cd ~/secure
+   openssl pkcs12 -export -out lnk.pfx -inkey lnk.key -in lnk.pem
+   ```
+   It asks for an export password. If Azure later rejects the file, rebuild it with `-certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1` added **(guess, older PFX format)**.
+4. Bind everything:
+   ```bash
+   API_CERT_PFX=~/secure/lnk.pfx API_CERT_PFX_PASSWORD='<export password>' infra/azure/setup.sh domains
+   ```
+   This adds `lnk.jamey.co` to the API with your origin certificate, and both UI names to the Static Web App, where Azure issues free certificates. The UI certificates can take up to an hour.
+
+If you skip `API_CERT_PFX`, the script binds a free Azure managed certificate instead. That works only while the Cloudflare record stays grey.
+
+## Step 6. Turn on Cloudflare: proxy, TLS, US-only, rate limit
+
+1. **Proxy on.** Edit the `lnk` and `agents-for-good` CNAME records and switch them to **Proxied (orange cloud)**. Leave `asuid.lnk` as it is.
+2. **TLS mode.** **SSL/TLS > Overview > Full (strict)**. This works because `lnk` has the origin certificate and the UI has Azure's certificate. If the UI ever shows Cloudflare error 526 (bad origin certificate) after a few months, Azure's renewal was blocked by the proxy: add a **Configuration Rule** for `agents-for-good.jamey.co` that sets SSL to **Full** **(guess, this may never happen)**.
+3. **US only.** **Security > WAF > Custom rules > Create rule**:
+   - Name: `US only for shortlink-agent`
+   - Expression (Edit expression):
+     ```
+     (http.host in {"lnk.jamey.co" "agents-for-good.jamey.co"} and ip.src.country ne "US")
+     ```
+   - Action: **Block**
+
+   The free plan includes 5 custom rules. If the editor does not recognise `ip.src.country`, the older name is `ip.geoip.country` **(guess, Cloudflare renamed this field)**.
+4. **Rate limit.** **Security > WAF > Rate limiting rules** (the free plan includes one):
+   - Match: `(http.host eq "lnk.jamey.co" and http.request.method eq "POST")`
+   - 20 requests per 10 seconds, per IP, block for 10 seconds.
+
+   This sits in front of the API's own per-IP limit and protects the model budget.
+
+**Known gap: `agents-for-good.jameymcelveen.com` is not geo-blocked.** Vercel DNS only points the name at Azure; there is no Cloudflare in front. The UI is static files, so the exposure is small, and the page's calls to `lnk.jamey.co` still hit the US-only rule. If that matters, the fix is to move `jameymcelveen.com` to Cloudflare too, which you said you are open to.
+
+## Step 7. Lock the API to Cloudflare
+
+Without this, anyone can skip the US-only rule by calling the `*.azurecontainerapps.io` address directly.
+
+```bash
+infra/azure/setup.sh lockdown
+```
+
+It downloads Cloudflare's published IPv4 ranges and adds them as allow rules on the API's ingress. Everything else is refused. Run it again if Cloudflare changes its ranges (rare). After this, test the API through `https://lnk.jamey.co/health` only.
+
+## Step 8. Connect GitHub Actions
+
+```bash
+infra/azure/setup.sh outputs
+```
+
+1. In GitHub, **Settings > Secrets and variables > Actions > Variables**, add each value it prints: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `ACR_NAME`, `API_APP_NAME`. None of these are secrets.
+2. Send the Static Web Apps deploy token straight to GitHub. It never shows on screen:
+   ```bash
+   az staticwebapp secrets list -g rg-shortlink -n swa-shortlink-web --query properties.apiKey -o tsv \
+     | gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN --repo jameymcelveen/shortlink-agent
+   ```
+
+The deploy workflow itself is a separate slice once PR 1 is merged. Its shape, for reference:
+
+```yaml
+permissions:
+  id-token: write   # lets the job ask GitHub for an OIDC token
+  contents: read
+jobs:
+  deploy-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: |
+          az acr build -r ${{ vars.ACR_NAME }} -t shortlink-api:${{ github.sha }} -f src/ShortlinkAgent.Api/Dockerfile .
+          az containerapp update -g ${{ vars.AZURE_RESOURCE_GROUP }} -n ${{ vars.API_APP_NAME }} \
+            --image ${{ vars.ACR_NAME }}.azurecr.io/shortlink-api:${{ github.sha }}
+```
+
+The first real deploy also needs the target port set to 8080 if the API started on the placeholder image:
+`az containerapp ingress update -g rg-shortlink -n ca-shortlink-api --target-port 8080`.
+
+## Step 9. Check it works
+
+```bash
+curl -i https://lnk.jamey.co/health                               # 200 once SQL has resumed
+curl -s -X POST https://lnk.jamey.co/links -H 'content-type: application/json' \
+  -d '{"url":"https://www.blackbaud.com"}'                          # returns a short URL on lnk.jamey.co
+open https://agents-for-good.jamey.co
+open https://agents-for-good.jameymcelveen.com
+```
+
+From a non-US VPN, `lnk.jamey.co` should return Cloudflare's block page. Calling the `*.azurecontainerapps.io` address directly should be refused after Step 7.
+
+## Turning it off
+
+Everything is in one group:
+
+```bash
+az group delete -n rg-shortlink
+az keyvault purge -n kv-shortlink-<suffix>     # Key Vault keeps deleted vaults for 7 days
+az cognitiveservices account purge -g rg-shortlink -n oai-shortlink-<suffix> -l eastus2
+```
+
+The Cosmos free tier slot frees up once the account is gone, and the GitHub OIDC trust goes with the identity. Remove the DNS records in Cloudflare and Vercel by hand.
+
+## What the app still needs for this to be fully true
+
+Being straight about it, the infrastructure is ready before the code is:
+
+1. **Rate limiting by real client address.** The API limits per IP. Behind Cloudflare and the Container Apps proxy, every request arrives from a proxy address, so the limit would apply to everyone at once. The API needs forwarded headers support that trusts Cloudflare and reads `CF-Connecting-IP`.
+2. **Azure OpenAI client.** The script sets `AzureOpenAI__Endpoint`, `AzureOpenAI__Deployment` and `AZURE_CLIENT_ID`. The agent slice has to read those names (or we rename them) and sign in with `DefaultAzureCredential`. SPEC.md still says Anthropic API; it needs updating to match the Azure OpenAI decision.
+3. **Application Insights.** The connection string is set, but the API does not send telemetry yet. It needs the Azure Monitor OpenTelemetry package (a new package, so your call).
+4. **CORS.** The UI on two domains calls the API on `lnk.jamey.co`, so the API needs a CORS policy for exactly those two origins.
+5. **SQL sign-in.** Today it is a SQL login with a vaulted password, to match the current connection string. A later step can switch to Entra-only with the managed identity and no password at all.
+6. **SPEC.md non-goals.** It still says no Angular app and no Azure deployment. Those decisions changed; the spec should say so.
+
+## Guesses to check on the first run
+
+- Azure OpenAI needs no access form for `gpt-5.4-mini` on a pay-as-you-go subscription.
+- Free trial subscriptions block ACR Tasks (the script falls back to local Docker, then a placeholder).
+- `ip.src.country` is the current Cloudflare field name.
+- Azure's Static Web Apps certificate keeps renewing while Cloudflare proxies the name.
+- The token cost estimate, which depends entirely on how much you use the agent.
+- `az containerapp hostname add` accepts the name while the record is grey. If it complains, check the `asuid.lnk` TXT record first.
+
+## Sources
+
+- [Azure SQL Database free offer](https://learn.microsoft.com/azure/azure-sql/database/free-offer)
+- [Container Apps custom domains and managed certificates](https://learn.microsoft.com/azure/container-apps/custom-domains-managed-certificates)
+- [Azure OpenAI model region availability](https://learn.microsoft.com/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability)
+- [az containerapp ssl](https://learn.microsoft.com/cli/azure/containerapp/ssl)
