@@ -496,10 +496,27 @@ EOF
 # Phases after the core
 # ---------------------------------------------------------------------------
 load_existing() {
-    az group show -n "$RG" -o none >/dev/null 2>&1 || die "Resource group $RG not found. Run the core setup first."
-    API_FQDN=$(az containerapp show -g "$RG" -n "$API_APP" --query properties.configuration.ingress.fqdn -o tsv)
-    API_VERIFY=$(az containerapp show -g "$RG" -n "$API_APP" --query properties.customDomainVerificationId -o tsv)
-    SWA_HOST=$(az staticwebapp show -g "$RG" -n "$SWA" --query defaultHostname -o tsv)
+    # The later phases need what core creates. Check it all first, so a missing piece
+    # gives a clear message instead of a raw Azure error.
+    exists az group show -n "$RG" \
+        || die "Resource group $RG not found. Run the core setup first: ALERT_EMAIL=<you> infra/azure/setup.sh"
+
+    local missing=""
+    exists az containerapp env show -g "$RG" -n "$ACA_ENV" || missing="$missing $ACA_ENV"
+    exists az containerapp show -g "$RG" -n "$API_APP" || missing="$missing $API_APP"
+    exists az staticwebapp show -g "$RG" -n "$SWA" || missing="$missing $SWA"
+    exists az identity show -g "$RG" -n "$GH_IDENTITY" || missing="$missing $GH_IDENTITY"
+    if [ -n "$missing" ]; then
+        die "Core setup has not finished. Missing in $RG:$missing
+Run the core setup again (it skips what already exists): ALERT_EMAIL=<you> infra/azure/setup.sh
+If it stops with an error, that error is the one to fix."
+    fi
+
+    API_FQDN=$(az containerapp show -g "$RG" -n "$API_APP" --only-show-errors \
+        --query properties.configuration.ingress.fqdn -o tsv)
+    API_VERIFY=$(az containerapp show -g "$RG" -n "$API_APP" --only-show-errors \
+        --query properties.customDomainVerificationId -o tsv)
+    SWA_HOST=$(az staticwebapp show -g "$RG" -n "$SWA" --only-show-errors --query defaultHostname -o tsv)
 }
 
 print_dns() {
