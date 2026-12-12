@@ -10,3 +10,6 @@ secrets.json
 TestResults/
 .DS_Store
 .claude/settings.local.json
+
+# Personal Claude settings
+CLAUDE.local.md
