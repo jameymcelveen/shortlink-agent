@@ -27,9 +27,13 @@ UI_HOST_CF="${UI_HOST_CF:-agents-for-good.jamey.co}"
 UI_HOST_VERCEL="${UI_HOST_VERCEL:-agents-for-good.jameymcelveen.com}"
 API_HOST="${API_HOST:-lnk.jamey.co}"
 
-OPENAI_MODEL="${OPENAI_MODEL:-gpt-5.4-mini}"
-OPENAI_MODEL_VERSION="${OPENAI_MODEL_VERSION:-2026-03-17}"
-OPENAI_SKU="${OPENAI_SKU:-GlobalStandard}"   # DataZoneStandard keeps processing in the US
+# Models to try, in order, as model:version:sku. New subscriptions often have no quota
+# for the newest model, so the script moves down the list until one deploys.
+# Set OPENAI_MODEL, OPENAI_MODEL_VERSION and OPENAI_SKU together to try only that one.
+OPENAI_CANDIDATES="${OPENAI_CANDIDATES:-gpt-5.4-mini:2026-03-17:GlobalStandard gpt-5-mini:2025-08-07:GlobalStandard gpt-4.1-mini:2025-04-14:GlobalStandard gpt-4o-mini:2024-07-18:GlobalStandard gpt-5.4-mini:2026-03-17:DataZoneStandard gpt-5-mini:2025-08-07:DataZoneStandard gpt-4.1-mini:2025-04-14:DataZoneStandard gpt-4o-mini:2024-07-18:Standard gpt-4.1-nano:2025-04-14:GlobalStandard}"
+if [ -n "${OPENAI_MODEL:-}" ]; then
+    OPENAI_CANDIDATES="${OPENAI_MODEL}:${OPENAI_MODEL_VERSION:?set OPENAI_MODEL_VERSION too}:${OPENAI_SKU:-GlobalStandard}"
+fi
 OPENAI_CAPACITY="${OPENAI_CAPACITY:-10}"      # thousands of tokens per minute; a hard spend brake
 
 # Azure SQL regions to try, in order. East US 2 sometimes refuses new SQL servers.
@@ -369,6 +373,45 @@ create_cosmos() {
     fi
 }
 
+# Try each candidate until one deploys. The deployment is always called "agent",
+# so the app's settings stay the same whichever model it lands on.
+deploy_model() {
+    local usage cand model version sku available capacity err
+    usage=$(az cognitiveservices usage list -l "$LOCATION" --only-show-errors \
+        --query "[].[name.value, currentValue, limit]" -o tsv 2>/dev/null || true)
+    for cand in $OPENAI_CANDIDATES; do
+        model="${cand%%:*}"
+        version="${cand#*:}"; version="${version%%:*}"
+        sku="${cand##*:}"
+        # Usage rows look like "OpenAI.GlobalStandard.gpt-5-mini <used> <limit>".
+        available=$(printf '%s\n' "$usage" | awk -v q="OpenAI.${sku}.${model}" -F'\t' \
+            '$1 == q { printf "%d", $3 - $2; found = 1 } END { if (!found) print "unknown" }')
+        if [ "$available" = "0" ] || { [ "$available" != "unknown" ] && [ "$available" -lt 1 ]; }; then
+            printf '    no quota for %s (%s), trying the next one\n' "$model" "$sku"
+            continue
+        fi
+        capacity="$OPENAI_CAPACITY"
+        if [ "$available" != "unknown" ] && [ "$available" -lt "$capacity" ]; then
+            capacity="$available"
+        fi
+        if err=$(az cognitiveservices account deployment create -g "$RG" -n "$OPENAI" \
+            --deployment-name "$OPENAI_DEPLOYMENT" \
+            --model-format OpenAI --model-name "$model" --model-version "$version" \
+            --sku-name "$sku" --sku-capacity "$capacity" --only-show-errors -o none 2>&1); then
+            ok "deployment $OPENAI_DEPLOYMENT ($model $version, $sku, ${capacity}K TPM)"
+            return 0
+        fi
+        case "$err" in
+            *InsufficientQuota*|*DeploymentModelNotSupported*|*ModelNotSupported*|*InvalidResourceProperties*|*SkuNotSupported*|*"not supported"*|*ServiceModelDeprecated*)
+                printf '    %s (%s) did not deploy: %s\n' "$model" "$sku" \
+                    "$(printf '%s' "$err" | grep -m1 -oE '\([A-Za-z]+\)' || echo refused)"
+                ;;
+            *) die "Model deployment failed: $err" ;;
+        esac
+    done
+    return 1
+}
+
 create_openai() {
     say "Azure OpenAI $OPENAI"
     if exists az cognitiveservices account show -g "$RG" -n "$OPENAI"; then
@@ -382,14 +425,16 @@ create_openai() {
     OPENAI_ENDPOINT=$(az cognitiveservices account show -g "$RG" -n "$OPENAI" --query properties.endpoint -o tsv)
 
     if exists az cognitiveservices account deployment show -g "$RG" -n "$OPENAI" --deployment-name "$OPENAI_DEPLOYMENT"; then
-        skip "deployment $OPENAI_DEPLOYMENT"
+        skip "deployment $OPENAI_DEPLOYMENT ($(az cognitiveservices account deployment show -g "$RG" -n "$OPENAI" \
+            --deployment-name "$OPENAI_DEPLOYMENT" --query "properties.model.name" -o tsv 2>/dev/null))"
     else
-        az cognitiveservices account deployment create -g "$RG" -n "$OPENAI" \
-            --deployment-name "$OPENAI_DEPLOYMENT" \
-            --model-format OpenAI --model-name "$OPENAI_MODEL" --model-version "$OPENAI_MODEL_VERSION" \
-            --sku-name "$OPENAI_SKU" --sku-capacity "$OPENAI_CAPACITY" -o none \
-            || die "Model deployment failed. Check quota with: az cognitiveservices usage list -l $LOCATION -o table. See the guide, step 3."
-        ok "deployment $OPENAI_DEPLOYMENT ($OPENAI_MODEL $OPENAI_MODEL_VERSION, $OPENAI_SKU, ${OPENAI_CAPACITY}K TPM)"
+        deploy_model || {
+            printf '\n    No model in the list has quota in %s yet. Quota you do have (limit above 0):\n' "$LOCATION"
+            az cognitiveservices usage list -l "$LOCATION" --only-show-errors \
+                --query "[?starts_with(name.value, 'OpenAI.') && limit > \`0\`].{quota:name.value, used:currentValue, limit:limit}" \
+                -o table 2>/dev/null || true
+            die "Model deployment failed for lack of quota. Request quota (guide, step 2), then run again. Everything else will be skipped as already there."
+        }
     fi
 
     # Keyless: the API signs in with its managed identity. No OpenAI key is stored anywhere.

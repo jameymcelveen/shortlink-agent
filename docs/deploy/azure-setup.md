@@ -70,11 +70,23 @@ A $30 budget alert emails you at 50% and 80% of actual spend, and when the forec
 az cognitiveservices usage list -l eastus2 -o table | grep -i "gpt-5.4-mini\|gpt-5-mini"
 ```
 
-The script asks for 10K TPM. That is plenty for a demo and works as a spend brake: even a runaway loop cannot burn more than 10K tokens a minute. If you see 0 available, request more in the Azure AI Foundry portal under **Management > Quota**, or switch model:
+The script asks for 10K TPM. That is plenty for a demo and works as a spend brake: even a runaway loop cannot burn more than 10K tokens a minute. If less is available, it takes what there is.
+
+**When there is no quota.** New pay-as-you-go subscriptions often start with 0 quota for the newest models. The script works down a list until one deploys: `gpt-5.4-mini`, `gpt-5-mini`, `gpt-4.1-mini` and `gpt-4o-mini` on Global Standard, then the same on Data Zone Standard, then `gpt-4o-mini` Standard and `gpt-4.1-nano`. The deployment is always named `agent`, so the app's settings do not change with the model. If nothing deploys, it prints the quota you do have and stops; everything else is already in place.
+
+To get quota:
+
+1. Open [Azure AI Foundry](https://ai.azure.com), pick the `oai-shortlink-<suffix>` resource, then **Management center > Quota**.
+2. Find the model and deployment type (for example *gpt-5.4-mini, Global Standard*) and choose **Request quota**. Ask for 10K TPM or more, and give a short reason such as "demo agent for a short-link service".
+3. Approval for small amounts is usually quick, often within a business day **(guess)**. Then run the script again.
+
+To force one model instead of the list:
 
 ```bash
-OPENAI_MODEL=gpt-5-mini OPENAI_MODEL_VERSION=2025-08-07 infra/azure/setup.sh
+OPENAI_MODEL=gpt-4.1-mini OPENAI_MODEL_VERSION=2025-04-14 OPENAI_SKU=GlobalStandard infra/azure/setup.sh
 ```
+
+To change the list itself, set `OPENAI_CANDIDATES` to space-separated `model:version:sku` entries.
 
 **Global Standard or Data Zone.** Global Standard can process a request in any Azure region and is the cheapest. `OPENAI_SKU=DataZoneStandard` keeps processing inside the US for a little more money. For a nonprofit data story, Data Zone is a nice talking point; for this demo either is fine.
 
@@ -95,7 +107,7 @@ It takes 15 to 25 minutes, mostly Cosmos DB and the Container Apps environment. 
 | `LOCATION` | `eastus2` | Quota or capacity trouble |
 | `SQL_REGIONS` | `centralus eastus westus3 southcentralus northcentralus eastus2` | Regions tried in order for Azure SQL. East US 2 sometimes refuses new SQL servers, so SQL can live in a neighbouring region. The extra latency is a few milliseconds. |
 | `COSMOS_MODE` | `free` | You already used the one free Cosmos account in this subscription: use `serverless` |
-| `OPENAI_MODEL`, `OPENAI_MODEL_VERSION` | `gpt-5.4-mini`, `2026-03-17` | Quota, or you want a different model |
+| `OPENAI_CANDIDATES` | nine small models, newest first | Quota, or you want a different order. `OPENAI_MODEL`, `OPENAI_MODEL_VERSION` and `OPENAI_SKU` force a single model |
 | `BUDGET_AMOUNT` | `30` | |
 | `SUFFIX` | 6 characters from your subscription id | A global name (registry, vault, SQL, Cosmos, OpenAI) is taken |
 
