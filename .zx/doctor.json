@@ -1,0 +1,11 @@
+[
+  {
+    "tool": "claude",
+    "why": "CLAUDE.md and .claude/ show the repo is worked on with Claude Code",
+    "install": {
+      "darwin": "npm install -g @anthropic-ai/claude-code",
+      "linux": "npm install -g @anthropic-ai/claude-code",
+      "windows": "npm install -g @anthropic-ai/claude-code"
+    }
+  }
+]
