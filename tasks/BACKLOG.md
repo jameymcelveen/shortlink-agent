@@ -32,3 +32,10 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 - [ ] README rewritten, architecture diagram, "How I built this with Claude Code"
 - [ ] 3 to 5 decision notes in docs/adr
 - [ ] Stop. No day 4 features.
+
+## Guardrails (add once the solution exists)
+- [ ] Claude Code hook: after an edit to a .cs file, run dotnet format on the project so style never drifts
+- [ ] Architecture tests (layering rules) so the code patterns are enforced, not just written down
+- [ ] Optional analyzers beyond the built-in ones (verify current packages before adding)
+- [ ] Optional: a small "repo doctor" check (script, or zx doctor) that verifies CLAUDE.md, .editorconfig, analyzers, CI and no secrets are all in place
+- [ ] README quickstart: "Clone, run zx doctor, then docker compose up." Check zx help doctor for the exact stack name first, and only claim what it actually checks

@@ -1,6 +1,6 @@
 # CLAUDE.md: how to work in this repo
 
-This is a demo of AI-native development for a Blackbaud Principal Software Engineer, Agents for Good, tech discussion. It must be small, real and finished. Read SPEC.md first, then tasks/BACKLOG.md and docs/process/HUMAN-GATES.md.
+This is a demo of AI-native development for a Blackbaud Principal Software Engineer, Agents for Good, tech discussion. It must be small, real and finished. Read SPEC.md first, then tasks/BACKLOG.md, docs/process/HUMAN-GATES.md and docs/process/CODE-PATTERNS.md. Style rules that tools can check live in .editorconfig, and the build fails when they are broken.
 
 ## Who I work with
 Jamey McElveen, principal-level .NET architect. He reviews everything. Plain, warm writing. No em dashes in any file or message.
@@ -22,3 +22,17 @@ Specify, plan, tasks, tests, build, review, release. One slice at a time. Use /s
 
 ## When unsure
 Stop and ask Jamey one short question.
+
+## Delegation
+Delegate to the cheapest sub-agent that can do the job (the Haiku model). Use it for searching, reading files, running builds and tests, summarizing output and boilerplate. Keep design choices, security-sensitive code (the SSRF guard, the human gate) and final review with the main agent. Create a sub-agent in .claude/agents/ with model: haiku when a task repeats.
+
+## Confidence line
+End every reply with a rule and one short confidence line, exactly like this:
+
+___
+**Confidence: High 💪**
+
+Use one of these three:
+- **Confidence: High 💪**
+- **Confidence: Medium 🫡**
+- **Confidence: 🙁 Low**
