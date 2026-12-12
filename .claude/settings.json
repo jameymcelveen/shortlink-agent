@@ -12,12 +12,17 @@
       "Bash(docker compose ps:*)",
       "Bash(docker compose logs:*)"
     ],
+    "ask": [
+      "Bash(git push:*)"
+    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(./**/secrets.json)",
       "Bash(rm -rf:*)",
-      "Bash(git push:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --no-verify:*)",
       "Bash(curl:*)"
     ]
   },
