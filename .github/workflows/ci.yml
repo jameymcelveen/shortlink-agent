@@ -11,21 +11,39 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    env:
+      NX_NO_CLOUD: "true"
     steps:
       - uses: actions/checkout@v7
         with:
+          # Nx affected compares against main, so it needs the history.
+          fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - run: dotnet build
-      - run: dotnet format --verify-no-changes --no-restore
+      - run: npm ci
+      - uses: nrwl/nx-set-shas@v5
+
+      # The .NET checks run on every change. They are cheap, and files such as
+      # .editorconfig, global.json and the Dockerfile affect them without
+      # belonging to one Nx project.
+      - name: Check .NET formatting
+        run: dotnet format --verify-no-changes
       - name: Start the API and both databases
         run: docker compose up --build --detach --wait
-      - run: dotnet test --no-build
+
+      - name: Build, lint and test what changed
+        run: npx nx affected -t build lint test --output-style=static
         env:
+          # The integration tests fail instead of skipping when the databases are missing.
           REQUIRE_DATABASES: "true"
+
       - name: Check that the API in Docker is healthy
         run: curl --fail --silent --show-error --retry 10 --retry-all-errors http://localhost:8080/health
       - name: Show container logs

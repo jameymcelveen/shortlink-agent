@@ -5,3 +5,8 @@
 .env.*
 **/secrets.json
 **/appsettings.Local.json
+node_modules/
+dist/
+.nx/
+.angular/
+apps/

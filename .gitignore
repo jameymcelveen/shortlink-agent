@@ -10,3 +10,12 @@ secrets.json
 TestResults/
 .DS_Store
 .claude/settings.local.json
+
+# Node and Nx
+node_modules/
+dist/
+.nx/
+.angular/
+/artifacts/
+
+__screenshots__/

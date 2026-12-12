@@ -21,6 +21,13 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 - [ ] docker-compose.yml, GitHub Actions workflow (build, test, format check)
 - [x] features/links.feature passing
 
+## Monorepo and web shell (before slice 1 merges)
+
+- [x] Nx workspace at the root, .NET projects picked up by @nx/dotnet
+- [x] Angular app in apps/web with SKY UX (modern theme) and a tab shell, one route per showcase page
+- [x] CI runs `nx affected` for build, lint and test, and the databases only when .NET changed
+- [ ] Showcase pages, one slice each: API explorer, agent trace, evals, security demos, architecture, dev workflow, Claude Code, practices and CI
+
 ## Slice 2: the agent
 
 - [ ] Agent interface and Anthropic implementation (model name from config)

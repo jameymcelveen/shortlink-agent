@@ -10,9 +10,10 @@ Specify, plan, tasks, tests, build, review, release. One slice at a time. Use /s
 
 ## Rules
 - Do not change scope or the non-goals in SPEC.md without asking.
-- Scenarios and failing tests first. Features live in features/, unit tests in tests/.
+- Scenarios and failing tests first. Features live in features/, .NET unit tests in tests/, Angular specs next to the code in apps/web.
+- This is an Nx monorepo. Use `npx nx affected -t build lint test` (or `run-many` for everything). Generate Angular code with Nx generators and SKY UX components, not hand-rolled UI.
 - Keep to the stack in SPEC.md. Ask before adding any package.
-- Nullable on, warnings are errors, analyzers on. dotnet build, dotnet test and dotnet format --verify-no-changes must pass before you say a slice is done.
+- Nullable on, warnings are errors, analyzers on. dotnet build, dotnet test and dotnet format --verify-no-changes must pass before you say a slice is done, and so must `npx nx run-many -t build lint test`.
 - Never read .env files, never print secrets, never push unless Jamey runs /publish, never call outside services other than the model API the agent is configured for.
 - Every outbound fetch goes through the SSRF guard.
 - The agent never publishes a risky link on its own. A person approves.
