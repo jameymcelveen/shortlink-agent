@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet build
+      - run: dotnet format --verify-no-changes --no-restore
+      - name: Start the API and both databases
+        run: docker compose up --build --detach --wait
+      - run: dotnet test --no-build
+        env:
+          REQUIRE_DATABASES: "true"
+      - name: Check that the API in Docker is healthy
+        run: curl --fail --silent --show-error --retry 10 --retry-all-errors http://localhost:8080/health
+      - name: Show container logs
+        if: failure()
+        run: docker compose logs

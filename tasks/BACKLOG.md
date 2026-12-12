@@ -10,15 +10,16 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 
 ## Slice 1: core service
 
-- [ ] Solution and projects under src/ and tests/
-- [ ] Short code generator (consonant-only alphabet, blocklist, crypto RNG) with unit tests
-- [ ] POST /links, GET /{code}, GET /links/{code}/stats
-- [ ] URL validation and SSRF guard with unit tests
-- [ ] Rate limiting, health endpoint, problem-details errors, structured logging
-- [ ] SQL Server (Docker) with EF Core and a unique index on the code
-- [ ] Cosmos DB emulator for click events
+- [x] Solution and projects under src/ and tests/
+- [x] Short code generator (consonant-only alphabet, blocklist, crypto RNG) with unit tests
+- [x] POST /links, GET /{code}, GET /links/{code}/stats
+- [x] URL validation and SSRF guard with unit tests
+- [x] Rate limiting, health endpoint, problem-details errors, structured logging
+- [x] SQL Server (Docker) with EF Core and a unique index on the code
+- [x] First EF Core migration (links table and unique index), committed and applied when the API starts
+- [x] Cosmos DB emulator for click events
 - [ ] docker-compose.yml, GitHub Actions workflow (build, test, format check)
-- [ ] features/links.feature passing
+- [x] features/links.feature passing
 
 ## Slice 2: the agent
 
@@ -27,6 +28,7 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 - [ ] Structured verdict: allow, review, block
 - [ ] Pending state, approve and reject endpoints
 - [ ] Store each decision with prompt version, model, latency
+- [ ] EF Core migration for link state and agent decisions
 - [ ] features/agent-review.feature passing
 
 ## Slice 3: evals and polish

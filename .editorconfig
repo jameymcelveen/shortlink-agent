@@ -44,3 +44,11 @@ dotnet_naming_symbols.async_methods.applicable_kinds = method
 dotnet_naming_symbols.async_methods.required_modifiers = async
 dotnet_naming_style.ends_with_async.required_suffix = Async
 dotnet_naming_style.ends_with_async.capitalization = pascal_case
+
+# Test names are sentences with underscores
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+
+# Written by the EF Core tools
+[**/Migrations/*.cs]
+generated_code = true
