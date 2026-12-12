@@ -117,7 +117,8 @@ load_context() {
     APPI="appi-${PREFIX}"
     ACR="acr${PREFIX}${SUFFIX}"
     KV="kv-${PREFIX}-${SUFFIX}"
-    SQL_SERVER="sql-${PREFIX}-${SUFFIX}"
+    SQL_SERVER_BASE="sql-${PREFIX}-${SUFFIX}"
+    SQL_SERVER=""   # set in create_sql: the base name plus the region it landed in
     SQL_DB="shortlinks"
     SQL_ADMIN="shortlinkadmin"
     COSMOS="cosmos-${PREFIX}-${SUFFIX}"
@@ -248,12 +249,23 @@ create_keyvault() {
 create_sql() {
     say "Azure SQL (free offer, serverless)"
     local password
-    if exists az sql server show -g "$RG" -n "$SQL_SERVER"; then
+    # The region is part of the server name, so a failed attempt in one region can never
+    # block the name in another. Reuse any server this script made before, whatever its region.
+    local existing state
+    existing=$(az sql server list -g "$RG" --only-show-errors \
+        --query "[?starts_with(name, '${SQL_SERVER_BASE}')].name | [0]" -o tsv 2>/dev/null || true)
+    if [ -n "$existing" ]; then
+        SQL_SERVER="$existing"
+        state=$(az sql server show -g "$RG" -n "$SQL_SERVER" --only-show-errors --query state -o tsv 2>/dev/null || true)
+        if [ "$state" != "Ready" ]; then
+            die "SQL server $SQL_SERVER exists but is in state '${state:-unknown}'. Wait a few minutes and run again, or delete it:
+  az sql server delete -g $RG -n $SQL_SERVER --yes"
+        fi
         skip "$SQL_SERVER"
         if ! kv_secret_exists sql-admin-password; then
             # The server exists but we lost the password. Set a new one.
             password="Sl-$(openssl rand -hex 20)A"
-            az sql server update -g "$RG" -n "$SQL_SERVER" --admin-password "$password" -o none
+            az sql server update -g "$RG" -n "$SQL_SERVER" --admin-password "$password" --only-show-errors -o none
             kv_set sql-admin-password "$password"
         fi
     else
@@ -261,6 +273,7 @@ create_sql() {
         # Some regions stop taking new SQL servers for a while, so try each region in turn.
         local region err created=""
         for region in $SQL_REGIONS; do
+            SQL_SERVER="${SQL_SERVER_BASE}-${region}"
             if err=$(az sql server create -g "$RG" -n "$SQL_SERVER" -l "$region" \
                 --admin-user "$SQL_ADMIN" --admin-password "$password" --minimal-tls-version 1.2 \
                 --only-show-errors -o none 2>&1); then
@@ -270,6 +283,9 @@ create_sql() {
             case "$err" in
                 *RegionDoesNotAllowProvisioning*|*ProvisioningDisabled*|*"not accepting creation"*)
                     printf '    %s is not taking new SQL servers right now, trying the next region\n' "$region"
+                    ;;
+                *InvalidResourceLocation*|*NameAlreadyExists*|*"already exists"*)
+                    printf '    the name %s is held by an earlier attempt, trying the next region\n' "$SQL_SERVER"
                     ;;
                 *) die "SQL server create failed in $region: $err" ;;
             esac

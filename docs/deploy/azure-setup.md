@@ -25,7 +25,7 @@ The script does the heavy lifting: [`infra/azure/setup.sh`](../../infra/azure/se
    GitHub Actions signs in with OIDC (no stored password) and deploys.
 ```
 
-Everything lives in one resource group, `rg-shortlink`, in **East US 2**, except Azure SQL, which goes to the first region in `SQL_REGIONS` that accepts it (Central US by default). Deleting that group removes all of it.
+Everything lives in one resource group, `rg-shortlink`, in **East US 2**, except Azure SQL, which goes to the first region in `SQL_REGIONS` that accepts it (Central US by default). Its name ends with that region, for example `sql-shortlink-<suffix>-centralus`, so a failed try in one region never blocks the next. Deleting that group removes all of it.
 
 | Piece | Azure resource | Tier | Rough monthly cost |
 |---|---|---|---|
