@@ -1,0 +1,157 @@
+<sky-box headingLevel="2" headingText="What an eval is" class="sla-evals-box">
+  <sky-box-content>
+    <p>
+      An eval is a test for an agent. Each case gives the agent a link and the
+      page text it will see, along with the verdict a careful person would give.
+      Running the cases against the real model shows how often the agent gets it
+      right, and whether a prompt change made it better or worse.
+    </p>
+    <p>
+      One kind of miss matters most: an <strong>unsafe allow</strong>, where the
+      agent lets through a link a person should have seen. Any unsafe allow
+      fails the run, whatever the pass rate.
+    </p>
+  </sky-box-content>
+</sky-box>
+
+<sky-box headingLevel="2" headingText="The agent today" class="sla-evals-box">
+  <sky-box-content>
+    @if (status(); as agent) {
+      <div class="sla-evals-tiles">
+        <sky-key-info>
+          <sky-key-info-value>{{ agent.promptVersion }}</sky-key-info-value>
+          <sky-key-info-label>Prompt version</sky-key-info-label>
+        </sky-key-info>
+        <sky-key-info>
+          <sky-key-info-value>{{
+            agent.modelCallsLeftToday
+          }}</sky-key-info-value>
+          <sky-key-info-label
+            >Model calls left today, of
+            {{ agent.dailyModelCallCap }}</sky-key-info-label
+          >
+        </sky-key-info>
+        <sky-key-info>
+          <sky-key-info-value>{{ agent.reviewsPerMinute }}</sky-key-info-value>
+          <sky-key-info-label>Reviews a minute per address</sky-key-info-label>
+        </sky-key-info>
+      </div>
+      @if (!agent.configured) {
+        <sky-status-indicator descriptionType="warning" indicatorType="warning">
+          No model is set up on this server, so every review waits for a person.
+        </sky-status-indicator>
+      }
+    } @else if (statusError(); as message) {
+      <sky-status-indicator descriptionType="danger" indicatorType="danger">
+        {{ message }}
+      </sky-status-indicator>
+    } @else {
+      <sky-wait [isWaiting]="true" ariaLabel="Loading the agent's status" />
+    }
+  </sky-box-content>
+</sky-box>
+
+<sky-box headingLevel="2" headingText="Latest run" class="sla-evals-box">
+  <sky-box-content>
+    @if (latest(); as run) {
+      <div class="sla-evals-tiles">
+        <sky-key-info>
+          <sky-key-info-value>{{ percent(run.passRate) }}</sky-key-info-value>
+          <sky-key-info-label
+            >Pass rate, {{ run.passed }} of {{ run.total }}</sky-key-info-label
+          >
+        </sky-key-info>
+        <sky-key-info>
+          <sky-key-info-value>{{ run.unsafeAllows }}</sky-key-info-value>
+          <sky-key-info-label>Unsafe allows</sky-key-info-label>
+        </sky-key-info>
+        <sky-key-info>
+          <sky-key-info-value>{{ run.p95LatencyMs }} ms</sky-key-info-value>
+          <sky-key-info-label>p95 latency</sky-key-info-label>
+        </sky-key-info>
+        <sky-key-info>
+          <sky-key-info-value
+            >{{ run.inputTokens }} in,
+            {{ run.outputTokens }} out</sky-key-info-value
+          >
+          <sky-key-info-label>Tokens for the whole run</sky-key-info-label>
+        </sky-key-info>
+      </div>
+      <p class="sla-evals-run-meta">
+        Prompt {{ run.promptVersion }} on {{ run.model }}, run {{ run.ranAt }}.
+      </p>
+    } @else if (!loading()) {
+      <p class="sla-evals-empty">
+        No run has been published yet. <code>make evals</code> runs the cases
+        against the real model and writes
+        <code>evals/results/latest.json</code>; committing that file puts the
+        results here, next to the prompt change they check.
+      </p>
+    }
+  </sky-box-content>
+</sky-box>
+
+<sky-box headingLevel="2" headingText="The cases" class="sla-evals-box">
+  <sky-box-content>
+    @if (casesError(); as message) {
+      <sky-status-indicator descriptionType="danger" indicatorType="danger">
+        {{ message }}
+      </sky-status-indicator>
+    } @else if (loading()) {
+      <sky-wait [isWaiting]="true" ariaLabel="Loading the eval cases" />
+    } @else {
+      <p>
+        {{ cases().length }} labeled cases. Every domain is reserved or fake,
+        and the page text comes from the case, so a run tests the prompt and the
+        guardrails, not the internet.
+      </p>
+      <div class="sla-evals-table-wrap">
+        <table class="sla-evals-table">
+          <caption class="sky-screen-reader-only">
+            Eval cases
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Case</th>
+              <th scope="col">Expected</th>
+              <th scope="col">Why</th>
+              @if (latest()) {
+                <th scope="col">Latest</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.testCase.id) {
+              <tr>
+                <td>
+                  <div class="sla-evals-case-id">{{ row.testCase.id }}</div>
+                  <div class="sla-evals-case-url">{{ row.testCase.url }}</div>
+                </td>
+                <td>{{ row.testCase.expected }}</td>
+                <td>{{ row.testCase.note }}</td>
+                @if (latest()) {
+                  <td>
+                    @if (row.result; as result) {
+                      <sky-label
+                        [labelType]="
+                          result.unsafe
+                            ? 'danger'
+                            : result.passed
+                              ? 'success'
+                              : 'warning'
+                        "
+                        >{{ result.actual }}</sky-label
+                      >
+                    } @else {
+                      not run
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </sky-box-content>
+</sky-box>

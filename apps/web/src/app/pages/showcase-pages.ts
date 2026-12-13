@@ -65,7 +65,7 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
     summary:
       'The labeled prompt eval cases, their latest pass rate, and latency and cost over time.',
     icon: 'data-trending',
-    built: false,
+    built: true,
   },
   {
     path: 'security',
