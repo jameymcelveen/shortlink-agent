@@ -227,7 +227,7 @@ infra/azure/setup.sh outputs
    ```
 
 3. Create the `production` environment: **Settings > Environments > New environment**, name it `production`, tick **Required reviewers** and add yourself, and under **Deployment branches** allow `main` only. Every deploy then waits for your approval, and no other branch can use the environment's Azure sign-in.
-4. Give that environment its own Azure sign-in. Jobs that use an environment sign in as `repo:jameymcelveen/shortlink-agent:environment:production`, not as the main branch. Running the script again adds that credential and skips everything that exists:
+4. Give that environment its own Azure sign-in. Jobs that use an environment sign in as `repo:jameymcelveen/shortlink-agent:environment:production`, not as the main branch. GitHub may also name the repo by its numeric ids in that subject (`repo:jameymcelveen@686020/shortlink-agent@1493396715:environment:production`), so the script trusts both forms. Running the script again adds those credentials and skips everything that exists:
    ```bash
    infra/azure/setup.sh core
    ```

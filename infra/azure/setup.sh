@@ -23,6 +23,9 @@ RG="${RG:-rg-${PREFIX}}"
 GITHUB_REPO="${GITHUB_REPO:-jameymcelveen/shortlink-agent}"
 GITHUB_BRANCH="${GITHUB_BRANCH:-main}"
 GITHUB_ENVIRONMENT="${GITHUB_ENVIRONMENT:-production}"
+# Public, immutable GitHub ids for the owner and the repo (gh api repos/OWNER/REPO --jq '.owner.id, .id').
+GITHUB_OWNER_ID="${GITHUB_OWNER_ID:-686020}"
+GITHUB_REPO_ID="${GITHUB_REPO_ID:-1493396715}"
 
 UI_HOST_CF="${UI_HOST_CF:-agents-for-good.jamey.co}"
 UI_HOST_VERCEL="${UI_HOST_VERCEL:-agents-for-good.jameymcelveen.com}"
@@ -521,30 +524,33 @@ create_static_web_app() {
     SWA_HOST=$(az staticwebapp show -g "$RG" -n "$SWA" --query defaultHostname -o tsv)
 }
 
+add_federated_credential() {
+    local name="$1" subject="$2"
+    if exists az identity federated-credential show -g "$RG" --identity-name "$GH_IDENTITY" -n "$name"; then
+        skip "federated credential $name"
+    else
+        az identity federated-credential create -g "$RG" --identity-name "$GH_IDENTITY" -n "$name" \
+            --issuer https://token.actions.githubusercontent.com \
+            --subject "$subject" \
+            --audiences api://AzureADTokenExchange -o none
+        ok "federated credential $name ($subject)"
+    fi
+}
+
 create_github_oidc() {
     say "GitHub Actions sign-in (OIDC, no stored password)"
-    local cred="github-${GITHUB_BRANCH}"
-    if exists az identity federated-credential show -g "$RG" --identity-name "$GH_IDENTITY" -n "$cred"; then
-        skip "federated credential $cred"
-    else
-        az identity federated-credential create -g "$RG" --identity-name "$GH_IDENTITY" -n "$cred" \
-            --issuer https://token.actions.githubusercontent.com \
-            --subject "repo:${GITHUB_REPO}:ref:refs/heads/${GITHUB_BRANCH}" \
-            --audiences api://AzureADTokenExchange -o none
-        ok "federated credential $cred"
-    fi
+    # GitHub can name the repo two ways in the token subject: by name
+    # (repo:owner/name) or, on newer repos, by name plus immutable ids
+    # (repo:owner@ownerId/name@repoId). Trust both, so a rename or a GitHub
+    # default change cannot break deploys.
+    local owner="${GITHUB_REPO%%/*}" name="${GITHUB_REPO#*/}"
+    local by_ids="repo:${owner}@${GITHUB_OWNER_ID}/${name}@${GITHUB_REPO_ID}"
+    add_federated_credential "github-${GITHUB_BRANCH}" "repo:${GITHUB_REPO}:ref:refs/heads/${GITHUB_BRANCH}"
+    add_federated_credential "github-${GITHUB_BRANCH}-ids" "${by_ids}:ref:refs/heads/${GITHUB_BRANCH}"
     # Deploy jobs that use a GitHub environment sign in with that environment's
-    # subject instead of the branch, so they need a credential of their own.
-    local env_cred="github-env-${GITHUB_ENVIRONMENT}"
-    if exists az identity federated-credential show -g "$RG" --identity-name "$GH_IDENTITY" -n "$env_cred"; then
-        skip "federated credential $env_cred"
-    else
-        az identity federated-credential create -g "$RG" --identity-name "$GH_IDENTITY" -n "$env_cred" \
-            --issuer https://token.actions.githubusercontent.com \
-            --subject "repo:${GITHUB_REPO}:environment:${GITHUB_ENVIRONMENT}" \
-            --audiences api://AzureADTokenExchange -o none
-        ok "federated credential $env_cred"
-    fi
+    # subject instead of the branch, so they need credentials of their own.
+    add_federated_credential "github-env-${GITHUB_ENVIRONMENT}" "repo:${GITHUB_REPO}:environment:${GITHUB_ENVIRONMENT}"
+    add_federated_credential "github-env-${GITHUB_ENVIRONMENT}-ids" "${by_ids}:environment:${GITHUB_ENVIRONMENT}"
     local rg_id
     rg_id=$(az group show -n "$RG" --query id -o tsv)
     # Contributor on this one group only, plus push rights on the registry.
