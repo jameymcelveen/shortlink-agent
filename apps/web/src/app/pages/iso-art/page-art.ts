@@ -4,7 +4,8 @@
 // apps/web/public/page-art always match this list.
 //
 // Colors follow the metro map lines: orange for the agent and security,
-// teal for evals, purple for the agent trace and blue for requests.
+// teal for evals and the build loop, purple for the agent trace and people,
+// and blue for requests and code.
 
 const ORANGE = '#ff6a3d';
 const TEAL = '#19c2a8';
@@ -39,6 +40,24 @@ export const PAGE_ART = {
   overviewLinks: { icon: 'ml-chat-binary', color: BLUE },
   overviewAttention: { icon: 'ml-document-search', color: PURPLE },
   overviewAbout: { icon: 'programming-03', color: BLUE },
+  // How it's built: Claude Code, one per walkthrough step.
+  claudeRules: { icon: 'ml-document-code', color: BLUE },
+  claudeSpecKit: { icon: 'programming-03', color: TEAL },
+  claudeSlice: { icon: 'programming-37', color: TEAL },
+  claudeReviewer: { icon: 'security-26', color: PURPLE },
+  claudeHooks: { icon: 'security-06', color: PURPLE },
+  claudePermissions: { icon: 'security-11', color: ORANGE },
+  claudeSave: { icon: 'programming-46', color: BLUE },
+  claudeGates: { icon: 'programming-32', color: PURPLE },
+  // How it's built: Practices and CI, one per practice.
+  practiceCompiler: { icon: 'programming-42', color: BLUE },
+  practiceFormat: { icon: 'programming-28', color: TEAL },
+  practiceTests: { icon: 'programming-24', color: TEAL },
+  practiceCi: { icon: 'programming-38', color: TEAL },
+  practiceEvals: { icon: 'programming-05', color: TEAL },
+  practiceRelease: { icon: 'tech-29', color: PURPLE },
+  practiceSecurity: { icon: 'security-36', color: ORANGE },
+  practiceAdrs: { icon: 'ml-document-search', color: PURPLE },
 } as const satisfies Record<string, PageArt>;
 
 export type PageArtName = keyof typeof PAGE_ART;

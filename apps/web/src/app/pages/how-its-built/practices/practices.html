@@ -1,0 +1,86 @@
+<section class="pr" aria-labelledby="pr-title">
+  <header class="pr-head">
+    <p class="pr-eyebrow">Practices and CI</p>
+    <h2 id="pr-title" class="pr-title">
+      If a rule matters, <span class="pr-title-chip">a tool checks it</span>
+    </h2>
+    <p class="pr-lede">
+      The gates every change passes on its way to production, and the practices
+      behind them. Each one links to the file that enforces it.
+    </p>
+  </header>
+
+  @for (lane of pipelines; track lane.id) {
+    <div class="pr-lane" [attr.data-lane]="lane.id">
+      <div class="pr-lane-head">
+        <h3 class="pr-lane-title">{{ lane.title }}</h3>
+        <p class="pr-lane-when">
+          {{ lane.when }}
+          <a [href]="repoUrl + lane.file" target="_blank" rel="noopener">{{
+            lane.file
+          }}</a>
+        </p>
+      </div>
+      <ol class="pr-stages">
+        @for (stage of lane.stages; track stage.label; let i = $index) {
+          <li class="pr-stage" [class.is-person]="stage.person">
+            <span class="pr-stage-num" aria-hidden="true">{{ i + 1 }}</span>
+            <span class="pr-stage-label">
+              {{ stage.label }}
+              @if (stage.person) {
+                <span class="pr-person">person</span>
+              }
+            </span>
+            <span class="pr-stage-detail">{{ stage.detail }}</span>
+          </li>
+        }
+      </ol>
+    </div>
+  }
+
+  <div class="pr-grid">
+    @for (practice of practices; track practice.id) {
+      <sky-box
+        class="pr-box"
+        headingLevel="3"
+        [headingText]="practice.title"
+        [attr.data-practice]="practice.id"
+      >
+        <sky-box-content>
+          <sla-iso-art [name]="practice.art" />
+          <ul class="pr-points">
+            @for (point of practice.points; track point) {
+              <li>{{ point }}</li>
+            }
+          </ul>
+          <ul class="sla-file-list pr-files">
+            @for (file of practice.files; track file.path) {
+              <li>
+                <a
+                  [href]="repoUrl + file.path"
+                  target="_blank"
+                  rel="noopener"
+                  >{{ file.label }}</a
+                >
+              </li>
+            }
+          </ul>
+        </sky-box-content>
+      </sky-box>
+    }
+  </div>
+
+  <sky-box class="pr-adrs" headingLevel="3" headingText="Decision records">
+    <sky-box-content>
+      <ol>
+        @for (adr of adrs; track adr.path) {
+          <li>
+            <a [href]="repoUrl + adr.path" target="_blank" rel="noopener">{{
+              adr.label
+            }}</a>
+          </li>
+        }
+      </ol>
+    </sky-box-content>
+  </sky-box>
+</section>

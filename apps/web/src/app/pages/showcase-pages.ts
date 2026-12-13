@@ -114,15 +114,15 @@ export const HOW_ITS_BUILT_SECTIONS: readonly ShowcasePage[] = [
     summary:
       'How Claude Code was used: CLAUDE.md, slash commands, hooks, sub-agents and the human review gates.',
     icon: 'sparkles',
-    built: false,
+    built: true,
   },
   {
     path: 'practices',
     title: 'Practices and CI',
     kicker: 'Step 3',
     summary:
-      'Analyzers, warnings as errors, format checks and the Nx affected pipeline that runs on every pull request.',
+      'Analyzers, warnings as errors, format checks, the Nx affected pipeline on every pull request, and releases a person approves.',
     icon: 'checkmark-square',
-    built: false,
+    built: true,
   },
 ];

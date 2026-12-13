@@ -30,6 +30,19 @@ Feature: Showcase web app
     Then I see a real scenario from features/links.feature
     And the Gherkin tool shows as live
 
+  Scenario: Walk through the Claude Code setup
+    Given I am on the Claude Code page
+    When I step to "Reviewer sub-agent"
+    Then I see the real file .claude/agents/reviewer.md
+    And a link to the whole file on GitHub
+    And the steps before it show as done
+
+  Scenario: See the gates between a change and production
+    When I open Practices and CI
+    Then I see the pull request gates and the release gates in order
+    And the stages where a person decides are marked
+    And every practice links to the file that enforces it
+
   Scenario: The metro map draws from data
     Given a map file with 9 stations and 4 lines
     When the Architecture tab renders it

@@ -1,0 +1,105 @@
+<section class="cc" aria-labelledby="cc-title">
+  <header class="cc-head">
+    <p class="cc-eyebrow">How Claude Code was used</p>
+    <h2 id="cc-title" class="cc-title">
+      An AI pair, <span class="cc-title-chip">inside written rules</span>
+    </h2>
+    <p class="cc-lede">
+      Step through the setup that every session in this repo works inside. Each
+      step shows a real excerpt and links to the whole file.
+    </p>
+  </header>
+
+  <div class="cc-body">
+    <nav class="cc-steps" aria-label="Walkthrough steps">
+      <ol>
+        @for (s of steps; track s.id; let i = $index) {
+          <li [attr.data-state]="stateOf(i)">
+            <button
+              type="button"
+              class="cc-step"
+              [attr.aria-current]="i === index() ? 'step' : null"
+              (click)="goTo(i)"
+            >
+              <span class="cc-step-marker" aria-hidden="true">
+                @if (stateOf(i) === "done") {
+                  ✓
+                } @else {
+                  {{ i + 1 }}
+                }
+              </span>
+              <span class="cc-step-label">{{ s.label }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+    </nav>
+
+    @let current = step();
+    <sky-box
+      class="cc-panel"
+      headingLevel="3"
+      [headingText]="current.title"
+      [attr.data-step]="current.id"
+    >
+      <sky-box-content>
+        <sla-iso-art [name]="current.art" />
+        <p class="cc-count">Step {{ index() + 1 }} of {{ steps.length }}</p>
+        <p>{{ current.what }}</p>
+        <p class="cc-why"><strong>Why it matters:</strong> {{ current.why }}</p>
+
+        <figure class="cc-file">
+          <figcaption>
+            <span class="cc-file-name">{{ current.file }}</span>
+            <a
+              class="cc-file-link"
+              [href]="repoUrl + current.file"
+              target="_blank"
+              rel="noopener"
+              >Open the file on GitHub</a
+            >
+          </figcaption>
+          <pre
+            tabindex="0"
+            [attr.aria-label]="'Excerpt from ' + current.file"
+          ><code>{{ current.excerpt }}</code></pre>
+        </figure>
+
+        @if (current.related.length) {
+          <p class="cc-related">See also:</p>
+          <ul class="cc-related-list">
+            @for (file of current.related; track file.path) {
+              <li>
+                <a
+                  [href]="repoUrl + file.path"
+                  target="_blank"
+                  rel="noopener"
+                  >{{ file.label }}</a
+                >
+              </li>
+            }
+          </ul>
+        }
+
+        <div class="cc-actions">
+          <button
+            type="button"
+            class="sky-btn sky-btn-default"
+            [disabled]="isFirst()"
+            (click)="back()"
+          >
+            Back
+          </button>
+          <button
+            type="button"
+            class="sky-btn sky-btn-primary"
+            [disabled]="isLast()"
+            (click)="next()"
+          >
+            Next
+          </button>
+        </div>
+      </sky-box-content>
+    </sky-box>
+  </div>
+</section>
