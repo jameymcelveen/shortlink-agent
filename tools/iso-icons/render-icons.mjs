@@ -92,8 +92,14 @@ for (const { id, color } of wanted.values()) {
     console.log(`png   ${iconPngName(id, color, theme)}`);
   }
   if (!anchorsFile.includes(`'${id}'`) && !measured.has(id)) {
-    // Measure without the shadow: its pattern fill ids vary per file.
-    await show(svg.replace(/url\(#New_Pattern_Swatch_\d+\)/g, 'none'));
+    // Measure without the shadow. Shadows are pattern fills, and their ids
+    // vary per pack (New_Pattern_Swatch_N, p0), so drop every pattern fill.
+    const patterns = [...svg.matchAll(/<pattern[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
+    let bare = svg;
+    for (const id of patterns) {
+      bare = bare.split(`url(#${id})`).join('none');
+    }
+    await show(bare);
     const box = await page.evaluate((px) => {
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = px;
