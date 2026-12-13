@@ -193,7 +193,9 @@
                     >
                   </div>
                   @if (step.detail) {
-                    <pre class="sla-trace-step-detail">{{ step.detail }}</pre>
+                    <pre
+                      class="sla-trace-step-detail"
+                    ><code><sla-code-lines [text]="step.detail" /></code></pre>
                   }
                 </li>
               }

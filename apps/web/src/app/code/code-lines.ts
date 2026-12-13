@@ -1,10 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { CodeLanguage, highlight, languageFor } from './highlight';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
+import {
+  CodeLanguage,
+  detectLanguage,
+  highlight,
+  languageFor,
+} from './highlight';
 
 /**
- * Renders an excerpt as highlighted lines. Put it inside a <pre><code>; it
- * picks the language from the file name and themes itself for light and
- * dark mode. With fadeIn, each new line fades in, for text that types out.
+ * Renders a code block as highlighted lines. Put it inside a <pre><code>.
+ * Give it lines or one text. It picks the language from the language input,
+ * else the file name, else guesses from the text, and themes itself for
+ * light and dark mode. With fadeIn, each new line fades in, for text that
+ * types out.
  */
 @Component({
   selector: 'sla-code-lines',
@@ -20,7 +32,9 @@ import { CodeLanguage, highlight, languageFor } from './highlight';
 })
 export class CodeLines {
   /** The excerpt, one entry per line. */
-  public readonly lines = input.required<readonly string[]>();
+  public readonly lines = input<readonly string[]>([]);
+  /** The excerpt as one string; used instead of lines when set. */
+  public readonly text = input<string | null>(null);
   /** The file the excerpt comes from; its name picks the language. */
   public readonly file = input('');
   /** Overrides the language the file name suggests. */
@@ -28,7 +42,13 @@ export class CodeLines {
   public readonly fadeIn = input(false);
 
   protected readonly newline = '\n';
-  protected readonly tokens = computed(() =>
-    highlight(this.lines(), this.language() ?? languageFor(this.file())),
-  );
+  protected readonly tokens = computed(() => {
+    const text = this.text();
+    const lines = text === null ? this.lines() : text.split('\n');
+    const fromFile = languageFor(this.file());
+    const language =
+      this.language() ??
+      (fromFile === 'plain' ? detectLanguage(lines.join('\n')) : fromFile);
+    return highlight(lines, language);
+  });
 }

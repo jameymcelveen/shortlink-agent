@@ -278,10 +278,9 @@
         away traffic from outside the US before it reaches Azure. It cannot be
         tried from inside the US, so here is the rule from the setup guide:
       </p>
-      <pre class="sla-security-rule">
-(http.host in &#123;"lnk.jamey.co" "agents-for-good.jamey.co"&#125; and ip.src.country ne "US")
-Action: Block</pre
-      >
+      <pre
+        class="sla-security-rule"
+      ><code><sla-code-lines [lines]="geoRule" language="edgerule" /></code></pre>
       <p>
         Once the setup script's lockdown step has run, Azure accepts API traffic
         only from Cloudflare's addresses, so the rule cannot be skipped by

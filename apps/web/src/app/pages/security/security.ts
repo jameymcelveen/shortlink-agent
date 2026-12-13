@@ -13,6 +13,7 @@ import {
 import { SkyBoxModule, SkyDescriptionListModule } from '@skyux/layout';
 import { firstValueFrom } from 'rxjs';
 import { CreatedLinks } from '../../api/created-links';
+import { CodeLines } from '../../code/code-lines';
 import {
   AgentReview,
   BurstReply,
@@ -65,6 +66,7 @@ interface GateResult {
 @Component({
   selector: 'sla-security',
   imports: [
+    CodeLines,
     IsoArt,
     SkyAlertModule,
     SkyBoxModule,
@@ -84,6 +86,11 @@ export class Security {
   protected readonly ssrfTargets = SSRF_TARGETS;
   protected readonly gateTarget = GATE_TARGET;
   protected readonly burstLimit = BURST_LIMIT;
+  /** The Cloudflare geo rule, as the setup guide writes it. */
+  protected readonly geoRule: readonly string[] = [
+    '(http.host in {"lnk.jamey.co" "agents-for-good.jamey.co"} and ip.src.country ne "US")',
+    'Action: Block',
+  ];
 
   protected readonly ssrfBusy = signal(false);
   protected readonly ssrf = signal<readonly SsrfResult[]>([]);
