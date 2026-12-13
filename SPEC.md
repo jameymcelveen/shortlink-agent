@@ -11,7 +11,7 @@ A small, finished C# repo that shows how Jamey builds, for the Blackbaud Princip
 3. An AI-native process visible in the repo: spec, plan, tasks, scenarios, tests, CI, decision notes, and a README on how Claude Code was used.
 
 ## Non-goals
-- No user accounts, billing or admin UI.
+- No user accounts, billing or admin UI. One exception, decided 2026-12-12: a single owner sign-in for Jamey's personal links. Visitors never sign in.
 - No Angular feature work beyond the showcase pages listed below. The app is a window onto the API and the process, not a product.
 - No Kubernetes. Docker Compose is enough.
 - No multi-agent framework. One agent, one job.
@@ -37,9 +37,20 @@ A small, finished C# repo that shows how Jamey builds, for the Blackbaud Princip
 - nx.json and package.json at the root. `npx nx run-many -t build lint test` runs everything.
 
 ## Showcase pages (web app)
-Tabs in the web app. Each starts as a short placeholder that says it is coming, and gets built in its own slice:
-Overview, API explorer, Agent trace, Evals, Security demos, Architecture, Dev workflow, Claude Code, Practices and CI.
-A full-screen Slides route sits outside the tabs. The plan for every page is in tasks/BACKLOG.md (slices 4 to 9), and the design rules are in docs/showcase/sky-ux-guide.md.
+Updated 2026-12-13 from the approved wireframes, home page sketch and metro map spike.
+- Home (the landing page): an infographic card grid. The hero card is the live link shortener, and it leads to Overview. One card per page, plus a Presentation banner that opens the slides.
+- Seven top tabs, each its own route: Home, Overview (shorten a link and the action hub), API explorer, Agent trace, Evals, Security demos, Architecture.
+- How it's built is the eighth tab. It holds vertical tabs for Dev workflow, Claude Code, and Practices and CI. Dev workflow and Claude Code are click-through walkthroughs on the SKY UX waterfall progress indicator, and each step opens the real repo file in a modal.
+- Architecture is an isometric metro map: services sit on raised tiles in a grid, lines are request paths, and sparks travel the lines. It is one reusable, JSON-driven Angular component (see docs/showcase/metro-map.md), and other pages may reuse it.
+- Slides sit outside the tab shell, full screen, opened from a "Present slides" button in the header.
+Each page starts as a short placeholder that says it is coming, and gets built in its own slice. The plan for every page is in tasks/BACKLOG.md, the user stories are in specs/001-showcase-ui/spec.md, and the design rules are in docs/showcase/sky-ux-guide.md.
+
+## Link ownership (decided 2026-12-12)
+- A visitor can approve or reject only the links they created, tracked with an anonymous creator token. Visitor links expire after 7 days.
+- Jamey's personal links need his sign-in, never expire on their own, and are kept apart from demo links.
+
+## Artwork license
+- The isometric icons are licensed Envato art. Raw SVGs never go in this public repo. The repo stores icon ids only, and the deploy pulls the art from private storage. Finished diagrams may be committed as PNG.
 
 ## Hosting (decided 2026-12-12)
 - Azure Container Apps for the API, Static Web Apps for the web app, about $10 to $30 a month.
@@ -86,7 +97,7 @@ A full-screen Slides route sits outside the tabs. The plan for every page is in 
 - Past lesson applied: safe random codes, and tenant isolation thinking.
 
 ## Honest limits to say out loud
-- The Angular app is a shell with placeholder pages until those slices are built. Azure deployment is not shown unless added later.
+- The Angular app is a shell with placeholder pages until those slices are built. Azure deployment is in progress: say only what is live on the day.
 - A demo, not a production system. The evals are small.
 
 ## Day plan

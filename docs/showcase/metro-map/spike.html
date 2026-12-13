@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isometric metro map spike</title>
+<meta name="claude:search" content="A technical spike that draws a subway-style route map of a short-link system on a grid of raised isometric tiles using CSS 3D transforms. Each service sits on its own tile with an isometric icon recolored to match its line, and small trains run between tiles. A night look with glowing lines and a day look can be switched, and the map can morph from flat to isometric.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141312,#efebe5);--mut:light-dark(#4d4943,#b9b2a8);--panel:light-dark(#fff,#22201d);--edge:light-dark(#c9c3b9,#3d3933);--acc:#c8371e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:22px;margin:0 0 8px}
+p{margin:0;max-width:70ch}
+.lede{color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:20px 0 12px;padding:12px 16px;background:var(--panel);border:1px solid var(--edge);border-radius:8px}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--panel)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center}
+input[type=range]{width:160px;accent-color:var(--acc);min-height:44px}
+.stage{position:relative;border-radius:10px;overflow:hidden;--gnd:#faf8f4;--grd:#e6e1d8;--top:#fff;--sx:rgb(205 197 184/.55);--sy:rgb(186 177 162/.55);--labink:#141312;--glass:rgb(255 255 255/.42);--glassedge:rgb(255 255 255/.75);background:#f1eee8;border:1px solid var(--edge)}
+.stage.night{--gnd:#0a111c;--grd:#18263a;--top:#12202f;--sx:rgb(20 36 56/.5);--sy:rgb(14 27 43/.5);--labink:#eef6ff;--glass:rgb(14 26 42/.38);--glassedge:rgb(160 200 255/.28);background:radial-gradient(ellipse at 50% 40%,#0f1a2b,#05090f 75%);border-color:#05090f}
+.plane{position:absolute;left:50%;top:0;width:720px;height:720px;transform-style:preserve-3d}
+.ground{position:absolute;inset:0;background-color:var(--gnd);background-image:linear-gradient(var(--grd) 1px,transparent 1px),linear-gradient(90deg,var(--grd) 1px,transparent 1px);background-size:60px 60px;border-radius:6px}
+.night .ground{background-color:transparent;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 55%,transparent 72%);mask-image:radial-gradient(circle at 50% 50%,#000 55%,transparent 72%)}
+.plane svg{position:absolute;inset:0;width:720px;height:720px;overflow:visible;transform:translateZ(8px)}
+.route{fill:none;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.casing{fill:none;stroke:var(--gnd);stroke-width:20;stroke-linecap:round;stroke-linejoin:round}
+.night .route{stroke-width:7;filter:url(#glow)}
+.night .casing{display:none}
+.tile{position:absolute;width:54px;height:54px;transform-style:preserve-3d}
+.tile i{position:absolute;display:block}
+.tile .t{inset:0;background:var(--top);border:2px solid var(--c);border-radius:4px;transform:translateZ(5px)}
+.night .tile .t{box-shadow:0 0 14px 2px var(--c),inset 0 0 12px var(--c);border-color:var(--c)}
+.tile .x{top:0;left:100%;width:5px;height:100%;background:var(--sx);transform-origin:0 50%;transform:rotateY(-90deg)}
+.tile .y{top:100%;left:0;width:100%;height:5px;background:var(--sy);transform-origin:50% 0;transform:rotateX(90deg)}
+.tile .pad{left:0;top:0;width:54px;height:54px;transform-style:preserve-3d;transform:translateZ(5px)}
+.tile .pad i{position:absolute;display:block}
+.tile .pt{inset:0;background:var(--top);border:2px solid var(--c);border-radius:4px;transform:translateZ(8px)}
+.night .tile .pt{box-shadow:0 0 10px 1px var(--c),inset 0 0 10px var(--c)}
+.tile .px{top:0;left:100%;width:8px;height:100%;background:var(--sx);transform-origin:0 50%;transform:rotateY(-90deg)}
+.tile .py{top:100%;left:0;width:100%;height:8px;background:var(--sy);transform-origin:50% 0;transform:rotateX(90deg)}
+.night .tile .t{opacity:.85}
+.mk{position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-1px}
+.layer{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;width:56px;height:56px}
+.pin img{width:56px;height:56px;display:block}
+.lbl{position:absolute;left:0;top:0;display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--labink);background:var(--glass);border:1px solid var(--glassedge);border-radius:999px;padding:2px 9px;white-space:nowrap;-webkit-backdrop-filter:blur(3px) saturate(150%);backdrop-filter:blur(3px) saturate(150%);box-shadow:0 2px 10px rgb(0 0 0/.12)}
+.ring,.border-burst::before,.border-burst::after{--hoop:0 0 4px rgb(255 255 255/.35),0 0 10px var(--pc),0 0 23px color-mix(in srgb,var(--pc) 72%,transparent),inset 0 0 4px rgb(255 255 255/.35),inset 0 0 10px var(--pc),inset 0 0 23px color-mix(in srgb,var(--pc) 72%,transparent)}
+.ring{position:absolute;inset:1px;border-radius:9999px;--pc:var(--c);border:2px solid rgb(255 255 255/.35);opacity:.45;box-shadow:var(--hoop)}
+.stage:not(.night) .ring{border-color:var(--c);opacity:.7}
+.ring.pulse{animation:ring-pulse .9s cubic-bezier(0,0,.2,1)}
+@keyframes ring-pulse{0%{opacity:.8;border-color:rgb(255 255 255/.7)}100%{opacity:.45}}
+.border-burst::before,.border-burst::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgb(255 255 255/.35);opacity:0;pointer-events:none;box-shadow:var(--hoop)}
+.border-burst::after{border-width:1px}
+.burst{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none}
+.border-burst::before{--peak:.6}.border-burst::after{--peak:.36}
+.border-burst.is-bursting::before{animation:border-burst 1.15s cubic-bezier(0,0,.2,1) both}
+.border-burst.is-bursting::after{animation:border-burst 1.15s cubic-bezier(0,0,.2,1) .16s both}
+@keyframes border-burst{0%{opacity:var(--peak);transform:scale(1)}12%{opacity:calc(var(--peak)*.85)}35%{opacity:calc(var(--peak)*.5)}65%{opacity:calc(var(--peak)*.2)}100%{opacity:0;transform:scale(3.2)}}
+@media(prefers-reduced-motion:reduce){.ring.pulse,.border-burst.is-bursting::before,.border-burst.is-bursting::after{animation:none}}
+.lbl b{display:inline-block;width:9px;height:9px;border-radius:50%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 0;padding:0;list-style:none;font-size:15px}
+.legend i{display:inline-block;width:28px;height:8px;border-radius:4px;margin-right:8px;vertical-align:middle}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:32px}
+.cols ul{margin:8px 0 0;padding-left:20px}
+.cols li{margin:4px 0}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;margin:8px 0 0}
+code{overflow-wrap:anywhere}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Isometric metro map spike</h1>
+<p class="lede">Every service sits on its own raised tile in a grid. Lines run from tile center to tile center. Icons stand on the tiles, and their highlight color matches the line.</p>
+
+<div class="bar" role="group" aria-label="Map controls">
+<label for="look">Look <select id="look"><option value="night">Night glow</option><option value="day">Day</option></select></label>
+<button id="tog" class="pri" type="button" aria-pressed="true">Show flat</button>
+<label for="tilt">Tilt <input id="tilt" type="range" min="0" max="100" value="100"></label>
+<label for="ang">Angle <select id="ang"><option value="54.736">True isometric</option><option value="60">2:1 game style</option></select></label>
+<button id="play" type="button" aria-pressed="true">Pause sparks</button>
+</div>
+
+<div class="stage night" id="stage">
+<div class="plane" id="plane">
+<div class="ground"></div>
+<svg id="map" viewBox="0 0 720 720" role="img" aria-labelledby="mapt"><title id="mapt">Route map of the ShortLink Agent system</title>
+<defs><filter id="glow" filterUnits="userSpaceOnUse" x="-60" y="-60" width="840" height="840"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g id="g"></g></svg>
+</div>
+<div class="layer" id="pins" aria-hidden="true"></div>
+<div class="layer" id="labs" aria-hidden="true" style="z-index:5000"></div>
+</div>
+<ul class="legend" id="legend"></ul>
+<p class="note">Sample layout. Icons are licensed Envato art, embedded only in this private page.</p>
+
+<div class="cols">
+<section>
+<h2>What changed</h2>
+<ul>
+<li>The map is a 12 by 12 grid. Each station owns one cell and gets a raised tile built from three CSS faces: a top and two sides.</li>
+<li>Each station is two pieces. A low tile sits under the lines, so lines run across its top. A floor pad the same size as the tile rises above the lines, so each line plugs into the side of the pad. The pad sides are see-through, so you can watch a line go in.</li>
+<li>Icons are centered on their tile top one by one. Each icon's footprint center was measured from its art (shadow left out), so a wide robot and a narrow database both land in the middle of the ring.</li>
+<li>The yellow in every icon is the color <code>#f6d84c</code>. The page swaps it for the line color as it loads.</li>
+<li>Night glow is the surprise: it uses the dark look you liked, with glowing lines, lit tile edges and icons repainted in night colors.</li>
+<li>The burst is drawn as a flat ellipse on top of the map, sized to match the tilt, because the browser hid the back half of a ring drawn inside the 3D tile.</li>
+<li>Sparks are radial gradients: white in the middle, the line's color around that, fading to clear past the edge of the rail. Each line runs three to five of them, with random speed, size, starting point and flicker, so the traffic looks sporadic. A station pulses at most once every 0.65 s so busy stops don't strobe.</li>
+<li>Each base has a neon ring. When a train reaches a station, the ring flashes in that train's color and a <code>.border-burst</code> sends two rings out across the tile, a thick one and then a thin one, both fading as they grow.</li>
+<li>Labels are frosted glass, so a passing train still shows through. Each label tries six spots around its station and takes the first one that touches no icon and no other label.</li>
+</ul>
+</section>
+<section>
+<h2>Stations on more than one line</h2>
+<ul>
+<li>My pick: the icon takes its home line's color, which is the line that service is part of. The API is on the request line and the agent is on the agent line.</li>
+<li>The label then shows one dot for every line that stops there, the way metro maps mark interchanges.</li>
+<li>Five of the nine icons have no yellow at all. For those, the page tints the lightest gray face with the line color instead, so every station still reads as part of its line.</li>
+</ul>
+<pre id="code"></pre>
+</section>
+</div>
+<ul class="sr" id="srlist" aria-label="Stations by line"></ul>
+</main>
+<script>
+{
+/*ICONS*/
+/* Where each icon's footprint center sits inside its square box, measured from the art: [x, y, left, right, top, bottom]. */
+const ANCHOR = {"browser": [0.434, 0.659, 0, 0.8675, 0.07, 0.91], "cf": [0.496, 0.716, 0.01, 0.9825, 0, 0.9975], "api": [0.457, 0.735, 0.0025, 0.9125, 0, 0.9975], "sql": [0.357, 0.676, 0, 0.715, 0.0125, 0.8825], "agent": [0.399, 0.697, 0, 0.7975, 0.07, 0.9275], "openai": [0.482, 0.756, 0.1775, 0.7875, 0, 0.9325], "guard": [0.375, 0.678, 0, 0.75, 0.1025, 0.895], "web": [0.35, 0.603, 0, 0.7, 0.09, 0.805], "gate": [0.431, 0.623, 0, 0.8625, 0.1175, 0.8725]};
+const G = 60;
+const S = {
+  browser:{x:1,y:1,n:"Browser",home:"req"}, cf:{x:4,y:1,n:"Cloudflare",home:"req"}, api:{x:7,y:1,n:"ShortLink API",home:"req"},
+  sql:{x:10,y:6,n:"SQL Server",home:"hum"}, agent:{x:4,y:6,n:"Review agent",home:"agt"}, openai:{x:1,y:9,n:"Azure OpenAI",home:"agt"},
+  guard:{x:7,y:9,n:"SSRF guard",home:"fet"}, web:{x:10,y:9,n:"Target page",home:"fet"}, gate:{x:7,y:6,n:"Human gate",home:"hum"}
+};
+const L = [
+  {id:"req", n:"Request line", c:"#2f7bf6", pts:[["browser"],["cf"],["api"],[10,4],["sql"]]},
+  {id:"agt", n:"Agent line", c:"#ff6a3d", pts:[["api"],[4,4],["agent"],["openai"]]},
+  {id:"fet", n:"Fetch line", c:"#19c2a8", pts:[["agent"],["guard"],["web"]]},
+  {id:"hum", n:"Human line", c:"#a27bff", pts:[["agent"],["gate"],["sql"]]}
+];
+const LC = Object.fromEntries(L.map(l => [l.id, l.c]));
+const C = (x) => x*G + G/2;
+const P = p => p.length === 1 ? [C(S[p[0]].x), C(S[p[0]].y)] : [C(p[0]), C(p[1])];
+function path(pts, r){
+  const q = pts.map(P);
+  let d = `M${q[0][0]},${q[0][1]}`;
+  for (let i = 1; i < q.length - 1; i++){
+    const [a,b,c] = [q[i-1], q[i], q[i+1]];
+    const u = (p, o) => { const dx = p[0]-o[0], dy = p[1]-o[1], l = Math.hypot(dx,dy); const k = Math.min(r, l/2)/l; return [o[0]+dx*k, o[1]+dy*k]; };
+    const s = u(a,b), e = u(c,b);
+    d += ` L${s[0]},${s[1]} Q${b[0]},${b[1]} ${e[0]},${e[1]}`;
+  }
+  const z = q[q.length-1];
+  return d + ` L${z[0]},${z[1]}`;
+}
+const uses = {};
+L.forEach(l => l.pts.forEach(p => { if (p.length === 1) (uses[p[0]] ||= []).push(l); }));
+let h = "";
+L.forEach(l => { h += `<path class="casing" d="${path(l.pts,34)}"/>`; });
+L.forEach(l => { h += `<path id="r-${l.id}" class="route" stroke="${l.c}" d="${path(l.pts,34)}"/>`; });
+h += `<defs>${L.map(l => `<radialGradient id="sp-${l.id}"><stop offset="0" stop-color="#fff"/><stop offset=".16" stop-color="#fff" stop-opacity=".95"/><stop offset=".34" stop-color="${l.c}" stop-opacity=".95"/><stop offset=".62" stop-color="${l.c}" stop-opacity=".4"/><stop offset="1" stop-color="${l.c}" stop-opacity="0"/></radialGradient>`).join("")}</defs><g id="sparks" style="mix-blend-mode:plus-lighter"></g>`;
+document.getElementById("g").innerHTML = h;
+/* Sparks: several per line, each with its own speed, size, start point and flicker, so the traffic looks random. */
+const rnd = (a, b) => a + Math.random()*(b - a);
+const sparks = [];
+const sg = document.getElementById("sparks");
+let sh = "";
+L.forEach(l => {
+  const len = document.getElementById("r-" + l.id).getTotalLength();
+  const n = 3 + Math.floor(Math.random()*3);
+  for (let i = 0; i < n; i++){
+    const dur = len/rnd(140, 260), begin = -rnd(0, dur), r = rnd(13, 21), fl = rnd(.18, .45).toFixed(2);
+    sparks.push({l, dur, begin, last:-1});
+    sh += `<circle r="${r.toFixed(1)}" fill="url(#sp-${l.id})"><animateMotion dur="${dur.toFixed(2)}s" begin="${begin.toFixed(2)}s" repeatCount="indefinite"><mpath href="#r-${l.id}"/></animateMotion><animate attributeName="opacity" values="1;.45;.9;.3;1;.7;1" dur="${fl}s" repeatCount="indefinite"/><animate attributeName="r" values="${r.toFixed(1)};${(r*.7).toFixed(1)};${(r*1.15).toFixed(1)};${r.toFixed(1)}" dur="${(fl*1.7).toFixed(2)}s" repeatCount="indefinite"/></circle>`;
+  }
+});
+sg.innerHTML = sh;
+
+const NIGHT = {"#fff":"#22344a","#ffffff":"#22344a","#dae0e5":"#2c4260","#c2c7cc":"#1d2d42","#969a9e":"#3b5576","#5f646b":"#132033","#373a3a":"#bfe0ff"};
+function mix(a, b, k){
+  const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+  const A = p(a), B = p(b);
+  return "#" + A.map((v,i) => Math.round(v*(1-k) + B[i]*k).toString(16).padStart(2,"0")).join("");
+}
+function iconUrl(k, night){
+  let s = atob(ICON[k]);
+  const c = LC[S[k].home];
+  const hasY = /#f6d84c/i.test(s);
+  s = s.replace(/#f6d84c/gi, c);
+  if (!hasY) s = s.replace(/#dae0e5\b/gi, "#TINT");
+  if (night) s = s.replace(/#(fff(?:fff)?|dae0e5|c2c7cc|969a9e|5f646b|373a3a)\b/gi, m => NIGHT[m.toLowerCase()] || m);
+  s = s.replace(/#TINT/g, mix(c, night ? "#0a111c" : "#ffffff", night ? .35 : .5));
+  return "data:image/svg+xml;base64," + btoa(s);
+}
+
+const plane = document.getElementById("plane"), pins = document.getElementById("pins"), labs = document.getElementById("labs"), stage = document.getElementById("stage");
+const mk = {}, pin = {}, lab = {}, ring = {}, burst = {};
+Object.entries(S).forEach(([k,s]) => {
+  const t = document.createElement("div"); t.className = "tile";
+  t.style.left = (C(s.x) - 27) + "px"; t.style.top = (C(s.y) - 27) + "px"; t.style.setProperty("--c", LC[s.home]);
+  t.innerHTML = `<i class="x"></i><i class="y"></i><i class="t"></i><i class="pad"><i class="px"></i><i class="py"></i><i class="pt"><span class="ring"></span><span class="mk"></span></i></i>`;
+  ring[k] = t.querySelector(".ring");
+  plane.appendChild(t); mk[k] = t.querySelector(".mk");
+  const bu = document.createElement("div"); bu.className = "burst border-burst"; pins.appendChild(bu); burst[k] = bu;
+  const p = document.createElement("div"); p.className = "pin"; p.innerHTML = `<img alt="">`; pins.appendChild(p); pin[k] = p;
+  const lb = document.createElement("span"); lb.className = "lbl";
+  lb.append(document.createTextNode(s.n));
+  uses[k].forEach(l => { const b = document.createElement("b"); b.style.background = l.c; b.title = l.n; lb.append(b); });
+  labs.appendChild(lb); lab[k] = lb;
+});
+function paintIcons(){ const night = stage.classList.contains("night"); for (const k in pin) pin[k].firstChild.src = iconUrl(k, night); }
+paintIcons();
+document.getElementById("legend").innerHTML = L.map(l => `<li><i style="background:${l.c}"></i>${l.n}</li>`).join("");
+document.getElementById("srlist").innerHTML = L.map(l => `<li>${l.n}: ${l.pts.filter(p => p.length === 1).map(p => S[p[0]].n).join(", ")}</li>`).join("");
+
+let t = 1, ang = 54.736;
+const lerp = (a,b,k) => a + (b-a)*k;
+const box = {};
+const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+function placeLabels(){
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const icons = Object.values(box).map(({x,y,sz,a}) => ({l:x + (a[2]-a[0])*sz, r:x + (a[3]-a[0])*sz, t:y + (a[4]-a[1])*sz, b:y + (a[5]-a[1])*sz}));
+  const done = [];
+  for (const k in box){
+    const {x, y, sz} = box[k], w = lab[k].offsetWidth, h = lab[k].offsetHeight, g = 6;
+    const c = [
+      [x + (box[k].a[3]-box[k].a[0])*sz + g, y - h/2 - sz*.2], [x + (box[k].a[2]-box[k].a[0])*sz - g - w, y - h/2 - sz*.2],
+      [x + sz*.3, y + sz*.25 + g], [x - sz*.3 - w, y + sz*.25 + g],
+      [x - w/2, y - sz*.78 - h - g], [x - w/2, y + sz*.35 + g]
+    ].map(([l,t]) => ({l, t, r:l + w, b:t + h}));
+    const ok = r => r.l >= 4 && r.t >= 4 && r.r <= W - 4 && r.b <= H - 4 && !icons.some(i => hit(r, i)) && !done.some(d => hit(r, d));
+    const pick = c.find(ok) || c.find(r => !icons.some(i => hit(r, i))) || c[0];
+    done.push(pick);
+    lab[k].style.transform = `translate(${pick.l}px, ${pick.t}px)`;
+  }
+}
+function render(){
+  const W = stage.clientWidth;
+  const rx = ang*t, rz = 45*t;
+  const cosx = Math.cos(rx*Math.PI/180);
+  const span = 720*lerp(1, Math.SQRT2, t);
+  const s = Math.min(1.1, (W - 24)/(span + 60));
+  const top = 70;
+  const hh = span*cosx*s;
+  stage.style.height = (hh + top + 50) + "px";
+  plane.style.transform = `translate(-50%, ${top + hh/2 - 360}px) scale(${s}) rotateX(${rx}deg) rotateZ(${rz}deg)`;
+  const sr = stage.getBoundingClientRect();
+  const sz = Math.round(56*Math.max(.7, s));
+  for (const k in mk){
+    const r = mk[k].getBoundingClientRect();
+    const x = r.left + r.width/2 - sr.left, y = r.top + r.height/2 - sr.top;
+    pin[k].style.width = pin[k].style.height = sz + "px";
+    pin[k].firstChild.style.width = pin[k].firstChild.style.height = sz + "px";
+    const [ax, ay] = ANCHOR[k];
+    pin[k].style.transform = `translate(${x - sz*ax}px, ${y - sz*ay}px)`;
+    pin[k].style.zIndex = Math.round(y) + 1;
+    const bw = 50*s, bh = 50*s*cosx;
+    Object.assign(burst[k].style, {width: bw + "px", height: bh + "px", zIndex: Math.round(y), transform: `translate(${x - bw/2}px, ${y - bh/2}px)`});
+    box[k] = {x, y, sz, a:ANCHOR[k]};
+  }
+  placeLabels();
+  document.getElementById("code").textContent =
+`.plane { transform: rotateX(${rx.toFixed(3)}deg) rotateZ(${rz.toFixed(1)}deg); }
+.tile .t   { transform: translateZ(5px); }   /* low tile, under the lines */
+.tile .pad { transform: translateZ(5px); }   /* floor pad on the tile */
+.tile .pt  { transform: translateZ(8px); }   /* pad top, above the lines (z 8) */
+.tile .x { transform: rotateY(-90deg); }    /* right side */
+.tile .y { transform: rotateX(90deg); }     /* front side */`;
+}
+const tilt = document.getElementById("tilt"), tog = document.getElementById("tog");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setT(v){ t = v; tilt.value = Math.round(v*100); tog.setAttribute("aria-pressed", t > 0.5); tog.textContent = t > 0.5 ? "Show flat" : "Show isometric"; render(); }
+tilt.addEventListener("input", () => setT(tilt.value/100));
+tog.addEventListener("click", () => {
+  const from = t, to = t > 0.5 ? 0 : 1;
+  if (reduce){ setT(to); return; }
+  const t0 = performance.now(), D = 700;
+  const step = now => { const k = Math.min(1, (now - t0)/D); const e = k < .5 ? 4*k*k*k : 1 - (-2*k + 2)**3/2; setT(lerp(from, to, e)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});
+document.getElementById("ang").addEventListener("change", e => { ang = +e.target.value; render(); });
+document.getElementById("look").addEventListener("change", e => { stage.classList.toggle("night", e.target.value === "night"); paintIcons(); });
+const svg = document.getElementById("map"), play = document.getElementById("play");
+function setPlay(on){ on ? svg.unpauseAnimations() : svg.pauseAnimations(); play.setAttribute("aria-pressed", on); play.textContent = on ? "Pause sparks" : "Play sparks"; }
+play.addEventListener("click", () => setPlay(play.getAttribute("aria-pressed") !== "true"));
+if (reduce) setPlay(false);
+const at = Object.fromEntries(L.map(l => {
+  const p = document.getElementById("r-" + l.id), len = p.getTotalLength();
+  return [l.id, l.pts.filter(q => q.length === 1).map(q => {
+    const [sx, sy] = P(q); let best = 0, bd = 1e9;
+    for (let d = 0; d <= len; d += 2){ const pt = p.getPointAtLength(d); const e = Math.hypot(pt.x - sx, pt.y - sy); if (e < bd){ bd = e; best = d; } }
+    return {k:q[0], f:Math.min(best/len, .999)};
+  })];
+}));
+const lastFire = {};
+function fire(k, c){
+  const t = performance.now();
+  if (t - (lastFire[k] || 0) < 650) return;
+  lastFire[k] = t;
+  const r = ring[k], b = burst[k]; r.style.setProperty("--pc", c); b.style.setProperty("--pc", c);
+  r.classList.remove("pulse"); b.classList.remove("is-bursting"); void b.offsetWidth; r.classList.add("pulse"); b.classList.add("is-bursting");
+}
+function tick(){
+  const now = svg.getCurrentTime();
+  for (const sp of sparks){
+    const ph = ((now - sp.begin) % sp.dur)/sp.dur, prev = sp.last;
+    if (prev >= 0 && ph !== prev){
+      const wrapped = ph < prev;
+      for (const a of at[sp.l.id]) if (wrapped ? (a.f > prev || a.f <= ph) : (a.f > prev && a.f <= ph)) fire(a.k, sp.l.c);
+    }
+    sp.last = ph;
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+const ro = new ResizeObserver(render); ro.observe(stage);
+document.fonts && document.fonts.ready.then(render);
+render();
+}
+</script>
+</body>
+</html>

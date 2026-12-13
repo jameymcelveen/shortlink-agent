@@ -1,0 +1,145 @@
+{
+  "id": "architecture",
+  "title": "How a short link travels",
+  "grid": {
+    "cols": 12,
+    "rows": 12,
+    "cell": 60
+  },
+  "theme": "night",
+  "lines": [
+    {
+      "id": "req",
+      "name": "Request line",
+      "color": "#2f7bf6",
+      "route": [
+        "browser",
+        "cf",
+        "api",
+        {
+          "x": 10,
+          "y": 4
+        },
+        "sql"
+      ]
+    },
+    {
+      "id": "agt",
+      "name": "Agent line",
+      "color": "#ff6a3d",
+      "route": [
+        "api",
+        {
+          "x": 4,
+          "y": 4
+        },
+        "agent",
+        "openai"
+      ]
+    },
+    {
+      "id": "fet",
+      "name": "Fetch line",
+      "color": "#19c2a8",
+      "route": [
+        "agent",
+        "guard",
+        "web"
+      ]
+    },
+    {
+      "id": "hum",
+      "name": "Human line",
+      "color": "#a27bff",
+      "route": [
+        "agent",
+        "gate",
+        "sql"
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "browser",
+      "label": "Browser",
+      "x": 1,
+      "y": 1,
+      "line": "req",
+      "icon": "education-laptop-front"
+    },
+    {
+      "id": "cf",
+      "label": "Cloudflare",
+      "x": 4,
+      "y": 1,
+      "line": "req",
+      "icon": "security-46"
+    },
+    {
+      "id": "api",
+      "label": "ShortLink API",
+      "x": 7,
+      "y": 1,
+      "line": "req",
+      "icon": "programming-15"
+    },
+    {
+      "id": "sql",
+      "label": "SQL Server",
+      "x": 10,
+      "y": 6,
+      "line": "hum",
+      "icon": "programming-17"
+    },
+    {
+      "id": "agent",
+      "label": "Review agent",
+      "x": 4,
+      "y": 6,
+      "line": "agt",
+      "icon": "security-26"
+    },
+    {
+      "id": "openai",
+      "label": "Azure OpenAI",
+      "x": 1,
+      "y": 9,
+      "line": "agt",
+      "icon": "tech-23"
+    },
+    {
+      "id": "guard",
+      "label": "SSRF guard",
+      "x": 7,
+      "y": 9,
+      "line": "fet",
+      "icon": "security-50"
+    },
+    {
+      "id": "web",
+      "label": "Target page",
+      "x": 10,
+      "y": 9,
+      "line": "fet",
+      "icon": "startup-48"
+    },
+    {
+      "id": "gate",
+      "label": "Human gate",
+      "x": 7,
+      "y": 6,
+      "line": "hum",
+      "icon": "security-20"
+    }
+  ],
+  "motion": {
+    "sparksPerLine": [
+      3,
+      5
+    ],
+    "speed": [
+      140,
+      260
+    ]
+  }
+}

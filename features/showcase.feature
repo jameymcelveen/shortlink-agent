@@ -8,6 +8,34 @@ Feature: Showcase web app
     Then I see a tab for each showcase page
     And each tab has its own address I can share
 
+  Scenario: Home leads straight to the shortener
+    When I open the web app
+    Then I land on the Home page
+    And the hero card offers to shorten a link
+    And there is a card for every other showcase page
+
+  Scenario: Shorten a link from the hero card
+    Given I am on the Home page
+    When I enter "https://example.org/annual-giving" in the hero card and choose Shorten it
+    Then I am on the Overview tab
+    And I see my new short link and its review status
+
+  Scenario: How it's built groups the process pages
+    When I open the How it's built tab
+    Then I see vertical tabs for Dev workflow, Claude Code, and Practices and CI
+
+  Scenario: Walk through the dev workflow one step at a time
+    Given I am on the Dev workflow walkthrough
+    When I open the file for the step "Gherkin scenarios"
+    Then a modal shows the real feature file from the repo
+    And I can mark the step done and move to the next one
+
+  Scenario: The metro map draws from data
+    Given a map file with 9 stations and 4 lines
+    When the Architecture tab renders it
+    Then every station sits on its own tile
+    And no label covers an icon
+
   Scenario: Overview starts me somewhere useful
     Given 2 links are waiting for review
     When I open the Overview tab
