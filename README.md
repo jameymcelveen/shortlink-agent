@@ -37,6 +37,7 @@ A small C# short-link service with one human-gated LLM agent, and an Angular web
 - **Guardrails.** Every URL, and every page the agent fetches, goes through an SSRF guard. A page that tries to instruct the agent cannot be allowed. Rate limits per address, a tighter one for agent reviews, and a daily cap on model calls.
 - **x402 payments.** `POST /x402/links` makes a link paid per call with x402, the HTTP 402 payment protocol for agents. Without a payment it answers 402 with a `PAYMENT-REQUIRED` challenge; with one it creates the link and settles only if the link goes live, so a failed or pending link is never charged. Testnet only (Base Sepolia), and the facilitator is simulated: it checks the payment's fields and single-use nonce but not its signature, and no money moves. The API explorer pays the challenge with a demo wallet.
 - **An agent skill.** [skills/shortlink](skills/shortlink) is a Claude Agent Skill: a `SKILL.md` and one dependency-free Node script. It lets Claude Code, or any agent that loads skills, create links, read the review agent's trace, approve or reject a pending link with its creator token, and pay with x402 on testnet. Its rules tell the agent never to approve a pending link until the person says so. The script is also a module your own server can import.
+- **Chrome extension.** `apps/chrome-extension` shortens the page you are on from the toolbar. It sends the address to the review agent, copies a live link to your clipboard, and puts a risky one in front of you with Approve and Reject buttons, so nothing risky reaches the clipboard without your yes. See [its README](apps/chrome-extension/README.md) to load it unpacked.
 - **Evals.** Ten labeled cases, including two prompt-injection pages, run by a separate command that prints a pass rate.
 - **The web app.** Home, Overview, API explorer (every endpoint read from the live OpenAPI document, with a form, the real response and the matching curl command), Agent trace (send a link to the agent, replay its run step by step, approve or reject it), Security demos (try the SSRF guard, a rate limit burst, a prompt-injection page and the human gate against the live API), Evals (what an eval is, the ten cases, the latest committed run and the agent's daily budget) the Architecture metro map and the presentation (Present slides: 15 slides with arrow keys, presenter notes and print to PDF) are built; the other tabs say what they will show and arrive in later slices.
 
@@ -118,6 +119,14 @@ npx nx serve web
 
 Then open http://localhost:4200. It lands on Home, where the hero card shortens a link through the real API and hands you to Overview. To make that work locally, start the API first with `docker compose up -d --wait`; it allows calls from `http://localhost:4200`. A toggle in the header switches between light and dark.
 
+## Load the Chrome extension
+
+```
+npx nx build chrome-extension
+```
+
+Then open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `dist/apps/chrome-extension`. Pin it, open any web page and click the icon. It calls https://lnk.jamey.co; [its README](apps/chrome-extension/README.md) says how to point it at a local API.
+
 ## Test it
 
 You need the .NET 10 SDK.
@@ -192,6 +201,7 @@ What the AI got wrong, and how it was caught:
 - A demo, not a production system. Ten eval cases show the method; they do not prove the agent is right in general.
 - The injection tripwire is a short list of patterns. It will miss clever attacks and flag some honest pages. Either mistake only sends a link to a person, which is the safe direction.
 - A visitor can approve their own link even after a `block` verdict, as the spec says. The gate protects the people who open links, not the people who make them.
+- The Chrome extension keeps a pending link's creator token only while its popup is open. Close the popup before you decide and that link stays pending until it expires.
 - The review limit and daily cap are counted in memory on each replica.
 - The skill's rule against approving without the person is an instruction to the agent, not code. The API's creator token is the hard check: only whoever made the link can approve it, so a skill-driven agent can only approve links it made for its own user.
 - The x402 facilitator is simulated. It does not check signatures or touch a chain, so anyone can "pay" with made-up bytes. That is fine for a demo where a link is free anyway, and it is why the network is locked to a testnet. Spent nonces are kept in memory on each replica.

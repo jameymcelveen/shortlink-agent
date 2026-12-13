@@ -170,7 +170,7 @@ Jamey wrote "MPC server" on 2026-12-13. Read as an MCP (Model Context Protocol) 
 
 ## Stretch
 
-- [ ] Chrome extension (Manifest V3) in apps/chrome-extension: shortens the current tab's URL through lnk.jamey.co and copies it
+- [x] Chrome extension (Manifest V3) in apps/chrome-extension: shortens the current tab's URL through lnk.jamey.co and copies it (a risky link waits for Approve in the popup; features/chrome-extension.feature)
 - [ ] Personal shortener mode: Jamey signs in for his own links, so public demo links and personal links are separate (decided 2026-12-12)
 
 ## Guardrails (add once the solution exists)
