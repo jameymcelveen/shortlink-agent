@@ -1,6 +1,34 @@
 # shortlink-agent
 
+[![CI](https://github.com/jameymcelveen/shortlink-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jameymcelveen/shortlink-agent/actions/workflows/ci.yml)
+[![Deploy](https://github.com/jameymcelveen/shortlink-agent/actions/workflows/deploy.yml/badge.svg?event=push)](https://github.com/jameymcelveen/shortlink-agent/actions/workflows/deploy.yml)
+[![warnings as errors](https://img.shields.io/badge/warnings-as_errors-2ea44f)](Directory.Build.props)
+[![built with Claude Code](https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white)](CLAUDE.md)
+
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](global.json)
+[![Angular 22](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)](apps/web)
+[![SKY UX 15](https://img.shields.io/badge/SKY_UX-15-00B2A9)](docs/showcase/sky-ux-guide.md)
+[![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](tsconfig.base.json)
+[![Nx 24](https://img.shields.io/badge/Nx-24-143055?logo=nx&logoColor=white)](nx.json)
+[![Node 24](https://img.shields.io/badge/Node-24-5FA04E?logo=nodedotjs&logoColor=white)](.nvmrc)
+
+[![SQL Server 2022](https://img.shields.io/badge/SQL_Server-2022-CC2927)](docker-compose.yml)
+[![Cosmos DB emulator](https://img.shields.io/badge/Cosmos_DB-emulator-0078D4)](docker-compose.yml)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
+[![agent Azure OpenAI](https://img.shields.io/badge/agent-Azure_OpenAI-0078D4)](docs/adr/0003-review-agent.md)
+[![evals 10 cases](https://img.shields.io/badge/evals-10_cases-8250DF)](evals)
+[![deploy target Azure](https://img.shields.io/badge/deploy_target-Azure-0078D4)](docs/deploy/azure-setup.md)
+[![tests xUnit v3 + Gherkin](https://img.shields.io/badge/tests-xUnit_v3_+_Gherkin-5E1F87)](features)
+[![web tests Vitest](https://img.shields.io/badge/web_tests-Vitest-6E9F18?logo=vitest&logoColor=white)](apps/web)
+
 A small C# short-link service with one human-gated LLM agent, and an Angular web app built with Blackbaud SKY UX, in one Nx monorepo. A demo of how I build: spec first, tests as the contract, evals for the prompt, and a person approving anything risky.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/link-shortener-dark.png">
+  <img src="docs/images/link-shortener-light.png" width="880" alt="Isometric illustration of the link shortener: a visitor submits a long link through a firewall to the API, which returns a short code, stores links in SQL and clicks in Cosmos DB, and answers visits with a 302 redirect. A robot flags a risky link and a person approves it.">
+</picture>
+
+*A long link goes in, a short one comes out. The robot flags the risky ones, and a person decides.*
 
 ## What works today
 
