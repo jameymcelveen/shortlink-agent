@@ -226,7 +226,7 @@ infra/azure/setup.sh outputs
      | gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN --repo jameymcelveen/shortlink-agent
    ```
 
-3. Create the `production` environment: **Settings > Environments > New environment**, name it `production`, tick **Required reviewers** and add yourself, and under **Deployment branches** allow `main` only. Every deploy then waits for your approval, and no other branch can use the environment's Azure sign-in.
+3. Create the `production` environment: **Settings > Environments > New environment**, name it `production`, tick **Required reviewers** and add yourself, and under **Deployment branches and tags** choose **Selected branches and tags** and add the tag rule `v*`. Every deploy then waits for your approval, and only release tags can use the environment's Azure sign-in.
 4. Give that environment its own Azure sign-in. Jobs that use an environment sign in as `repo:jameymcelveen/shortlink-agent:environment:production`, not as the main branch. GitHub may also name the repo by its numeric ids in that subject (`repo:jameymcelveen@686020/shortlink-agent@1493396715:environment:production`), so the script trusts both forms. Running the script again adds those credentials and skips everything that exists:
    ```bash
    infra/azure/setup.sh core
@@ -235,10 +235,18 @@ infra/azure/setup.sh outputs
 
 ### How a deploy runs
 
-[`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) starts when CI passes on `main` (or by hand from the Actions tab). After you approve the `production` environment, two jobs run side by side:
+Deploys happen when you push a release tag. Tag a commit on `main` after CI has passed on it:
+
+```bash
+git switch main && git pull
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+[`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) first checks that the tag points at a commit on `main` and that CI passed on that commit. To deploy a tag again, run the workflow by hand from the Actions tab and pick the tag. After you approve the `production` environment, two jobs run side by side:
 
 - **Web app**: builds `apps/web` for production and uploads `dist/apps/web/browser` to the Static Web App with the deploy token. `staticwebapp.config.json` sends every app address to `index.html` and sets the security headers, including a Content-Security-Policy that only lets the page call `lnk.jamey.co` and the SKY UX CDN.
-- **API**: signs in to Azure with OIDC, builds the image, pushes it to the registry, sets the ingress port to 8080 (the placeholder image used 80), points the Container App at the new image with the web origins it should allow, and waits until Azure reports the new revision ready.
+- **API**: signs in to Azure with OIDC, builds the image tagged with the release name (for example `shortlink-api:v0.2.0`), pushes it to the registry, sets the ingress port to 8080 (the placeholder image used 80), points the Container App at the new image with the web origins it should allow, and waits until Azure reports the new revision ready.
 
 ## Step 9. Check it works
 

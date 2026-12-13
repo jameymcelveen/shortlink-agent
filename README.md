@@ -41,7 +41,7 @@ Then open http://localhost:4200. It lands on Home, where the hero card shortens 
 
 ## Deploy it
 
-Once the one-time setup in Step 8 of [docs/deploy/azure-setup.md](docs/deploy/azure-setup.md) is done, merging to `main` runs CI, then `.github/workflows/deploy.yml`, which waits for a person to approve the `production` environment and then ships the web app to Azure Static Web Apps and the API to Azure Container Apps.
+Once the one-time setup in Step 8 of [docs/deploy/azure-setup.md](docs/deploy/azure-setup.md) is done, pushing a release tag on `main` (`git tag v0.2.0 && git push origin v0.2.0`) runs `.github/workflows/deploy.yml`. It checks that the tag is on main and CI passed there, waits for a person to approve the `production` environment and then ships the web app to Azure Static Web Apps and the API to Azure Container Apps.
 
 ## Test it
 

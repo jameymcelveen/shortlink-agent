@@ -1,13 +1,14 @@
 name: Deploy
 
-# Deploys main to Azure after CI passes on it. Both jobs use the "production"
-# environment, so a required reviewer on that environment (GitHub, Settings >
-# Environments) makes a person approve each deploy before it runs.
+# Deploys a release to Azure. Tag a commit on main and push the tag:
+#   git tag v0.2.0 && git push origin v0.2.0
+# The verify job checks that the tag is on main and that CI passed on that
+# commit. Both deploy jobs then wait on the "production" environment, so a
+# required reviewer approves each release before anything ships.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
+  push:
+    tags: ["v*"]
+  # Re-deploys an existing tag: pick the tag in "Use workflow from".
   workflow_dispatch:
 
 permissions:
@@ -18,13 +19,43 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # The commit CI tested. A manual run deploys the commit it was started on.
-  DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+  DEPLOY_SHA: ${{ github.sha }}
 
 jobs:
+  verify:
+    name: Tag is on main and CI passed
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the tagged commit is on main
+        run: |
+          git fetch --quiet origin main
+          if ! git merge-base --is-ancestor "$DEPLOY_SHA" origin/main; then
+            echo "::error::${GITHUB_REF_NAME} points at $DEPLOY_SHA, which is not on main. Tag a commit on main."
+            exit 1
+          fi
+      - name: Check CI passed on that commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${DEPLOY_SHA}/check-runs?check_name=build" \
+            --jq '[.check_runs[] | select(.app.slug == "github-actions")][0].conclusion')
+          if [ "$result" != "success" ]; then
+            echo "::error::CI on $DEPLOY_SHA is '${result:-missing}', not success. Wait for CI on main, then push the tag again."
+            exit 1
+          fi
+
   web:
     name: Web app to Static Web Apps
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.workflow_run.conclusion == 'success'
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
@@ -33,7 +64,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.DEPLOY_SHA }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
@@ -55,7 +85,7 @@ jobs:
 
   api:
     name: API to Container Apps
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.workflow_run.conclusion == 'success'
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: production
@@ -63,11 +93,11 @@ jobs:
       contents: read
       id-token: write # lets the job ask GitHub for an OIDC token; no stored cloud password
     env:
-      IMAGE: ${{ vars.ACR_NAME }}.azurecr.io/shortlink-api:${{ github.event.workflow_run.head_sha || github.sha }}
+      # Tagged with the release name, so the registry shows which release is live.
+      IMAGE: ${{ vars.ACR_NAME }}.azurecr.io/shortlink-api:${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.DEPLOY_SHA }}
           persist-credentials: false
       - uses: azure/login@v3
         with:
