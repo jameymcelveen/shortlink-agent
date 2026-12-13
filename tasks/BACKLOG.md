@@ -149,6 +149,15 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 - [ ] Security demos box for x402: replay and underpayment refused, live
 - [ ] Bazaar discovery metadata in the challenge, so x402 directories can list the endpoint (xee.la spec 003 story 4)
 
+## Slice 11: an agent skill for the API (Jamey's ask, 2026-12-13)
+
+- [x] skills/shortlink: a Claude Agent Skill (SKILL.md, one dependency-free Node script, an API reference and a page on calling the API from your own app in TypeScript and C#)
+- [x] The script creates, checks, replays the review, counts clicks, approves and rejects with the creator token, and pays the x402 route with the demo wallet. It refuses to pay on any network but the testnet
+- [x] SKILL.md tells the agent to keep the creator token private and never approve until the person says so in the conversation. The creator token stays the hard check
+- [x] Node tests with a fake fetch, run by Nx as the shortlink-skill project. No Gherkin scenario: the scenarios run in .NET against the API, and the skill adds no API behavior. The script was run by hand against the real API in Docker (create, redirect, stats, SSRF refusal, review, approve, reject, x402)
+- [x] Claude Code page step and a line on the Claude Code slide
+- [ ] Run the skill against the deployed API at lnk.jamey.co from Claude Code on Jamey's Mac (the cloud sandbox cannot reach jamey.co)
+
 ## MCP server (backlog only, not started)
 
 Jamey wrote "MPC server" on 2026-12-13. Read as an MCP (Model Context Protocol) server, since this is an agent demo. Confirm with Jamey before building.

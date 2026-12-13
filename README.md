@@ -36,6 +36,7 @@ A small C# short-link service with one human-gated LLM agent, and an Angular web
 - **The review agent.** With `"review": true`, an agent on Azure OpenAI reads the page through one tool and answers `allow`, `review` or `block` in a strict JSON schema. Only `allow` goes live. Anything else waits for the person who created the link.
 - **Guardrails.** Every URL, and every page the agent fetches, goes through an SSRF guard. A page that tries to instruct the agent cannot be allowed. Rate limits per address, a tighter one for agent reviews, and a daily cap on model calls.
 - **x402 payments.** `POST /x402/links` makes a link paid per call with x402, the HTTP 402 payment protocol for agents. Without a payment it answers 402 with a `PAYMENT-REQUIRED` challenge; with one it creates the link and settles only if the link goes live, so a failed or pending link is never charged. Testnet only (Base Sepolia), and the facilitator is simulated: it checks the payment's fields and single-use nonce but not its signature, and no money moves. The API explorer pays the challenge with a demo wallet.
+- **An agent skill.** [skills/shortlink](skills/shortlink) is a Claude Agent Skill: a `SKILL.md` and one dependency-free Node script. It lets Claude Code, or any agent that loads skills, create links, read the review agent's trace, approve or reject a pending link with its creator token, and pay with x402 on testnet. Its rules tell the agent never to approve a pending link until the person says so. The script is also a module your own server can import.
 - **Chrome extension.** `apps/chrome-extension` shortens the page you are on from the toolbar. It sends the address to the review agent, copies a live link to your clipboard, and puts a risky one in front of you with Approve and Reject buttons, so nothing risky reaches the clipboard without your yes. See [its README](apps/chrome-extension/README.md) to load it unpacked.
 - **Evals.** Ten labeled cases, including two prompt-injection pages, run by a separate command that prints a pass rate.
 - **The web app.** Home, Overview, API explorer (every endpoint read from the live OpenAPI document, with a form, the real response and the matching curl command), Agent trace (send a link to the agent, replay its run step by step, approve or reject it), Security demos (try the SSRF guard, a rate limit burst, a prompt-injection page and the human gate against the live API), Evals (what an eval is, the ten cases, the latest committed run and the agent's daily budget) the Architecture metro map and the presentation (Present slides: 15 slides with arrow keys, presenter notes and print to PDF) are built; the other tabs say what they will show and arrive in later slices.
@@ -155,6 +156,24 @@ This runs the ten cases in [evals/cases.json](evals/cases.json) against the depl
 
 Once the one-time setup in Step 8 of [docs/deploy/azure-setup.md](docs/deploy/azure-setup.md) is done, `make release VERSION=v0.3.0` tags main and pushes the tag. That runs `.github/workflows/deploy.yml`, which checks that the tag is on main and CI passed there, waits for the `production` environment, and then ships the web app to Azure Static Web Apps and the API to Azure Container Apps. The API applies its database migrations when it starts.
 
+## Use the agent skill
+
+Copy the skill into a project, or into `~/.claude/skills` for every project:
+
+```bash
+cp -r skills/shortlink .claude/skills/shortlink
+```
+
+Then ask Claude Code to "shorten https://example.org and check it first". It reads [SKILL.md](skills/shortlink/SKILL.md), runs the script, and its instructions tell it to ask you before it approves anything the agent held. Point it at a local API with `SHORTLINK_API_URL=http://localhost:8080`. You can also run the script yourself:
+
+```bash
+node skills/shortlink/scripts/shortlink.mjs create https://example.org --review
+node skills/shortlink/scripts/shortlink.mjs review <code>
+SHORTLINK_CREATOR_TOKEN=<creatorToken> node skills/shortlink/scripts/shortlink.mjs approve <code>
+```
+
+The API reference is in [skills/shortlink/reference/api.md](skills/shortlink/reference/api.md), and calling it from your own app (TypeScript and C#) is in [skills/shortlink/reference/in-your-app.md](skills/shortlink/reference/in-your-app.md). The script's tests run with the rest under Nx (`npx nx test shortlink-skill`).
+
 ## Work on it
 
 `make` lists the common tasks: `make check` runs what CI runs, `make up` and `make web` run it locally, `make evals` runs the evals, and `make release VERSION=vX.Y.Z` tags main to deploy.
@@ -184,4 +203,5 @@ What the AI got wrong, and how it was caught:
 - A visitor can approve their own link even after a `block` verdict, as the spec says. The gate protects the people who open links, not the people who make them.
 - The Chrome extension keeps a pending link's creator token only while its popup is open. Close the popup before you decide and that link stays pending until it expires.
 - The review limit and daily cap are counted in memory on each replica.
+- The skill's rule against approving without the person is an instruction to the agent, not code. The API's creator token is the hard check: only whoever made the link can approve it, so a skill-driven agent can only approve links it made for its own user.
 - The x402 facilitator is simulated. It does not check signatures or touch a chain, so anyone can "pay" with made-up bytes. That is fine for a demo where a link is free anyway, and it is why the network is locked to a testnet. Spent nonces are kept in memory on each replica.

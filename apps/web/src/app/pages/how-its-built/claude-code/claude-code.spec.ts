@@ -18,7 +18,7 @@ describe('Claude Code page', () => {
     return { ...rendered, el, button, panel };
   }
 
-  it('walks CLAUDE.md, Spec Kit, commands, the reviewer, hooks, permissions and the gates', () => {
+  it('walks CLAUDE.md, Spec Kit, commands, the reviewer, hooks, permissions, the skill and the gates', () => {
     expect(CLAUDE_CODE_STEPS.map((s) => s.label)).toEqual([
       'CLAUDE.md',
       'Spec Kit skills',
@@ -27,6 +27,7 @@ describe('Claude Code page', () => {
       'Hooks',
       'Permissions',
       '/save and /publish',
+      'An agent skill',
       'Human gates',
     ]);
   });

@@ -1,0 +1,21 @@
+{
+  "name": "shortlink-skill",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "tags": [
+    "scope:skills"
+  ],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default"
+      ],
+      "options": {
+        "command": "node --test scripts/shortlink.test.mjs",
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}
