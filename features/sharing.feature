@@ -47,7 +47,7 @@ Feature: Sharing short links
 
   # Not built yet: the owner sign-in is a stretch goal.
   @ignore
-  Scenario: Jamey's personal links need his sign-in
+  Scenario: Personal links need the owner's sign-in
     Given I am not signed in as the owner
     When I try to create a personal link
     Then the request is refused

@@ -102,7 +102,7 @@ A person can see how often a short link was opened and when it was last used.
 
 ## Assumptions
 
-`SPEC.md` does not settle these. Jamey confirmed them on 2026-12-11.
+`SPEC.md` does not settle these. I confirmed them on 2026-12-11.
 
 - The length cap is 2048 characters.
 - The rate limit is 60 requests per minute per IP address, set in configuration. The 1000-link scenario

@@ -26,7 +26,7 @@ export interface TourStop {
 }
 
 /**
- * The tour in the order Jamey wants a visitor to see it. Routes match
+ * The tour in the order I want a visitor to see it. Routes match
  * app.routes.ts, so the tour never sends anyone to a page that is not there.
  */
 export const TOUR_STOPS: readonly TourStop[] = [

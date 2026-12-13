@@ -1,13 +1,13 @@
 # ADR 0008: Use official SKY UX components instead of look-alikes
 
 Date: 2026-12-13
-Status: accepted (Jamey asked for it)
+Status: accepted (I asked for it)
 
 ## Context
 Some pages were built overnight with no new packages allowed, so a few parts were drawn by hand to look like
 SKY UX: the Claude Code step list copied the waterfall progress indicator, and several pages had their own
 badges, key and value lists and arrow glyphs. The Chrome extension popup copied SKY colors into its own CSS.
-Jamey asked for the real components wherever SKY UX has one, and said official `@skyux/*` packages are fine.
+I asked for the real components wherever SKY UX has one, and said official `@skyux/*` packages are fine.
 
 ## Decision
 - Claude Code uses `@skyux/progress-indicator` in waterfall (vertical) mode. Back, Next and Start over are
@@ -28,7 +28,7 @@ Jamey asked for the real components wherever SKY UX has one, and said official `
 - The slide deck's progress dots: the SKY progress indicator is for tasks a person completes, not for paging
   through slides.
 - The Evals case table stays a plain table. The SKY data grid needs AG Grid, a large package for 12 rows.
-- The header navigation and the home page cards follow Jamey's sketches; SKY UX has no top nav for a
+- The header navigation and the home page cards follow my sketches; SKY UX has no top nav for a
   public site like this one.
 - The API explorer endpoint list and the agent trace run list are lists of buttons. A SKY vertical tabset
   would fit the API explorer, but it would change the page layout, so that is left for a later pass.

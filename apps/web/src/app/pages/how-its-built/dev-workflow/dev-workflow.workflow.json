@@ -173,7 +173,7 @@
     },
     {
       "name": "Human gate",
-      "does": "the AI proposes, Jamey decides",
+      "does": "the AI proposes, I decide",
       "where": "docs/process/HUMAN-GATES.md",
       "stations": [
         "review"

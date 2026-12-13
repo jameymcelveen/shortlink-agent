@@ -9,7 +9,7 @@ is current first.
 
 ## Decision
 Use Reqnroll with xUnit v3, through the `Reqnroll.xunit.v3` package. Version 3.3.4 was the latest stable
-release listed on NuGet when checked. Jamey approved the package. It is added in slice 1.
+release listed on NuGet when checked. I approved the package. It is added in slice 1.
 
 ## Why
 - Reqnroll's compatibility page lists .NET 10 and xUnit v3 as supported.

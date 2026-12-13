@@ -4,7 +4,7 @@ Date: 2026-12-13
 Status: accepted
 
 ## Context
-Jamey asked for an MCP (Model Context Protocol) server, so any MCP client such as Claude Code or Claude Desktop can use short links as tools. It must keep the rules the rest of the repo keeps: every fetch through the SSRF guard, rate limits per address, and a person, not a model, decides on a risky link.
+I wanted an MCP (Model Context Protocol) server, so any MCP client such as Claude Code or Claude Desktop can use short links as tools. It must keep the rules the rest of the repo keeps: every fetch through the SSRF guard, rate limits per address, and a person, not a model, decides on a risky link.
 
 ## Decision
 - A new console project, `src/ShortlinkAgent.Mcp`, on the official C# SDK (`ModelContextProtocol` 2.4.1, plus `Microsoft.Extensions.Hosting` 10.0.16 for the host). It speaks MCP over stdio, the transport Claude Code and Claude Desktop start by default.

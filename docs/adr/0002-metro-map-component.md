@@ -15,7 +15,7 @@ unit tests. Export it as a custom element with Angular Elements later, only when
 
 Icons are licensed, so the repo never holds the SVGs. It holds icon ids, measured anchors and small
 PNGs of only the icons the maps use, rendered once per line color and look by `npm run icons:render`.
-Jamey chose this on 2026-12-13 over pulling SVGs from a private repo at deploy: a demo needs no token,
+I chose this on 2026-12-13 over pulling SVGs from a private repo at deploy: a demo needs no token,
 and a rendered PNG is part of the finished site, not reusable source art. The component draws a station
 without art when a PNG is missing.
 

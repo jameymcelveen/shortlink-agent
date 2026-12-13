@@ -43,23 +43,23 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 ## Slice 3: evals and polish
 
 - [x] Eval runner (separate command, not part of normal tests) and pass-rate report (`make evals`, ADR 0004)
-- [ ] Prompt-injection cases pass (two cases written and passing against a scripted model; the first real run is Jamey's `make evals`)
+- [ ] Prompt-injection cases pass (two cases written and passing against a scripted model; the first real run is my `make evals`)
 - [x] README rewritten, architecture diagram, "How I built this with Claude Code"
 - [x] 3 to 5 decision notes in docs/adr (0001 to 0004)
-- [ ] Stop the core here. Everything below is the showcase, approved by Jamey on 2026-12-12.
+- [ ] Stop the core here. Everything below is the showcase, which I approved on 2026-12-12.
 
 ## Showcase plan
 
 Why: the app is a window onto the API and the process, built to show the skills in the Agents for Good role.
 Build order: merge PR 1, slice 2 (agent), slice 3 (evals), then slices 4 to 9. Each slice ships one or two
 tabs, fully built, before the next starts.
-Update 2026-12-13: Jamey wants the Angular app built out and Azure deploys started now. Slice 4 (app shell and
+Update 2026-12-13: I want the Angular app built out and Azure deploys started now. Slice 4 (app shell and
 Home) and slice 5 (deploy) can run alongside slice 2. Pages that need the agent still wait for slice 2.
 Approved designs: the showcase wireframes, the home page sketch and the metro map spike (private design canvases;
 the rules they settled are written into this backlog, specs/001-showcase-ui/spec.md and docs/showcase/). Design guidance for every page lives in
 [docs/showcase/sky-ux-guide.md](../docs/showcase/sky-ux-guide.md). Scenarios live in
 [features/sharing.feature](../features/sharing.feature) and [features/showcase.feature](../features/showcase.feature).
-Items marked (ask) add a package or a paid service and need Jamey's yes first.
+Items marked (ask) add a package or a paid service and need my yes first.
 
 ## Slice 4: SKY UX the Blackbaud way
 
@@ -112,14 +112,14 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 - [ ] Live view: a run started from the explorer streams its steps to the trace page as they happen (server-sent events)
 - [ ] The review queue is the human gate: Approve and Reject in the summary action bar, then the next pending run opens (Approve and Reject work on the replay pane today, with the creator token held in memory)
 - [ ] Evals and monitoring page: key info tiles for eval pass rate, verdict mix, p95 latency, tokens and cost per day, and model calls left today (first version 2026-12-13: SKY key info tiles for the committed run's pass rate, unsafe allows, p95 latency and tokens, plus prompt version, model calls left today and the review limit from GET /agent/status; the cases table marks each case's latest verdict. Verdict mix and cost per day still to do)
-- [ ] Charts drawn with SKY UX data visualization colors; plain SVG first, a chart package only if Jamey approves one (ask)
+- [ ] Charts drawn with SKY UX data visualization colors; plain SVG first, a chart package only if I approve one (ask)
 - [ ] Eval history: each eval run is stored with prompt version and model, so the page shows the pass rate over prompt versions
 - [ ] Telemetry: OpenTelemetry traces and metrics to Application Insights, using the GenAI semantic conventions for model calls (ask, packages)
 - [ ] Inline help that explains, in plain words, what an eval is (done on the Evals page), what a trace is and why both matter for an agent in production
 
 ## Slice 8: how it was built
 
-- [x] Dev workflow page: the path Brief, Spec Kit, Gherkin scenarios, failing tests, build, review, ship as an animated pipeline with iso icons, after the animation Jamey shared on 2026-12-13 (it replaced the waterfall walkthrough planned on 2026-12-12). Each stop shows a real excerpt from slice 1 with a link to the file, tools light up as their stop works, a review that asks for changes loops back to build, and reduced motion turns autoplay off
+- [x] Dev workflow page: the path Brief, Spec Kit, Gherkin scenarios, failing tests, build, review, ship as an animated pipeline with iso icons, after the animation I shared on 2026-12-13 (it replaced the waterfall walkthrough planned on 2026-12-12). Each stop shows a real excerpt from slice 1 with a link to the file, tools light up as their stop works, a review that asks for changes loops back to build, and reduced motion turns autoplay off
 - [x] Claude Code page, the same waterfall walkthrough: CLAUDE.md, slash commands (/slice, /review, /save, /publish), hooks (protect main), sub-agents (reviewer on Haiku), skills (Spec Kit, skyux-sidekick), the confidence line and the human gates, each shown from the real file (2026-12-13: eight steps, each with a word-for-word excerpt and a GitHub link; the step list was first styled like the SKY waterfall (ADR 0006) and is now the real @skyux/progress-indicator waterfall, see ADR 0008. skyux-sidekick is not installed yet, so the page does not show it)
 - [ ] Practices and CI page: analyzers, warnings as errors, .editorconfig, dotnet format, Nx affected graph, test counts by layer, accessibility checks, ADR list (first version 2026-12-13: the PR and release pipelines as stages with the person steps marked, a box per practice with iso art and the file that enforces it, and the ADR list. Test counts wait for the build-time facts script below; the Nx graph and accessibility checks are still to do)
 - [ ] Facts on these pages come from a build-time script that reads the repo (test counts, scenario counts, ADRs, commands), so the numbers are never hand-typed and never stale
@@ -136,31 +136,31 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 - [ ] Static infographic export (SVG and PNG) for the README and LinkedIn
 - [x] Slides route built with SKY UX: horizontal progress indicator for position, arrow keys and a presenter-notes toggle, print to PDF (2026-12-13: 15 slides on SKY tokens and buttons; position is a row of slide buttons styled like the SKY horizontal indicator rather than the @skyux/progress-indicator package, to avoid a new dependency; ?slide=N in the address; iso icons per slide; the live metro map on the architecture slide)
 - [x] Slide content in one typed file: the problem, the stack, how a short link works (create, code, store, share, click, 302, click event, stats), the agent and its gate, evals, security, the process, what I would do next (apps/web/src/app/pages/slides/slides.deck.ts, plus a slide mapping the job description to the repo)
-- [ ] Walkthrough video script (recording is Jamey's)
+- [ ] Walkthrough video script (I record it)
 
-## Slice 10: x402 agent payments (Jamey's ask, 2026-12-13)
+## Slice 10: x402 agent payments (my ask, 2026-12-13)
 
 - [x] features/x402.feature: challenge, pay, replay refused, underpay refused, expired refused, failed work never charged, unreadable header
 - [x] POST /x402/links behind an x402 version 2 gate, testnet only (start-up fails on any other network), price and payee from configuration
 - [x] Simulated facilitator behind IPaymentFacilitator: checks every field and the nonce, not the signature, and moves no money
 - [x] CORS lets the web app send PAYMENT-SIGNATURE and read PAYMENT-REQUIRED and PAYMENT-RESPONSE
 - [x] API explorer decodes the 402 challenge and pays it with a demo wallet in one click
-- [ ] Real facilitator on Base Sepolia (for example the public x402.org one) with real EIP-712 signature checks. An outside service and maybe a package, so ask Jamey first
+- [ ] Real facilitator on Base Sepolia (for example the public x402.org one) with real EIP-712 signature checks. An outside service and maybe a package, so ask me first
 - [ ] Security demos box for x402: replay and underpayment refused, live
 - [ ] Bazaar discovery metadata in the challenge, so x402 directories can list the endpoint (xee.la spec 003 story 4)
 
-## Slice 11: an agent skill for the API (Jamey's ask, 2026-12-13)
+## Slice 11: an agent skill for the API (my ask, 2026-12-13)
 
 - [x] skills/shortlink: a Claude Agent Skill (SKILL.md, one dependency-free Node script, an API reference and a page on calling the API from your own app in TypeScript and C#)
 - [x] The script creates, checks, replays the review, counts clicks, approves and rejects with the creator token, and pays the x402 route with the demo wallet. It refuses to pay on any network but the testnet
 - [x] SKILL.md tells the agent to keep the creator token private and never approve until the person says so in the conversation. The creator token stays the hard check
 - [x] Node tests with a fake fetch, run by Nx as the shortlink-skill project. No Gherkin scenario: the scenarios run in .NET against the API, and the skill adds no API behavior. The script was run by hand against the real API in Docker (create, redirect, stats, SSRF refusal, review, approve, reject, x402)
 - [x] Claude Code page step and a line on the Claude Code slide
-- [ ] Run the skill against the deployed API at lnk.jamey.co from Claude Code on Jamey's Mac (the cloud sandbox cannot reach jamey.co)
+- [ ] Run the skill against the deployed API at lnk.jamey.co from Claude Code on my Mac (the cloud sandbox cannot reach jamey.co)
 
-## Slice 12: MCP server (Jamey's ask, 2026-12-13)
+## Slice 12: MCP server (my ask, 2026-12-13)
 
-Jamey wrote "MPC server", then "If MCP is not hard go for it last", so it is an MCP (Model Context Protocol) server.
+I wrote "MPC server", then "If MCP is not hard go for it last", so it is an MCP (Model Context Protocol) server.
 
 - [x] src/ShortlinkAgent.Mcp: tools shorten_link, get_link, get_link_stats and get_review for any MCP client (Claude Code, Claude Desktop). No approve or reject tool, so the human gate holds
 - [x] Transport and SDK: the official C# SDK (ModelContextProtocol 2.4.1, checked current on NuGet 2026-12-13) as a console tool in the same solution, over stdio
@@ -169,21 +169,21 @@ Jamey wrote "MPC server", then "If MCP is not hard go for it last", so it is an 
 - [x] Showcase: a step on the Claude Code page and a line on the Claude Code slide
 - [ ] The x402 paid shorten as a tool (needs a demo wallet in C#, as the skill has in Node)
 - [ ] Streamable HTTP transport hosted on the API, so a remote MCP client can connect without installing anything
-- [ ] Run it from Claude Desktop on Jamey's Mac against lnk.jamey.co (the cloud sandbox cannot reach jamey.co)
+- [ ] Run it from Claude Desktop on my Mac against lnk.jamey.co (the cloud sandbox cannot reach jamey.co)
 
-## Slice 13: guided tour (Jamey's ask, 2026-12-13)
+## Slice 13: guided tour (my ask, 2026-12-13)
 
 - [x] Scenarios in features/showcase.feature: first-visit note, stops checked off on visit and kept after a reload, Start over
 - [x] A flag button in the header (a ring shows progress) opens a reusable side panel. The panel is ours, not the SKY UX flyout, because the flyout closes on every route change and the tour has to stay open while you move between pages
 - [x] The panel holds the SKY UX waterfall progress indicator, one step per stop, each with why it matters for the role, Take me there and Mark as seen. The active step is the first stop not seen yet, and a stop seen out of order says "(seen)"
 - [x] Opening a stop's route checks it off, including the slides; the outside stops (Chrome extension, agent skill, MCP server) are checked off when one of their GitHub links is opened. Progress is kept in localStorage
 - [x] A dismissible SKY alert under the header points to the tour on a first visit
-- [ ] X-ray view of the page's components in the same side panel, once Jamey shares his sketch
+- [ ] X-ray view of the page's components in the same side panel, once I share my sketch
 
 ## Stretch
 
 - [x] Chrome extension (Manifest V3) in apps/chrome-extension: shortens the current tab's URL through lnk.jamey.co and copies it (a risky link waits for Approve in the popup; features/chrome-extension.feature)
-- [ ] Personal shortener mode: Jamey signs in for his own links, so public demo links and personal links are separate (decided 2026-12-12)
+- [ ] Personal shortener mode: I sign in for my own links, so public demo links and personal links are separate (decided 2026-12-12)
 
 ## Guardrails (add once the solution exists)
 

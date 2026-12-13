@@ -8,7 +8,7 @@
 
 **Input**: User description: "A SKY UX app that is a window onto the API and the process: a home page in the style of an isometric infographic, the live shortener, one page per skill, an animated metro map of the architecture, and slides. Build out the Angular app and deploy it to Azure."
 
-Decisions come from Jamey's reviews of the showcase wireframes, the home page sketch and the metro map spike, all done on 2026-12-12 and 13. The slice plan is in [tasks/BACKLOG.md](../../tasks/BACKLOG.md) (slices 4 to 9). The design rules are in [docs/showcase/sky-ux-guide.md](../../docs/showcase/sky-ux-guide.md). The scenarios are in [features/showcase.feature](../../features/showcase.feature) and [features/sharing.feature](../../features/sharing.feature).
+Decisions come from my reviews of the showcase wireframes, the home page sketch and the metro map spike, all done on 2026-12-12 and 13. The slice plan is in [tasks/BACKLOG.md](../../tasks/BACKLOG.md) (slices 4 to 9). The design rules are in [docs/showcase/sky-ux-guide.md](../../docs/showcase/sky-ux-guide.md). The scenarios are in [features/showcase.feature](../../features/showcase.feature) and [features/sharing.feature](../../features/sharing.feature).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -74,7 +74,7 @@ Dev workflow is an animated pipeline: a light moves from Brief through Spec Kit,
 
 ### User Story 5 - Visitors act only on their own links (Priority: P2)
 
-A visitor can approve or reject only the links they created. Visitor links expire after 7 days. Jamey's personal links need his sign-in.
+A visitor can approve or reject only the links they created. Visitor links expire after 7 days. My personal links need my sign-in.
 
 **Why this priority**: the site is open to the public, so one visitor must not publish another visitor's risky link.
 
@@ -91,7 +91,7 @@ A visitor can approve or reject only the links they created. Visitor links expir
 
 The web app is served from Azure Static Web Apps at agents-for-good.jamey.co and agents-for-good.jameymcelveen.com. The API and short links are served from Azure Container Apps at lnk.jamey.co, behind Cloudflare, for US traffic only.
 
-**Why this priority**: Jamey wants deploys started now, so every later slice ships to a live URL.
+**Why this priority**: I want deploys started now, so every later slice ships to a live URL.
 
 **Independent Test**: a merge to main deploys both apps after a person approves the environment, and the health check on Overview shows the API is up.
 
@@ -125,7 +125,7 @@ The web app is served from Azure Static Web Apps at agents-for-good.jamey.co and
 - **Line**: an id, a name, a color and a route through station ids and bend cells.
 - **Station**: an id, a label, a grid cell, a home line and an icon id.
 - **Icon**: an id with an anchor (footprint center) and a bounding box, used to center art on a tile.
-- **Link owner**: an anonymous creator token for a visitor, or Jamey's signed-in identity for personal links.
+- **Link owner**: an anonymous creator token for a visitor, or my signed-in identity for personal links.
 
 ## Success Criteria *(mandatory)*
 

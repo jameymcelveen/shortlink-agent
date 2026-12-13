@@ -19,7 +19,7 @@ import { TourService } from './tour';
 import { TourStop } from './tour-stops';
 
 /**
- * The guided tour: Jamey's sightseeing checklist, drawn with the SKY UX
+ * The guided tour: my sightseeing checklist, drawn with the SKY UX
  * waterfall progress indicator. SKY UX meant the waterfall for a task a
  * person finishes over more than one sitting, which is what this is.
  *

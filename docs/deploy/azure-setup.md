@@ -1,6 +1,6 @@
 # Setting up Azure for shortlink-agent
 
-A walkthrough for Jamey. You run every command yourself, on your Mac, with the Azure CLI. Nothing here was run against Azure by Claude, so the first run is the real test. Lines marked **(guess)** are my best reading of the docs and are worth checking as you go.
+My walkthrough. I run every command myself, on my Mac, with the Azure CLI. Claude wrote it but ran nothing against Azure, so the first run is the real test. Lines marked **(guess)** are Claude's best reading of the docs and are worth checking as you go.
 
 The script does the heavy lifting: [`infra/azure/setup.sh`](../../infra/azure/setup.sh). It is safe to run again. Every step checks whether the thing exists before it creates it, and it never prints a secret.
 
