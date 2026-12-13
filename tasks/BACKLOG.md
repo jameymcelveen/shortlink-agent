@@ -42,10 +42,10 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 
 ## Slice 3: evals and polish
 
-- [ ] Eval runner (separate command, not part of normal tests) and pass-rate report
-- [ ] Prompt-injection cases pass
-- [ ] README rewritten, architecture diagram, "How I built this with Claude Code"
-- [ ] 3 to 5 decision notes in docs/adr
+- [x] Eval runner (separate command, not part of normal tests) and pass-rate report (`make evals`, ADR 0004)
+- [ ] Prompt-injection cases pass (two cases written and passing against a scripted model; the first real run is Jamey's `make evals`)
+- [x] README rewritten, architecture diagram, "How I built this with Claude Code"
+- [x] 3 to 5 decision notes in docs/adr (0001 to 0004)
 - [ ] Stop the core here. Everything below is the showcase, approved by Jamey on 2026-12-12.
 
 ## Showcase plan
