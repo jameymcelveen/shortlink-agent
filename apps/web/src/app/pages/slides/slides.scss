@@ -44,16 +44,36 @@
   font-variant-numeric: tabular-nums;
 }
 
+.sla-deck-keys {
+  margin: 0 0 0 auto;
+  color: var(--sky-color-text-deemphasized, #686c73);
+  font-size: var(--sky-font-size-body-s, 13px);
+
+  kbd {
+    padding: 1px 6px;
+    border: 1px solid var(--sla-deck-line);
+    border-radius: 4px;
+    font: inherit;
+  }
+
+  @media (width < 900px) {
+    display: none;
+  }
+}
+
+// With the key hint showing, it takes the free space and the buttons sit
+// right beside it.
+@media (width >= 900px) {
+  .sla-deck-keys + .sla-deck-actions {
+    margin-left: 0;
+  }
+}
+
 .sla-deck-actions {
   display: flex;
   align-items: center;
   gap: var(--sky-space-gap-action, 8px);
   margin-left: auto;
-}
-
-.sla-deck-actions [aria-pressed='true'] {
-  border-color: var(--sky-color-border-selected, #1870b8);
-  box-shadow: inset 0 0 0 1px var(--sky-color-border-selected, #1870b8);
 }
 
 .sla-deck-stage {
