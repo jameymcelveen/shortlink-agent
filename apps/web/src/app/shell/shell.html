@@ -36,6 +36,13 @@
     </div>
   </header>
   <main class="sla-main">
+    @if (heading(); as page) {
+      <div class="sla-page-heading">
+        <p class="sla-page-kicker">{{ page.kicker }}</p>
+        <h1 class="sla-page-title">{{ page.title }}</h1>
+        <p class="sla-page-summary">{{ page.summary }}</p>
+      </div>
+    }
     <router-outlet />
   </main>
 </sky-page>
