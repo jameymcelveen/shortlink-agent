@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Renders the iso icons the metro maps use into small PNGs that are safe to
-// commit: one per icon, line color and look, at twice the size the map shows
-// them. The Envato SVG files themselves never enter the repo.
+// Renders the iso icons the metro maps and the dev workflow use into small
+// PNGs that are safe to commit: one per icon, color and look, at twice the
+// size the page shows them. The Envato SVG files themselves never enter the repo.
 //
 // Usage: npm run icons:render
 //   ISO_ICON_DIR  where the packs live (default ~/dev/assets/images/iso),
@@ -40,18 +40,22 @@ function findMapFiles(dir) {
     if (entry.isDirectory()) {
       return entry.name === 'node_modules' ? [] : findMapFiles(path);
     }
-    return entry.name.endsWith('.map.json') ? [path] : [];
+    return entry.name.endsWith('.map.json') || entry.name.endsWith('.workflow.json')
+      ? [path]
+      : [];
   });
 }
 
-// Every (icon, home line color) pair any map uses.
+// Every (icon, color) pair any map or workflow uses. A metro map station
+// takes its home line's color; a workflow station names its own color.
 const wanted = new Map();
 for (const file of [...findMapFiles(join(root, 'apps')), ...findMapFiles(join(root, 'libs'))]) {
   const map = JSON.parse(readFileSync(file, 'utf8'));
   const colors = new Map((map.lines ?? []).map((l) => [l.id, l.color]));
   for (const s of map.stations ?? []) {
-    if (s.icon && colors.has(s.line)) {
-      wanted.set(`${s.icon} ${colors.get(s.line)}`, { id: s.icon, color: colors.get(s.line) });
+    const color = s.color ?? colors.get(s.line);
+    if (s.icon && color) {
+      wanted.set(`${s.icon} ${color}`, { id: s.icon, color });
     }
   }
 }

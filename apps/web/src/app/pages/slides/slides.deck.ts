@@ -1,8 +1,9 @@
 /**
  * The presentation, in one typed file. Every claim here is something the
  * repo does today; plans are marked as plans. Icons name rendered PNGs in
- * public/iso-art (see slides.art.json and `npm run icons:art`), so the
- * licensed SVGs never enter the repo.
+ * public/slide-art, drawn by `npm run icons:render-pages`, so the licensed
+ * SVGs never enter the repo. This file has no imports on purpose: that
+ * script loads it straight into Node.
  */
 
 /** Line colors shared with the metro map, readable on light and dark. */
@@ -417,7 +418,22 @@ export const SLIDES: readonly Slide[] = [
   },
 ];
 
-/** The file name of a rendered icon, matching render-art.mjs. */
+/** Every icon the deck names, from slides, steps and cards. */
+export function deckArt(): SlideArt[] {
+  return SLIDES.flatMap((slide) => {
+    const items =
+      slide.layout === 'steps'
+        ? slide.steps
+        : slide.layout === 'cards'
+          ? slide.cards
+          : [];
+    return [slide.art, ...items.map((item) => item.art)].filter(
+      (a): a is SlideArt => !!a,
+    );
+  });
+}
+
+/** The path of a rendered icon, matching tools/iso-icons/render-page-art.mjs. */
 export function slideArtSrc(item: SlideArt, theme: 'day' | 'night'): string {
-  return `iso-art/${item.id}.${SLIDE_COLORS[item.color].slice(1)}.${theme}.png`;
+  return `slide-art/${item.id}.${SLIDE_COLORS[item.color].slice(1)}.${theme}.png`;
 }

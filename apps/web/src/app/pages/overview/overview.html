@@ -26,6 +26,7 @@
     class="sla-overview-box"
   >
     <sky-box-content>
+      <sla-iso-art name="overviewLinks" />
       <ul class="sla-link-list">
         @for (link of links(); track link.code) {
           <li class="sla-link">
@@ -73,6 +74,7 @@
   class="sla-overview-box"
 >
   <sky-box-content>
+    <sla-iso-art name="overviewAttention" />
     @if (pending().length === 0) {
       <p class="sla-overview-empty">
         Nothing waits for you. Links the review agent holds back appear here
@@ -108,6 +110,7 @@
 
 <sky-box headingLevel="2" headingText="What this is" class="sla-overview-box">
   <sky-box-content>
+    <sla-iso-art name="overviewAbout" />
     <p>
       A short-link service built for the Blackbaud Agents for Good tech
       discussion. It refuses unsafe addresses, rate limits requests and counts

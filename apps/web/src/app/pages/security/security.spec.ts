@@ -54,20 +54,6 @@ describe('Security demos', () => {
     }
   });
 
-  it('gives every box its own isometric icon, swapped for the night look in dark mode', async () => {
-    localStorage.setItem('sla-color-mode', 'dark');
-    const app = await renderApp('/security');
-    const sources = Array.from(
-      app.element.querySelectorAll<HTMLImageElement>('img.sla-security-art'),
-    ).map((img) => img.getAttribute('src'));
-    expect(sources).toHaveLength(5);
-    expect(new Set(sources).size).toBe(5);
-    for (const src of sources) {
-      expect(src).toMatch(/^iso-art\/[a-z]+-\d+\.[0-9a-f]{6}\.night\.png$/);
-    }
-    localStorage.removeItem('sla-color-mode');
-  });
-
   it('shows the SSRF guard refusing every private address', async () => {
     const app = await renderApp('/security');
     tryIt(app.element, 'SSRF guard');

@@ -119,7 +119,7 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 
 ## Slice 8: how it was built
 
-- [ ] Dev workflow page: the path Brief, Spec Kit (specify, plan, tasks), Gherkin scenarios, failing tests, build, review, release, as a click-through walkthrough on the SKY UX waterfall progress indicator (Jamey's ask, 2026-12-12); each step's action opens the real repo file for slice 1 in a modal. Note: SKY meant the waterfall for multi-sitting tasks; record the choice in an ADR
+- [x] Dev workflow page: the path Brief, Spec Kit, Gherkin scenarios, failing tests, build, review, ship as an animated pipeline with iso icons, after the animation Jamey shared on 2026-12-13 (it replaced the waterfall walkthrough planned on 2026-12-12). Each stop shows a real excerpt from slice 1 with a link to the file, tools light up as their stop works, a review that asks for changes loops back to build, and reduced motion turns autoplay off
 - [ ] Claude Code page, the same waterfall walkthrough: CLAUDE.md, slash commands (/slice, /review, /save, /publish), hooks (protect main), sub-agents (reviewer on Haiku), skills (Spec Kit, skyux-sidekick), the confidence line and the human gates, each shown from the real file
 - [ ] Practices and CI page: analyzers, warnings as errors, .editorconfig, dotnet format, Nx affected graph, test counts by layer, accessibility checks, ADR list
 - [ ] Facts on these pages come from a build-time script that reads the repo (test counts, scenario counts, ADRs, commands), so the numbers are never hand-typed and never stale
@@ -127,7 +127,7 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 ## Slice 9: architecture tour and slides
 
 - [ ] Metro map component (approved spike, see docs/showcase/metro-map.md): a JSON-driven Angular standalone component in libs/showcase/metro-map. Grid of raised tiles, lines drawn flat and tilted with CSS 3D, upright icons placed by per-icon anchors, glass labels that never cover icons, sparks with arrival pulses, night and day looks. Pure geometry functions get unit tests first
-- [x] Icons on the deployed site: commit PNGs rendered by `npm run icons:render` (never the SVGs). Page art (slides, Security demos) uses `npm run icons:art`, which reads each page's *.art.json
+- [x] Icons on the deployed site: commit PNGs rendered by `npm run icons:render` (never the SVGs). Page art and the slide deck's icons use `npm run icons:render-pages`
 - [ ] Export the metro map as a custom element with Angular Elements once a non-Angular surface needs it (ask, package)
 - [ ] Architecture tour: built on the metro map component, an animated diagram of one request, from browser through Cloudflare, the API, rate limiter, URL guard, SQL Server, the agent and Azure OpenAI, the tool fetch through the SSRF guard, the human gate and the Cosmos click event
 - [ ] Each node opens a flyout with a plain explanation and a link to the code

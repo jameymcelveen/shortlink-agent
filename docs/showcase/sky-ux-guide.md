@@ -39,7 +39,7 @@ detailed AI design guidelines and the spot illustration library. We follow the p
 | Evals and monitoring | Action hub with data | key info, boxes in a fluid grid, data visualization colors |
 | Security demos | Boxes in a fluid grid | box, alert, status indicator, toast for results of background calls |
 | Architecture | Custom, inside a page: the metro map component | flyout for node details, vertical tabs for the two views |
-| How it's built | Vertical tabs, one per process page | Dev workflow and Claude Code: waterfall progress indicator as a click-through walkthrough, step actions open a modal with the real file. Practices and CI: page sections, description list |
+| How it's built | Vertical tabs, one per process page | Dev workflow: custom animated pipeline with Play, Back and Next buttons (ADR 0005). Claude Code: waterfall progress indicator as a click-through walkthrough, step actions open a modal with the real file. Practices and CI: page sections, description list |
 | Slides | Full-screen page | horizontal progress indicator, key info for big numbers |
 
 ## Content rules

@@ -105,7 +105,7 @@ export const HOW_ITS_BUILT_SECTIONS: readonly ShowcasePage[] = [
     summary:
       'From brief to Spec Kit to Gherkin scenarios to passing tests, one slice at a time.',
     icon: 'workflow-teammate-circle',
-    built: false,
+    built: true,
   },
   {
     path: 'claude-code',

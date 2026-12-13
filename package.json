@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "icons:render": "node tools/iso-icons/render-icons.mjs",
-    "icons:art": "node tools/iso-icons/render-art.mjs"
+    "icons:render-pages": "node tools/iso-icons/render-page-art.mjs"
   },
   "devDependencies": {
     "@angular-devkit/core": "~22.2.0",

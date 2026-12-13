@@ -1,22 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { renderApp, settle } from '../../testing/render';
-import slideArt from './slides.art.json';
-import { SLIDE_COLORS, SLIDES, SlideArt, slideArtSrc } from './slides.deck';
-
-/** Every icon the deck names, from slides, steps and cards. */
-function deckArt(): SlideArt[] {
-  return SLIDES.flatMap((slide) => {
-    const items =
-      slide.layout === 'steps'
-        ? slide.steps
-        : slide.layout === 'cards'
-          ? slide.cards
-          : [];
-    return [slide.art, ...items.map((item) => item.art)].filter(
-      (a): a is SlideArt => !!a,
-    );
-  });
-}
+import { deckArt, SLIDES, slideArtSrc } from './slides.deck';
 
 describe('Slides', () => {
   function key(name: string) {
@@ -112,12 +96,11 @@ describe('Slides', () => {
     ).not.toBeNull();
   });
 
-  it('names only icons that the render script is told to draw', () => {
+  it('names icons by pack id and draws each from slide-art', () => {
     for (const art of deckArt()) {
-      expect(slideArt).toContainEqual({
-        id: art.id,
-        color: SLIDE_COLORS[art.color],
-      });
+      expect(slideArtSrc(art, 'day')).toMatch(
+        /^slide-art\/[a-z]+-[a-z0-9-]+\.[0-9a-f]{6}\.day\.png$/,
+      );
     }
   });
 

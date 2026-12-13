@@ -1,0 +1,199 @@
+{
+  "repoUrl": "https://github.com/jameymcelveen/shortlink-agent/blob/main/",
+  "stations": [
+    {
+      "id": "brief",
+      "label": "Brief",
+      "icon": "programming-03",
+      "color": "#ff6a3d",
+      "caption": "Every slice starts as a short brief in the backlog. One slice at a time.",
+      "artifact": {
+        "file": "tasks/BACKLOG.md",
+        "lines": [
+          "## Slice 1: core service",
+          "",
+          "- [x] Short code generator (consonant-only alphabet, blocklist, crypto RNG) with unit tests",
+          "- [x] POST /links, GET /{code}, GET /links/{code}/stats",
+          "- [x] URL validation and SSRF guard with unit tests"
+        ]
+      }
+    },
+    {
+      "id": "spec",
+      "label": "Spec Kit",
+      "icon": "programming-28",
+      "color": "#a27bff",
+      "caption": "Spec Kit turns the brief into a spec, a plan and a task list.",
+      "artifact": {
+        "file": "specs/001-core-service/plan.md",
+        "lines": [
+          "## Technical context",
+          "",
+          "- .NET 10 LTS. EF Core and ASP.NET Core packages stay on the 10.0 line to match it.",
+          "- Tests: xUnit v3 for unit tests, Reqnroll for `features/links.feature`.",
+          "- Delivery: Docker Compose for the API and both databases, GitHub Actions for CI."
+        ]
+      }
+    },
+    {
+      "id": "gherkin",
+      "label": "Gherkin",
+      "icon": "programming-20",
+      "color": "#19c2a8",
+      "caption": "Behavior is written as plain-language scenarios anyone can read.",
+      "artifact": {
+        "file": "features/links.feature",
+        "lines": [
+          "Scenario: A code can never spell a word",
+          "  When I create 1000 links",
+          "  Then no code contains a vowel",
+          "  And no code contains a blocked substring"
+        ]
+      }
+    },
+    {
+      "id": "tests",
+      "label": "Failing tests",
+      "icon": "programming-24",
+      "color": "#e5484d",
+      "caption": "Steps bind to the scenarios, and the tests run red first, on purpose.",
+      "failCaption": "Red on purpose: nothing is built yet.",
+      "artifact": {
+        "file": "tests/ShortlinkAgent.UnitTests/CodeGeneratorTests.cs",
+        "lines": [
+          "[Fact]",
+          "public void The_alphabet_has_no_vowels() =>",
+          "    Assert.DoesNotContain(CodeRules.Alphabet, letter => \"AEIOUY\".Contains(letter, StringComparison.Ordinal));"
+        ]
+      }
+    },
+    {
+      "id": "build",
+      "label": "Build",
+      "icon": "programming-37",
+      "color": "#2f7bf6",
+      "caption": "Claude Code runs /slice and builds until every test is green.",
+      "artifact": {
+        "file": "src/ShortlinkAgent.Api/Links/CodeGenerator.cs",
+        "lines": [
+          "public string Generate()",
+          "{",
+          "    string code;",
+          "    do",
+          "    {",
+          "        code = RandomNumberGenerator.GetString(CodeRules.Alphabet, CodeRules.Length);",
+          "    }",
+          "    while (!CodeRules.IsAllowed(code));",
+          "",
+          "    return code;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "label": "Review",
+      "icon": "programming-26",
+      "color": "#a27bff",
+      "caption": "A reviewer agent checks the diff against SPEC.md and CLAUDE.md, and a person decides.",
+      "failCaption": "Changes asked. Back to Build.",
+      "artifact": {
+        "file": ".claude/commands/review.md",
+        "lines": [
+          "Use the reviewer agent on the current uncommitted changes. Report problems in order of severity, and say plainly if anything in the diff goes beyond SPEC.md. Do not edit files."
+        ]
+      }
+    },
+    {
+      "id": "ship",
+      "label": "Ship",
+      "icon": "programming-38",
+      "color": "#19c2a8",
+      "caption": "CI runs Nx affected on every pull request. A tagged release deploys.",
+      "artifact": {
+        "file": ".github/workflows/ci.yml",
+        "lines": [
+          "- name: Check .NET formatting",
+          "  run: dotnet format --verify-no-changes",
+          "- name: Build, lint and test what changed",
+          "  run: npx nx affected -t build lint test --output-style=static"
+        ]
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "Slice backlog",
+      "does": "one small, finished slice at a time",
+      "where": "tasks/BACKLOG.md",
+      "stations": [
+        "brief"
+      ]
+    },
+    {
+      "name": "Spec Kit",
+      "does": "spec, plan and tasks from the brief",
+      "where": "specs/",
+      "stations": [
+        "spec"
+      ]
+    },
+    {
+      "name": "Gherkin",
+      "does": "scenarios in plain language",
+      "where": "features/",
+      "stations": [
+        "gherkin"
+      ]
+    },
+    {
+      "name": "Reqnroll, xUnit, Vitest",
+      "does": "scenarios, unit tests and Angular specs, failing first",
+      "where": "tests/ and apps/web/",
+      "stations": [
+        "tests",
+        "build"
+      ]
+    },
+    {
+      "name": "Claude Code",
+      "does": "builds the slice under CLAUDE.md rules",
+      "where": ".claude/commands/slice.md",
+      "stations": [
+        "build"
+      ]
+    },
+    {
+      "name": "Reviewer agent",
+      "does": "checks the diff against the spec",
+      "where": ".claude/agents/",
+      "stations": [
+        "review"
+      ]
+    },
+    {
+      "name": "Human gate",
+      "does": "the AI proposes, Jamey decides",
+      "where": "docs/process/HUMAN-GATES.md",
+      "stations": [
+        "review"
+      ]
+    },
+    {
+      "name": "Nx affected",
+      "does": "build, lint and test what changed",
+      "where": ".github/workflows/ci.yml",
+      "stations": [
+        "ship"
+      ]
+    },
+    {
+      "name": "Tagged release",
+      "does": "make release deploys behind an approval",
+      "where": "Makefile",
+      "stations": [
+        "ship"
+      ]
+    }
+  ]
+}
