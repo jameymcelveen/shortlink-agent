@@ -1,0 +1,174 @@
+<section class="wf" [class.is-paused]="!playing()" aria-labelledby="wf-title">
+  <header class="wf-head">
+    <p class="wf-eyebrow">How a slice gets built</p>
+    <h2 id="wf-title" class="wf-title">
+      Brief to release, <span class="wf-title-chip">one slice at a time</span>
+    </h2>
+    <p class="wf-lede">
+      A replay of the loop every feature in this repo went through. The files
+      shown are real excerpts from the repo.
+    </p>
+  </header>
+
+  <div #stage class="wf-stage">
+    <svg
+      class="wf-map"
+      [attr.viewBox]="view"
+      role="img"
+      [attr.aria-label]="summary()"
+    >
+      <!-- The floor: each stop sits on a pad, joined by a cable. -->
+      @for (segment of segments(); track $index) {
+        <path class="wf-cable" [attr.d]="segment.d" />
+        <path
+          class="wf-cable-done"
+          [class.is-done]="segment.done"
+          [attr.d]="segment.d"
+          pathLength="1"
+        />
+      }
+
+      <path
+        class="wf-arc"
+        [class.is-active]="repairing()"
+        [attr.d]="arc()"
+      />
+      <text
+        class="wf-arc-label"
+        [class.is-active]="repairing()"
+        [attr.x]="arcLabel().x"
+        [attr.y]="arcLabel().y"
+      >
+        review → fix → review
+      </text>
+
+      @for (stop of stops(); track stop.id) {
+        <g class="wf-stop" [attr.data-state]="stop.state" [style.--wf-color]="stop.color">
+          <ellipse
+            class="wf-pad"
+            [attr.cx]="stop.pad.x"
+            [attr.cy]="stop.pad.y"
+            rx="44"
+            ry="15"
+          />
+          <ellipse
+            class="wf-ring"
+            [attr.cx]="stop.pad.x"
+            [attr.cy]="stop.pad.y"
+            rx="44"
+            ry="15"
+          />
+          @if (stop.src) {
+            <image
+              class="wf-icon"
+              [attr.href]="stop.src"
+              [attr.x]="stop.iconX"
+              [attr.y]="stop.iconY"
+              [attr.width]="icon"
+              [attr.height]="icon"
+            />
+          }
+          <text class="wf-label" [attr.x]="stop.pad.x" [attr.y]="stop.labelY">
+            {{ stop.label }}
+          </text>
+        </g>
+      }
+
+      <g
+        class="wf-token"
+        [class.on-arc]="onArc()"
+        [style.transform]="'translate(' + token().x + 'px, ' + token().y + 'px)'"
+      >
+        <circle class="wf-token-glow" r="16" />
+        <circle class="wf-token-dot" r="8" />
+      </g>
+    </svg>
+  </div>
+
+  <div class="wf-controls" role="group" aria-label="Animation controls">
+    <button
+      class="sky-btn sky-btn-primary wf-play"
+      type="button"
+      (click)="toggle()"
+    >
+      {{ playing() ? 'Pause' : 'Play' }}
+    </button>
+    <button
+      class="sky-btn sky-btn-default"
+      type="button"
+      [disabled]="beat() === 0"
+      (click)="back()"
+    >
+      Back
+    </button>
+    <button
+      class="sky-btn sky-btn-default"
+      type="button"
+      [disabled]="beat() === lastBeat"
+      (click)="next()"
+    >
+      Next
+    </button>
+    <button class="sky-btn sky-btn-link" type="button" (click)="replay()">
+      Replay
+    </button>
+    <p class="wf-caption" [attr.aria-live]="playing() ? 'off' : 'polite'">
+      {{ caption() }}
+    </p>
+  </div>
+
+  <div class="wf-middle">
+    <figure class="wf-file">
+      @if (current(); as now) {
+        <figcaption class="wf-file-head">
+          <span class="wf-file-name">{{ now.station.artifact.file }}</span>
+          <a
+            class="wf-file-link"
+            [href]="fileUrl()"
+            target="_blank"
+            rel="noopener"
+          >
+            Open on GitHub
+          </a>
+        </figcaption>
+        <pre class="wf-file-body"><code>@for (line of lines(); track $index) {<span class="wf-line">{{ line }}</span>
+}</code></pre>
+      } @else {
+        <figcaption class="wf-file-head">
+          <span class="wf-file-name">Makefile</span>
+        </figcaption>
+        <pre class="wf-file-body"><code><span class="wf-line">make release VERSION=vX.Y.Z</span></code></pre>
+      }
+    </figure>
+
+    <ul class="wf-outputs" aria-label="What a finished slice produces">
+      <li class="wf-output" [class.is-lit]="beat() === lastBeat">
+        <span class="wf-output-mark" aria-hidden="true"></span>
+        Pull request merged
+      </li>
+      <li class="wf-output" [class.is-lit]="beat() === lastBeat">
+        <span class="wf-output-mark" aria-hidden="true"></span>
+        CI green
+      </li>
+      <li class="wf-output" [class.is-lit]="beat() === lastBeat">
+        <span class="wf-output-mark" aria-hidden="true"></span>
+        Release tagged
+      </li>
+    </ul>
+  </div>
+
+  <ol class="wf-tools" aria-label="Tools at each stop">
+    @for (tool of tools(); track tool.name) {
+      <li class="wf-tool" [attr.data-state]="tool.state">
+        <span class="wf-tool-dot" aria-hidden="true"></span>
+        <span class="wf-tool-number" aria-hidden="true">{{ tool.number }}</span>
+        <span class="wf-tool-text">
+          <span class="wf-tool-name">{{ tool.name }}</span>
+          <span class="wf-tool-does">{{ tool.does }}</span>
+          <span class="wf-tool-where">{{ tool.where }}</span>
+        </span>
+        <span class="wf-tool-badge">{{ stateLabel[tool.state] }}</span>
+      </li>
+    }
+  </ol>
+</section>

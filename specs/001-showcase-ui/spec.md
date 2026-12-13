@@ -60,15 +60,15 @@ The Architecture tab shows the system as an isometric metro map. Services sit on
 
 ### User Story 4 - Walk through how it was built (Priority: P2)
 
-Dev workflow and Claude Code are click-through walkthroughs on the SKY UX waterfall progress indicator. Each step's action opens the real file from the repo in a modal.
+Dev workflow is an animated pipeline: a light moves from Brief through Spec Kit, Gherkin, failing tests, Build and Review to Ship, and a review that asks for changes sends it back to Build. Each stop shows a real excerpt from the repo with a link to the file, and the tools below light up while their stop is working. It can be paused and stepped with Back and Next, and with reduced motion it does not play on its own. Claude Code is a click-through walkthrough on the SKY UX waterfall progress indicator, where each step's action opens the real file from the repo in a modal.
 
 **Why this priority**: the process is half of what the role asks for.
 
-**Independent Test**: step through the Dev workflow from Brief to Release and open each file.
+**Independent Test**: step through the Dev workflow from Brief to Ship and check each stop's file.
 
 **Acceptance Scenarios**:
 
-1. **Given** the Dev workflow walkthrough, **When** I open the "Gherkin scenarios" step, **Then** a modal shows the real feature file.
+1. **Given** the Dev workflow, **When** I step to "Gherkin", **Then** a real scenario from `features/links.feature` shows, with a link to the file.
 
 ---
 

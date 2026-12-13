@@ -119,7 +119,7 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 
 ## Slice 8: how it was built
 
-- [ ] Dev workflow page: the path Brief, Spec Kit (specify, plan, tasks), Gherkin scenarios, failing tests, build, review, release, as a click-through walkthrough on the SKY UX waterfall progress indicator (Jamey's ask, 2026-12-12); each step's action opens the real repo file for slice 1 in a modal. Note: SKY meant the waterfall for multi-sitting tasks; record the choice in an ADR
+- [x] Dev workflow page: the path Brief, Spec Kit, Gherkin scenarios, failing tests, build, review, ship as an animated pipeline with iso icons, after the animation Jamey shared on 2026-12-13 (it replaced the waterfall walkthrough planned on 2026-12-12). Each stop shows a real excerpt from slice 1 with a link to the file, tools light up as their stop works, a review that asks for changes loops back to build, and reduced motion turns autoplay off
 - [ ] Claude Code page, the same waterfall walkthrough: CLAUDE.md, slash commands (/slice, /review, /save, /publish), hooks (protect main), sub-agents (reviewer on Haiku), skills (Spec Kit, skyux-sidekick), the confidence line and the human gates, each shown from the real file
 - [ ] Practices and CI page: analyzers, warnings as errors, .editorconfig, dotnet format, Nx affected graph, test counts by layer, accessibility checks, ADR list
 - [ ] Facts on these pages come from a build-time script that reads the repo (test counts, scenario counts, ADRs, commands), so the numbers are never hand-typed and never stale
