@@ -42,13 +42,14 @@ describe('Home', () => {
     );
   });
 
-  it('shortens a link with the real API and opens Overview', async () => {
+  it('sends the link to the review agent and opens Overview', async () => {
     const app = await shorten('https://example.org/annual-giving');
 
     const request = app.http.expectOne(`${TEST_API}/links`);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       url: 'https://example.org/annual-giving',
+      review: true,
     });
     request.flush({ code: 'BCDFGHJ', shortUrl: 'https://lnk.test/BCDFGHJ' });
     await settle(app.fixture);
