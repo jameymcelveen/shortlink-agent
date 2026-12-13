@@ -56,7 +56,7 @@ A $30 budget alert emails you at 50% and 80% of actual spend, and when the forec
    ```
 3. Use a **pay-as-you-go** subscription. Free trial credit subscriptions often have no Azure OpenAI quota and cannot run ACR Tasks **(guess, based on reports)**. The script copes with the second one, but not the first.
 4. You need **Owner** (or Contributor plus User Access Administrator) on the subscription, because the script grants roles to the managed identities.
-5. Merge PR 1 first if you can. The script builds the API image from `src/ShortlinkAgent.Api/Dockerfile`. Without it, the API starts with a placeholder image until CI deploys the real one.
+5. Run it from an up-to-date clone. The script builds the API image from `src/ShortlinkAgent.Api/Dockerfile`. Without that file, the API starts with a placeholder image until CI deploys the real one.
 
 ## Step 2. Region and Azure OpenAI
 
