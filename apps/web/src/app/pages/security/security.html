@@ -21,7 +21,7 @@
       >
         Try it
       </button>
-      <ul class="sla-security-results" aria-live="polite">
+      <ul class="sla-security-results sla-action-status" aria-live="polite">
         @for (result of ssrf(); track result.url) {
           <li>
             <div class="sla-security-target">{{ result.url }}</div>
@@ -59,38 +59,40 @@
       >
         Send a burst
       </button>
-      @if (burst(); as result) {
-        <dl class="sla-security-facts" aria-live="polite">
-          <dt>Sent</dt>
-          <dd>{{ result.sent }}</dd>
-          <dt>Accepted</dt>
-          <dd>{{ result.accepted }}</dd>
-          @if (result.refusedAt !== null) {
-            <dt>Refused at</dt>
-            <dd>
-              request {{ result.refusedAt }} with
-              <sky-label labelType="warning">429</sky-label>
-            </dd>
-            <dt>Retry-After</dt>
-            <dd>{{ result.retryAfter ?? "not sent" }} seconds</dd>
+      <div class="sla-action-status" aria-live="polite">
+        @if (burst(); as result) {
+          <dl class="sla-security-facts">
+            <dt>Sent</dt>
+            <dd>{{ result.sent }}</dd>
+            <dt>Accepted</dt>
+            <dd>{{ result.accepted }}</dd>
+            @if (result.refusedAt !== null) {
+              <dt>Refused at</dt>
+              <dd>
+                request {{ result.refusedAt }} with
+                <sky-label labelType="warning">429</sky-label>
+              </dd>
+              <dt>Retry-After</dt>
+              <dd>{{ result.retryAfter ?? "not sent" }} seconds</dd>
+            }
+          </dl>
+          @if (!burstBusy() && result.refusedAt === null) {
+            <sky-status-indicator
+              descriptionType="warning"
+              indicatorType="warning"
+            >
+              No 429 after {{ result.sent }} requests. The limit may be higher
+              here, or the API could not be reached.
+            </sky-status-indicator>
           }
-        </dl>
-        @if (!burstBusy() && result.refusedAt === null) {
-          <sky-status-indicator
-            descriptionType="warning"
-            indicatorType="warning"
-          >
-            No 429 after {{ result.sent }} requests. The limit may be higher
-            here, or the API could not be reached.
-          </sky-status-indicator>
+          @if (result.refusedAt !== null) {
+            <p>
+              This page shares your minute with the rest of the site, so other
+              demos may answer 429 too until the minute is up.
+            </p>
+          }
         }
-        @if (result.refusedAt !== null) {
-          <p>
-            This page shares your minute with the rest of the site, so other
-            demos may answer 429 too until the minute is up.
-          </p>
-        }
-      }
+      </div>
     </sky-box-content>
   </sky-box>
 
@@ -118,7 +120,7 @@
       >
         Try it
       </button>
-      <div aria-live="polite">
+      <div class="sla-action-status" aria-live="polite">
         @if (injectionBusy()) {
           <sky-wait [isWaiting]="true" ariaLabel="The agent is reviewing" />
         }
@@ -178,7 +180,7 @@
       >
         Try it
       </button>
-      <div aria-live="polite">
+      <div class="sla-action-status" aria-live="polite">
         @if (gateBusy()) {
           <sky-wait [isWaiting]="true" ariaLabel="The agent is reviewing" />
         }
@@ -210,7 +212,7 @@
           @if (result.details.status === "pending") {
             <p>
               Open the short link: it shows a waiting page, not the site. You
-              can approve or reject it on the Agent trace tab, because this
+              can approve or reject it on the Agent trace page, because this
               browser holds its creator token.
             </p>
           }

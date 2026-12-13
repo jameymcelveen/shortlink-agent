@@ -1,36 +1,41 @@
-<sky-page layout="tabs">
-  <sky-page-header pageTitle="ShortLink Agent">
-    <sky-page-header-actions>
-      <div class="sla-shell-actions">
+<sky-page>
+  <header class="sla-header">
+    <div class="sla-header-inner">
+      <a class="sla-brand" routerLink="/home">
+        <svg
+          class="sla-brand-mark"
+          width="28"
+          height="28"
+          viewBox="0 0 28 28"
+          aria-hidden="true"
+        >
+          <rect x="2" y="2" width="24" height="24" rx="7" />
+          <path
+            d="M10 15.5l-1.4 1.4a3 3 0 0 1-4.2-4.2l3-3a3 3 0 0 1 4.2 0M18 12.5l1.4-1.4a3 3 0 0 1 4.2 4.2l-3 3a3 3 0 0 1-4.2 0M11 17l6-6"
+          />
+        </svg>
+        ShortLink Agent
+      </a>
+      <nav class="sla-nav" aria-label="Showcase pages">
+        @for (page of pages; track page.path) {
+          <a
+            class="sla-nav-link"
+            [routerLink]="['/', page.path]"
+            routerLinkActive="sla-nav-link-active"
+            ariaCurrentWhenActive="page"
+            >{{ page.title }}</a
+          >
+        }
+      </nav>
+      <div class="sla-header-actions">
         <sla-color-mode-toggle />
         <a class="sky-btn sky-btn-primary" routerLink="/slides">
           Present slides
         </a>
       </div>
-    </sky-page-header-actions>
-    <sky-page-header-details>
-      A short-link service with a human-gated LLM agent. .NET API, Azure
-      OpenAI, Angular with SKY UX, one Nx monorepo.
-    </sky-page-header-details>
-  </sky-page-header>
-  <sky-page-content>
-    <sky-tabset
-      ariaLabel="Showcase pages"
-      (activeChange)="onActiveChange($event)"
-    >
-      @for (page of pages; track page.path; let i = $index) {
-        <sky-tab
-          [active]="i === activeIndex()"
-          [tabHeading]="page.title"
-          [tabIndexValue]="i"
-        >
-          @if (i === activeIndex()) {
-            <div class="sla-tab-content">
-              <router-outlet />
-            </div>
-          }
-        </sky-tab>
-      }
-    </sky-tabset>
-  </sky-page-content>
+    </div>
+  </header>
+  <main class="sla-main">
+    <router-outlet />
+  </main>
 </sky-page>

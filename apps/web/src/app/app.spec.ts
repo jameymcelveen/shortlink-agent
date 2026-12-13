@@ -1,53 +1,56 @@
-import {
-  SkyTabsetHarness,
-  SkyVerticalTabsetHarness,
-} from '@skyux/tabs/testing';
+import { SkyVerticalTabsetHarness } from '@skyux/tabs/testing';
 import { HOW_ITS_BUILT_SECTIONS, SHOWCASE_PAGES } from './pages/showcase-pages';
 import { renderApp, settle } from './testing/render';
 
 describe('App shell', () => {
   async function openAt(url: string) {
     const app = await renderApp(url);
-    const tabset = await app.loader.getHarness(SkyTabsetHarness);
-    return { ...app, tabset };
+    const nav = app.element.querySelector('nav[aria-label="Showcase pages"]');
+    const links = () => [...(nav?.querySelectorAll('a') ?? [])];
+    const current = () =>
+      links()
+        .find((a) => a.getAttribute('aria-current') === 'page')
+        ?.textContent?.trim();
+    return { ...app, links, current };
   }
 
-  it('shows one tab per showcase page, in order', async () => {
-    const { tabset } = await openAt('/');
-    const buttons = await tabset.getTabButtonHarnesses();
-    const headings = await Promise.all(buttons.map((b) => b.getTabHeading()));
-    expect(headings).toEqual(SHOWCASE_PAGES.map((page) => page.title));
+  it('shows one header link per showcase page, in order', async () => {
+    const { links } = await openAt('/');
+    expect(links().map((a) => a.textContent?.trim())).toEqual(
+      SHOWCASE_PAGES.map((page) => page.title),
+    );
   });
 
   it('lands on Home', async () => {
-    const { router, tabset, text } = await openAt('/');
+    const { router, current, text } = await openAt('/');
     expect(router.url).toBe('/home');
-    const active = await tabset.getActiveTabButton();
-    expect(await active?.getTabHeading()).toBe('Home');
+    expect(current()).toBe('Home');
     expect(text()).toContain('A link shortener with a careful agent inside');
   });
 
-  it('selects the tab that matches a deep link', async () => {
-    const { tabset, text } = await openAt('/security');
-    const active = await tabset.getActiveTabButton();
-    expect(await active?.getTabHeading()).toBe('Security demos');
+  it('marks the link that matches a deep link', async () => {
+    const { current, text } = await openAt('/security');
+    expect(current()).toBe('Security demos');
     expect(text()).toContain('SSRF guard');
   });
 
-  it('changes the URL when a tab is clicked', async () => {
-    const { fixture, router, tabset, text } = await openAt('/home');
-    await tabset.clickTabButton('Evals');
+  it('changes the URL when a header link is clicked', async () => {
+    const { fixture, router, links, current, text } = await openAt('/home');
+    links()
+      .find((a) => a.textContent?.trim() === 'Evals')
+      ?.click();
     await settle(fixture);
     expect(router.url).toBe('/evals');
+    expect(current()).toBe('Evals');
     expect(text()).toContain('What an eval is');
   });
 
-  it('follows a route change made outside the tabs, such as Back', async () => {
-    const { fixture, router, text } = await openAt('/home');
+  it('follows a route change made outside the header, such as Back', async () => {
+    const { fixture, router, current, text } = await openAt('/home');
     await router.navigateByUrl('/evals');
     await settle(fixture);
-    // The tabset must not bounce the URL back to the old tab.
     expect(router.url).toBe('/evals');
+    expect(current()).toBe('Evals');
     expect(text()).toContain('What an eval is');
   });
 
@@ -56,7 +59,7 @@ describe('App shell', () => {
     expect(router.url).toBe('/home');
   });
 
-  it('has a Present slides button that leaves the tabs', async () => {
+  it('has a Present slides button that leaves the shell', async () => {
     const { fixture, router, element } = await openAt('/home');
     const button = [...element.querySelectorAll('a')].find(
       (a) => a.textContent?.trim() === 'Present slides',
@@ -64,10 +67,27 @@ describe('App shell', () => {
     button?.click();
     await settle(fixture);
     expect(router.url).toBe('/slides');
-    expect(element.querySelector('sky-tabset')).toBeNull();
+    expect(
+      element.querySelector('nav[aria-label="Showcase pages"]'),
+    ).toBeNull();
     expect(element.querySelector('h1')?.textContent).toContain(
       'Agents for Good presentation',
     );
+  });
+
+  it('has a dark mode button in the header that flips moon and sun', async () => {
+    localStorage.setItem('sla-color-mode', 'light');
+    const { fixture, element } = await openAt('/home');
+    const button = element.querySelector<HTMLButtonElement>(
+      'button[aria-label="Dark mode"]',
+    );
+    expect(button?.getAttribute('aria-pressed')).toBe('false');
+    expect(button?.title).toBe('Switch to dark mode');
+    button?.click();
+    await settle(fixture);
+    expect(button?.getAttribute('aria-pressed')).toBe('true');
+    expect(button?.title).toBe('Switch to light mode');
+    localStorage.clear();
   });
 });
 

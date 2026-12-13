@@ -1,71 +1,29 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ResolveEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { SkyPageHeaderModule, SkyPageModule } from '@skyux/pages';
-import { SkyTabsModule } from '@skyux/tabs';
-import { filter } from 'rxjs';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { SkyPageModule } from '@skyux/pages';
 import { SHOWCASE_PAGES } from '../pages/showcase-pages';
 import { ColorModeToggle } from './color-mode-toggle';
 
 /**
- * The app shell: a SKY UX page with one tab per showcase page.
- * The router owns the active tab, so every tab has its own URL and the
- * page inside it is lazy loaded. Only the active tab holds the outlet.
+ * The app shell, laid out like the approved Home sketch: a single header bar
+ * with the brand, one link per showcase page, the color mode button and
+ * Present slides. Each page has its own URL and is lazy loaded into the
+ * outlet. Moving between pages is site navigation, so the links are a nav
+ * landmark with aria-current, not a tab list.
  */
 @Component({
   selector: 'sla-shell',
   imports: [
     ColorModeToggle,
     RouterLink,
+    RouterLinkActive,
     RouterOutlet,
     SkyPageModule,
-    SkyPageHeaderModule,
-    SkyTabsModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
 export class Shell {
-  readonly #router = inject(Router);
-
   protected readonly pages = SHOWCASE_PAGES;
-
-  readonly #url = signal(this.#router.url);
-
-  constructor() {
-    const changes = inject(ChangeDetectorRef);
-    // ResolveEnd comes just before the new page is activated. Moving the
-    // outlet into the new tab right then, not after NavigationEnd, means the
-    // page is created once in the right tab instead of twice.
-    this.#router.events
-      .pipe(
-        filter((event) => event instanceof ResolveEnd),
-        takeUntilDestroyed(),
-      )
-      .subscribe((event) => {
-        this.#url.set(event.urlAfterRedirects);
-        changes.detectChanges();
-      });
-  }
-
-  protected readonly activeIndex = computed(() => {
-    const top = this.#url().split(/[?#]/)[0].split('/')[1] ?? '';
-    const index = this.pages.findIndex((page) => page.path === top);
-    return index < 0 ? 0 : index;
-  });
-
-  protected onActiveChange(index: number | string): void {
-    const page = this.pages[Number(index)];
-    if (page && Number(index) !== this.activeIndex()) {
-      void this.#router.navigate(['/', page.path]);
-    }
-  }
 }

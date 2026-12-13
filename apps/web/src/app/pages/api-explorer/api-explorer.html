@@ -118,7 +118,7 @@
             {{ copied() ? "Copied" : "Copy curl" }}
           </button>
 
-          <div aria-live="polite">
+          <div class="sla-action-status" aria-live="polite">
             @if (sending()) {
               <sky-wait [isWaiting]="true" ariaLabel="Waiting for the API" />
             }
