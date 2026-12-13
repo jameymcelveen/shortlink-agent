@@ -16,12 +16,15 @@
   align-items: center;
   gap: var(--sky-space-gap-section-m, 16px) 24px;
   box-sizing: border-box;
-  max-width: 1344px;
+  max-width: calc(1280px + 2 * var(--sky-space-inline-xl, 32px));
   margin: 0 auto;
   padding: 10px var(--sky-space-inline-xl, 32px);
 }
 
 .sla-brand {
+  // SKY UX recolors every hovered link; these links keep their own colors.
+  --sky-comp-override-inline-link-color: var(--sky-color-text-heading, #1b1f27);
+
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -53,6 +56,8 @@
 }
 
 .sla-nav-link {
+  --sky-comp-override-inline-link-color: var(--sky-color-text-default, #1b1f27);
+
   padding: 10px 12px 7px;
   border-bottom: 3px solid transparent;
   color: var(--sky-color-text-deemphasized, #4a505c);
@@ -89,9 +94,45 @@
 .sla-main {
   display: block;
   box-sizing: border-box;
-  max-width: 1344px;
+  max-width: calc(1280px + 2 * var(--sky-space-inline-xl, 32px));
   margin: 0 auto;
   padding: var(--sky-space-stacked-l, 20px) var(--sky-space-inline-xl, 32px);
+}
+
+// The heading from the Home sketch, on every page but Home.
+.sla-page-heading {
+  margin: 0 0 var(--sky-space-stacked-xl, 28px);
+  padding-top: var(--sky-space-stacked-l, 20px);
+}
+
+.sla-page-kicker {
+  margin: 0 0 6px;
+  color: var(--sla-page-accent, #1f5fd6);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sla-page-title {
+  margin: 0;
+  color: var(--sky-color-text-heading, #1b1f27);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.sla-page-summary {
+  max-width: 48rem;
+  margin: 12px 0 0;
+  color: var(--sky-color-text-deemphasized, #4a505c);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+:host-context(.sky-theme-mode-dark) {
+  --sla-page-accent: #8fb4ff;
 }
 
 // On narrow screens the links get their own scrolling row under the brand.

@@ -54,6 +54,18 @@ describe('App shell', () => {
     expect(text()).toContain('What an eval is');
   });
 
+  it('opens every page but Home with the sketch heading', async () => {
+    const { element } = await openAt('/security');
+    const heading = element.querySelector('.sla-page-heading');
+    expect(heading?.querySelector('h1')?.textContent).toBe('Security demos');
+    expect(heading?.textContent).toContain('Try to break it');
+  });
+
+  it('leaves the heading to the Home hero', async () => {
+    const { element } = await openAt('/home');
+    expect(element.querySelector('.sla-page-heading')).toBeNull();
+  });
+
   it('sends unknown paths to Home', async () => {
     const { router } = await openAt('/no-such-page');
     expect(router.url).toBe('/home');

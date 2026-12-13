@@ -209,6 +209,11 @@
     transform 0.2s;
 }
 
+.sla-card {
+  // SKY UX recolors every hovered link; the cards keep their own colors.
+  --sky-comp-override-inline-link-color: var(--sky-color-text-default);
+}
+
 .sla-card:hover {
   box-shadow: var(--sla-card-shadow-hover);
   color: var(--sky-color-text-default);
@@ -249,6 +254,8 @@
 
 // Presentation banner.
 .sla-banner {
+  --sky-comp-override-inline-link-color: var(--sky-color-text-inverse);
+
   grid-column: span 2;
   display: flex;
   align-items: center;
@@ -260,6 +267,11 @@
   color: var(--sky-color-text-inverse);
   text-decoration: none;
   transition: transform 0.2s;
+}
+
+.sla-banner:hover,
+.sla-card:hover {
+  text-decoration: none;
 }
 
 .sla-banner:hover {
