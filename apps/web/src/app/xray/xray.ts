@@ -18,7 +18,7 @@ export interface XrayFinding {
   readonly element: Element;
 }
 
-/** An outline to draw, in viewport coordinates. */
+/** An outline to draw, in page coordinates. */
 export interface XrayBox {
   readonly key: string;
   readonly entry: XrayEntry;
@@ -75,7 +75,8 @@ export function countFindings(
  * The X-ray view: while it is on, it watches the page and keeps a list of
  * the SKY UX components and custom pieces on screen, so the overlay can
  * outline them and the Built with panel can count them. It looks again when
- * the page scrolls, resizes or changes, at most once a frame.
+ * the page resizes or changes, or something inside it scrolls, at most once
+ * a frame.
  */
 @Injectable({ providedIn: 'root' })
 export class XrayService {
@@ -215,9 +216,14 @@ export class XrayService {
     return rect.width > 0 || rect.height > 0 || !hasLayout(this.#window);
   }
 
+  /**
+   * Outlines in page coordinates, so the browser moves them with the page
+   * as it scrolls, with no lag. Only a resize or a change on the page needs
+   * a new look.
+   */
   #boxesFor(findings: readonly XrayFinding[]): XrayBox[] {
-    const height = this.#window?.innerHeight ?? 0;
-    const width = this.#window?.innerWidth ?? 0;
+    const scrollX = this.#window?.scrollX ?? 0;
+    const scrollY = this.#window?.scrollY ?? 0;
     const ids = new Map<string, number>();
     const boxes: XrayBox[] = [];
     for (const { entry, element } of findings) {
@@ -227,20 +233,14 @@ export class XrayService {
         continue;
       }
       const rect = element.getBoundingClientRect();
-      if (
-        rect.bottom < 0 ||
-        rect.right < 0 ||
-        rect.top > height ||
-        rect.left > width ||
-        (rect.width === 0 && rect.height === 0)
-      ) {
+      if (rect.width === 0 && rect.height === 0) {
         continue;
       }
       boxes.push({
         key: `${entry.id}-${n}`,
         entry,
-        top: Math.round(rect.top),
-        left: Math.round(rect.left),
+        top: Math.round(rect.top + scrollY),
+        left: Math.round(rect.left + scrollX),
         width: Math.round(rect.width),
         height: Math.round(rect.height),
       });

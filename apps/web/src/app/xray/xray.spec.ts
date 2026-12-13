@@ -82,6 +82,19 @@ describe('X-ray view', () => {
     expect(element.querySelector('sla-xray-overlay')).not.toBeNull();
   });
 
+  it('pushes the page over while its panel is open', async () => {
+    const { element, fixture, openXray } = await openAt('/home');
+    const shell = () => element.querySelector('sla-shell');
+    expect(shell()?.classList).not.toContain('sla-has-panel');
+    await openXray();
+    expect(shell()?.classList).toContain('sla-has-panel');
+    element
+      .querySelector<HTMLButtonElement>('#sla-xray-panel .sla-side-panel-close')
+      ?.click();
+    await settle(fixture);
+    expect(shell()?.classList).not.toContain('sla-has-panel');
+  });
+
   it('keeps only one panel open at a time', async () => {
     const { element, fixture, openXray } = await openAt('/home');
     await openXray();

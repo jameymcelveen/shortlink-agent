@@ -6,7 +6,8 @@ import { XrayService } from './xray';
  * component on screen, with a small tag that names it. A SKY UX tag links
  * to that component's page in the SKY UX docs. Custom pieces are red, and
  * their tag says why they are custom. The outlines let clicks through, so
- * the page still works with the X-ray on.
+ * the page still works with the X-ray on. They are placed in page
+ * coordinates, so they scroll with what they outline.
  */
 @Component({
   selector: 'sla-xray-overlay',
@@ -49,12 +50,16 @@ import { XrayService } from './xray';
     }
   `,
   styles: `
+    // Sits at the top left of the page and lets its outlines hang out of
+    // it, so they scroll with the page.
     :host {
-      position: fixed;
-      inset: 0;
+      position: absolute;
+      top: 0;
+      left: 0;
       z-index: 900;
+      width: 0;
+      height: 0;
       pointer-events: none;
-      overflow: hidden;
     }
 
     .sla-xray-box {
