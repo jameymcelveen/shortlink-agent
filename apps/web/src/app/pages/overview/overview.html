@@ -1,0 +1,86 @@
+<div class="sla-overview-status" aria-live="polite">
+  @switch (health()) {
+    @case ("up") {
+      <sky-status-indicator descriptionType="success" indicatorType="success">
+        The API is up.
+      </sky-status-indicator>
+    }
+    @case ("down") {
+      <sky-status-indicator descriptionType="warning" indicatorType="warning">
+        The API is not answering right now. Pages that call it will fail until
+        it is back.
+      </sky-status-indicator>
+    }
+    @default {
+      <sky-status-indicator descriptionType="none" indicatorType="info">
+        Checking the API.
+      </sky-status-indicator>
+    }
+  }
+</div>
+
+@if (links().length > 0) {
+  <sky-box
+    headingLevel="2"
+    headingText="Your new links"
+    class="sla-overview-box"
+  >
+    <sky-box-content>
+      <ul class="sla-link-list">
+        @for (link of links(); track link.code) {
+          <li class="sla-link">
+            <a [href]="link.shortUrl" target="_blank" rel="noopener">{{
+              link.shortUrl
+            }}</a>
+            <sky-status-indicator
+              descriptionType="success"
+              indicatorType="success"
+            >
+              Live. It passed the SSRF guard. Agent review arrives in a later
+              slice.
+            </sky-status-indicator>
+          </li>
+        }
+      </ul>
+    </sky-box-content>
+  </sky-box>
+}
+
+<sky-box
+  headingLevel="2"
+  headingText="Needs attention"
+  class="sla-overview-box"
+>
+  <sky-box-content>
+    <p class="sla-overview-empty">
+      Nothing yet. Once the review agent is built, links it flags as risky wait
+      here for a person to approve or reject.
+    </p>
+  </sky-box-content>
+</sky-box>
+
+<h2 class="sla-overview-heading">Common actions</h2>
+<sky-action-button-container>
+  @for (action of actions; track action.path) {
+    <sky-action-button
+      [permalink]="{ route: { commands: ['/', action.path] } }"
+    >
+      <sky-action-button-icon [iconName]="action.icon" />
+      <sky-action-button-header>{{ action.title }}</sky-action-button-header>
+      <sky-action-button-details>{{
+        action.details
+      }}</sky-action-button-details>
+    </sky-action-button>
+  }
+</sky-action-button-container>
+
+<sky-box headingLevel="2" headingText="What this is" class="sla-overview-box">
+  <sky-box-content>
+    <p>
+      A short-link service built for the Blackbaud Agents for Good tech
+      discussion. The link service works today: it refuses unsafe addresses,
+      rate limits requests and counts clicks. A review agent that reads each
+      page and asks a person about risky links comes next.
+    </p>
+  </sky-box-content>
+</sky-box>

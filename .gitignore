@@ -19,3 +19,8 @@ dist/
 /artifacts/
 
 __screenshots__/
+
+# Certificates and keys never go in the repo
+*.pfx
+*.pem
+*.key
