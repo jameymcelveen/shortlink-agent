@@ -1,14 +1,17 @@
 name: Deploy
 
-# Deploys a release to Azure. Tag a commit on main and push the tag:
+# Deploys a release to Azure. release.yml tags main after CI passes and starts
+# this workflow on the new tag with workflow_dispatch. Pushing a tag by hand
+# also works:
 #   git tag v0.2.0 && git push origin v0.2.0
 # The verify job checks that the tag is on main and that CI passed on that
-# commit. Both deploy jobs then wait on the "production" environment, so a
-# required reviewer approves each release before anything ships.
+# commit. Both deploy jobs then use the "production" environment, which can
+# hold each release for a required reviewer.
 on:
   push:
     tags: ["v*"]
-  # Re-deploys an existing tag: pick the tag in "Use workflow from".
+  # Started by release.yml and ops.yml on a tag. By hand, pick the tag in
+  # "Use workflow from" to re-deploy it.
   workflow_dispatch:
 
 permissions:
