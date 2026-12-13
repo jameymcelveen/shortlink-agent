@@ -52,7 +52,7 @@
           <pre
             tabindex="0"
             [attr.aria-label]="'Excerpt from ' + current.file"
-          ><code>{{ current.excerpt }}</code></pre>
+          ><code><sla-code-lines [lines]="excerptLines()" [file]="current.file" /></code></pre>
         </figure>
 
         @if (current.related.length) {

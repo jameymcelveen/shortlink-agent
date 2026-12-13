@@ -9,6 +9,7 @@ import {
   type SkyProgressIndicatorChange,
   SkyProgressIndicatorModule,
 } from '@skyux/progress-indicator';
+import { CodeLines } from '../../../code/code-lines';
 import { IsoArt } from '../../iso-art/iso-art';
 import { CLAUDE_CODE_STEPS, REPO_URL } from './claude-code.steps';
 
@@ -21,7 +22,7 @@ import { CLAUDE_CODE_STEPS, REPO_URL } from './claude-code.steps';
  */
 @Component({
   selector: 'sla-claude-code',
-  imports: [IsoArt, SkyBoxModule, SkyProgressIndicatorModule],
+  imports: [CodeLines, IsoArt, SkyBoxModule, SkyProgressIndicatorModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './claude-code.html',
   styleUrl: './claude-code.scss',
@@ -32,6 +33,7 @@ export class ClaudeCode {
 
   protected readonly index = signal(0);
   protected readonly step = computed(() => this.steps[this.index()]);
+  protected readonly excerptLines = computed(() => this.step().excerpt.split('\n'));
 
   protected onProgress(change: SkyProgressIndicatorChange): void {
     this.index.set(change.activeIndex ?? 0);

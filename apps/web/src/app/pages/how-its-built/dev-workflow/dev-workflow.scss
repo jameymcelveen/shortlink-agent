@@ -304,16 +304,6 @@
   overflow-wrap: anywhere;
 }
 
-.wf-line {
-  animation: wf-type-in 250ms ease-out;
-}
-
-@keyframes wf-type-in {
-  from {
-    opacity: 0;
-  }
-}
-
 .wf-outputs {
   display: flex;
   flex-direction: column;
@@ -489,8 +479,7 @@
   }
 
   .wf-stop .wf-ring,
-  .wf-arc.is-active,
-  .wf-line {
+  .wf-arc.is-active {
     animation: none !important;
   }
 }

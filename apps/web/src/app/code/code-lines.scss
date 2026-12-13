@@ -1,0 +1,86 @@
+// Token colors for light and dark mode. Each pair keeps at least 4.5:1
+// contrast on the pale code backgrounds the pages use.
+:host {
+  --hl-keyword: #8a2bd6;
+  --hl-type: #0b6e8a;
+  --hl-string: #a6460c;
+  --hl-number: #2f6c0f;
+  --hl-comment: #5f6b7a;
+  --hl-key: #1f5fd6;
+  --hl-heading: #1f5fd6;
+  --hl-punct: #5f6b7a;
+  --hl-attr: #b0306a;
+  --hl-code: #0b6e8a;
+}
+
+:host-context(.sky-theme-mode-dark) {
+  --hl-keyword: #d2a8ff;
+  --hl-type: #6fd6e8;
+  --hl-string: #ffb37a;
+  --hl-number: #a5e07a;
+  --hl-comment: #8b98ab;
+  --hl-key: #8fb4ff;
+  --hl-heading: #8fb4ff;
+  --hl-punct: #9aa6b8;
+  --hl-attr: #ff8fc4;
+  --hl-code: #6fd6e8;
+}
+
+.hl-keyword {
+  color: var(--hl-keyword);
+  font-weight: 600;
+}
+
+.hl-type {
+  color: var(--hl-type);
+}
+
+.hl-string {
+  color: var(--hl-string);
+}
+
+.hl-number {
+  color: var(--hl-number);
+}
+
+.hl-comment {
+  color: var(--hl-comment);
+  font-style: italic;
+}
+
+.hl-key {
+  color: var(--hl-key);
+}
+
+.hl-heading {
+  color: var(--hl-heading);
+  font-weight: 700;
+}
+
+.hl-punct {
+  color: var(--hl-punct);
+}
+
+.hl-attr {
+  color: var(--hl-attr);
+}
+
+.hl-code {
+  color: var(--hl-code);
+}
+
+.hl-fade {
+  animation: hl-fade-in 250ms ease-out;
+}
+
+@keyframes hl-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-fade {
+    animation: none;
+  }
+}
