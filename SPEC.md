@@ -20,7 +20,7 @@ A small, finished C# repo that shows how Jamey builds, for the Blackbaud Princip
 - .NET (current LTS), C#, ASP.NET Core minimal APIs, OpenAPI.
 - SQL Server in Docker with EF Core for links and approvals.
 - Cosmos DB (local emulator) for click events.
-- Anthropic API for the agent. Model name from configuration, never hard-coded. Official C# SDK if it fits, otherwise a thin HttpClient wrapper behind an interface.
+- Azure OpenAI for the agent (Jamey's decision, 2026-12-12, to match the role's Azure stack). Deployment name, endpoint and key from configuration, never hard-coded. Official SDK if it fits, otherwise a thin HttpClient wrapper behind an interface.
 - xUnit for unit tests. Gherkin scenarios in features/ with a .NET runner (Reqnroll is the expected choice; verify it is current first).
 - Angular with Blackbaud SKY UX (modern theme) for the web app in apps/web.
 - Nx monorepo: one workspace holds the .NET projects (through @nx/dotnet) and the Angular app. CI runs only what a change affects.
@@ -39,6 +39,13 @@ A small, finished C# repo that shows how Jamey builds, for the Blackbaud Princip
 ## Showcase pages (web app)
 Tabs in the web app. Each starts as a short placeholder that says it is coming, and gets built in its own slice:
 Overview, API explorer, Agent trace, Evals, Security demos, Architecture, Dev workflow, Claude Code, Practices and CI.
+A full-screen Slides route sits outside the tabs. The plan for every page is in tasks/BACKLOG.md (slices 4 to 9), and the design rules are in docs/showcase/sky-ux-guide.md.
+
+## Hosting (decided 2026-12-12)
+- Azure Container Apps for the API, Static Web Apps for the web app, about $10 to $30 a month.
+- Web app at agents-for-good.jamey.co and agents-for-good.jameymcelveen.com. API and short links at lnk.jamey.co.
+- Open to the public with rate limits and a daily cap on model calls. US traffic only, blocked at Cloudflare.
+- Short links unfurl in text messages and Slack through Open Graph tags.
 
 ## Features, in order
 ### Slice 1: core service (day 1)

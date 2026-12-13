@@ -26,11 +26,12 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 - [x] Nx workspace at the root, .NET projects picked up by @nx/dotnet
 - [x] Angular app in apps/web with SKY UX (modern theme) and a tab shell, one route per showcase page
 - [x] CI runs `nx affected` for build, lint and test, and the databases only when .NET changed
-- [ ] Showcase pages, one slice each: API explorer, agent trace, evals, security demos, architecture, dev workflow, Claude Code, practices and CI
+- [ ] Showcase pages: planned below in slices 4 to 9, in build order
 
 ## Slice 2: the agent
 
-- [ ] Agent interface and Anthropic implementation (model name from config)
+- [ ] Agent interface and Azure OpenAI implementation (deployment name, endpoint and key from config; decided 2026-12-12)
+- [ ] Record every step of a run (prompt version, tool call, tool result, verdict, tokens, latency) so the Agent trace page can replay it
 - [ ] fetch_page_summary tool behind the SSRF guard (timeout, size cap)
 - [ ] Structured verdict: allow, review, block
 - [ ] Pending state, approve and reject endpoints
@@ -44,7 +45,93 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 - [ ] Prompt-injection cases pass
 - [ ] README rewritten, architecture diagram, "How I built this with Claude Code"
 - [ ] 3 to 5 decision notes in docs/adr
-- [ ] Stop. No day 4 features.
+- [ ] Stop the core here. Everything below is the showcase, approved by Jamey on 2026-12-12.
+
+## Showcase plan
+
+Why: the app is a window onto the API and the process, built to show the skills in the Agents for Good role.
+Build order: merge PR 1, slice 2 (agent), slice 3 (evals), then slices 4 to 9. Each slice ships one or two
+tabs, fully built, before the next starts. Design guidance for every page lives in
+[docs/showcase/sky-ux-guide.md](../docs/showcase/sky-ux-guide.md). Scenarios live in
+[features/sharing.feature](../features/sharing.feature) and [features/showcase.feature](../features/showcase.feature).
+Items marked (ask) add a package or a paid service and need Jamey's yes first.
+
+## Slice 4: SKY UX the Blackbaud way
+
+- [ ] Match the SKY UX setup guide: `ng add @skyux/packages`, SKY stylesheets first in the build styles, modern theme, `ng update @skyux/packages` documented in the README
+- [ ] SKY UX lint rules: `eslint-config-skyux` on top of angular-eslint, plus its Stylelint rules (ask)
+- [ ] SKY UX test matchers: `@skyux-sdk/vitest`, so every page test asserts `toBeAccessible()` (ask)
+- [ ] Use SKY UX test harnesses in component tests instead of CSS selectors
+- [ ] Install Blackbaud's `skyux-sidekick` agent skill (`npx skills add https://github.com/blackbaud/skyux-skills --skill skyux-sidekick`) so Claude Code reads current SKY UX docs before it writes UI code (ask)
+- [ ] Light and dark color modes with a user toggle (modern theme supports both)
+- [ ] Overview tab becomes an action hub: "Needs attention" (pending links to review), common actions (Shorten a link, Run a security demo, Start the tour), and a short "what this is" with inline help
+- [ ] Add a Slides route outside the tab shell (full screen), with a link from Overview
+- [ ] Accessibility pass: one h1 per page, keyboard path through every tab, WCAG 2.2 AA as the target, a11y check in CI
+- [ ] ADR: why SKY UX, Nx and the modern theme
+
+## Slice 5: deploy it
+
+- [ ] Infrastructure as code in Bicep under infra/: Azure Container Apps (API), Static Web Apps (web), Azure SQL serverless, Cosmos DB free tier, Azure OpenAI deployment, Key Vault, managed identity, Application Insights
+- [ ] GitHub Actions deploy with OIDC federated credentials (no stored cloud secrets), on merge to main only, after a human approves the environment
+- [ ] Domains: web at agents-for-good.jamey.co and agents-for-good.jameymcelveen.com; API and short links at lnk.jamey.co
+- [ ] Cloudflare (jamey.co): proxied records, TLS full (strict), WAF custom rule that blocks traffic from outside the US on lnk.jamey.co
+- [ ] Origin lock: the Container App accepts only Cloudflare traffic (a secret header or Cloudflare IP ranges), so nobody can bypass the US-only rule through the *.azurecontainerapps.io address
+- [ ] Vercel DNS (jameymcelveen.com): CNAME for agents-for-good to Static Web Apps. The static UI is not geo-blocked; the API it calls is
+- [ ] CORS on the API allows only the two web hosts
+- [ ] Cost guards for open access: per-IP limits on link creation, a tighter per-IP limit on agent reviews, a daily cap on model calls, and an Azure budget alert at $30 a month
+- [ ] Open Graph: short links unfurl well in SMS and Slack (see features/sharing.feature); link-preview bots are not counted as clicks
+- [ ] Open Graph and Twitter card tags, plus a share image, on the showcase site itself
+- [ ] Health check and a status line on Overview that shows API up or down
+- [ ] ADR: hosting, DNS and geo blocking choices and their monthly cost
+
+## Slice 6: API explorer and security demos
+
+- [ ] API explorer reads the live OpenAPI document (/openapi/v1.json) and lists every endpoint, grouped by tag
+- [ ] Each endpoint expands to a SKY UX form built from its schema, a Send button, and the response: status, headers (rate-limit headers shown), body and timing
+- [ ] Show the matching curl command for every call, with a copy button
+- [ ] Empty-state help on first visit: "Start by shortening a link" with one click to prefill an example
+- [ ] Security demos page, one box per guardrail, each with a Try it button that calls the real API:
+  - [ ] SSRF guard: try the cloud metadata address and private ranges, see the problem-details refusal
+  - [ ] Rate limit: send a burst, watch the counter, see 429 and Retry-After
+  - [ ] Prompt injection: a hosted test page tells the agent to mark it safe; the verdict is not allow
+  - [ ] Human gate: a risky link stays pending and does not redirect until a person approves
+  - [ ] Geo block: explained with the Cloudflare rule shown (it cannot be triggered from inside the US)
+- [ ] Demo targets are fixed server-side; the security page never lets a visitor point the fetcher at an arbitrary host
+
+## Slice 7: agent trace and evals dashboard
+
+- [ ] Agent trace uses the SKY UX split view pattern: a list of agent runs (pending first), and a workspace that replays one run step by step: input, prompt version, tool call, tool result, verdict, reason, tokens and latency
+- [ ] Live view: a run started from the explorer streams its steps to the trace page as they happen (server-sent events)
+- [ ] The review queue is the human gate: Approve and Reject in the summary action bar, then the next pending run opens
+- [ ] Evals and monitoring page: key info tiles for eval pass rate, verdict mix, p95 latency, tokens and cost per day, and model calls left today
+- [ ] Charts drawn with SKY UX data visualization colors; plain SVG first, a chart package only if Jamey approves one (ask)
+- [ ] Eval history: each eval run is stored with prompt version and model, so the page shows the pass rate over prompt versions
+- [ ] Telemetry: OpenTelemetry traces and metrics to Application Insights, using the GenAI semantic conventions for model calls (ask, packages)
+- [ ] Inline help that explains, in plain words, what an eval is, what a trace is and why both matter for an agent in production
+
+## Slice 8: how it was built
+
+- [ ] Dev workflow page: the path Brief, Spec Kit (specify, plan, tasks), Gherkin scenarios, failing tests, build, review, release, as a vertical progress indicator; each step links to the real file in the repo for slice 1
+- [ ] Claude Code page: CLAUDE.md, slash commands (/slice, /review, /save, /publish), hooks (protect main), sub-agents (reviewer on Haiku), skills (Spec Kit, skyux-sidekick), the confidence line and the human gates, each shown from the real file
+- [ ] Practices and CI page: analyzers, warnings as errors, .editorconfig, dotnet format, Nx affected graph, test counts by layer, accessibility checks, ADR list
+- [ ] Facts on these pages come from a build-time script that reads the repo (test counts, scenario counts, ADRs, commands), so the numbers are never hand-typed and never stale
+
+## Slice 9: architecture tour and slides
+
+- [ ] Architecture tour: an animated, infographic-style diagram of one request, from browser through Cloudflare, the API, rate limiter, URL guard, SQL Server, the agent and Azure OpenAI, the tool fetch through the SSRF guard, the human gate and the Cosmos click event
+- [ ] Each node opens a flyout with a plain explanation and a link to the code
+- [ ] A second view shows communication: who talks to whom, sync or async, and where a person decides
+- [ ] Motion follows SKY UX motion rules (eased, one thing at a time, explains change) and stops under prefers-reduced-motion
+- [ ] Static infographic export (SVG and PNG) for the README and LinkedIn
+- [ ] Slides route built with SKY UX: horizontal progress indicator for position, arrow keys and a presenter-notes toggle, print to PDF
+- [ ] Slide content in one typed file: the problem, the stack, how a short link works (create, code, store, share, click, 302, click event, stats), the agent and its gate, evals, security, the process, what I would do next
+- [ ] Walkthrough video script (recording is Jamey's)
+
+## Stretch
+
+- [ ] Chrome extension (Manifest V3) in apps/chrome-extension: shortens the current tab's URL through lnk.jamey.co and copies it
+- [ ] Personal shortener mode: an API key for Jamey's own links, so public demo links and personal links are separate
+- [ ] Public demo links expire after 7 days (open question for Jamey)
 
 ## Guardrails (add once the solution exists)
 
