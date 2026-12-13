@@ -80,7 +80,7 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 ## Slice 5: deploy it
 
 - [ ] Infrastructure as code in Bicep under infra/: Azure Container Apps (API), Static Web Apps (web), Azure SQL serverless, Cosmos DB free tier, Azure OpenAI deployment, Key Vault, managed identity, Application Insights
-- [ ] GitHub Actions deploy with OIDC federated credentials (no stored cloud secrets), on merge to main only, after a human approves the environment (workflow written, not yet run: .github/workflows/deploy.yml; needs the production environment and its federated credential, see docs/deploy/azure-setup.md Step 8)
+- [ ] GitHub Actions deploy with OIDC federated credentials (no stored cloud secrets), on a release tag (v*) on main only, after a human approves the environment (workflow written, not yet run: .github/workflows/deploy.yml; needs the production environment and its federated credential, see docs/deploy/azure-setup.md Step 8)
 - [ ] Domains: web at agents-for-good.jamey.co and agents-for-good.jameymcelveen.com; API and short links at lnk.jamey.co
 - [ ] Cloudflare (jamey.co): proxied records, TLS full (strict), WAF custom rule that blocks traffic from outside the US on lnk.jamey.co
 - [ ] Origin lock: the Container App accepts only Cloudflare traffic (a secret header or Cloudflare IP ranges), so nobody can bypass the US-only rule through the *.azurecontainerapps.io address
