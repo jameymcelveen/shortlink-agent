@@ -127,15 +127,15 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 ## Slice 9: architecture tour and slides
 
 - [ ] Metro map component (approved spike, see docs/showcase/metro-map.md): a JSON-driven Angular standalone component in libs/showcase/metro-map. Grid of raised tiles, lines drawn flat and tilted with CSS 3D, upright icons placed by per-icon anchors, glass labels that never cover icons, sparks with arrival pulses, night and day looks. Pure geometry functions get unit tests first
-- [ ] Icons on the deployed site: commit PNGs rendered by `npm run icons:render` (never the SVGs)
+- [x] Icons on the deployed site: commit PNGs rendered by `npm run icons:render` (never the SVGs). Page art and the slide deck's icons use `npm run icons:render-pages`
 - [ ] Export the metro map as a custom element with Angular Elements once a non-Angular surface needs it (ask, package)
 - [ ] Architecture tour: built on the metro map component, an animated diagram of one request, from browser through Cloudflare, the API, rate limiter, URL guard, SQL Server, the agent and Azure OpenAI, the tool fetch through the SSRF guard, the human gate and the Cosmos click event
 - [ ] Each node opens a flyout with a plain explanation and a link to the code
 - [ ] A second view shows communication: who talks to whom, sync or async, and where a person decides
 - [ ] Motion follows SKY UX motion rules (eased, one thing at a time, explains change) and stops under prefers-reduced-motion
 - [ ] Static infographic export (SVG and PNG) for the README and LinkedIn
-- [ ] Slides route built with SKY UX: horizontal progress indicator for position, arrow keys and a presenter-notes toggle, print to PDF
-- [ ] Slide content in one typed file: the problem, the stack, how a short link works (create, code, store, share, click, 302, click event, stats), the agent and its gate, evals, security, the process, what I would do next
+- [x] Slides route built with SKY UX: horizontal progress indicator for position, arrow keys and a presenter-notes toggle, print to PDF (2026-12-13: 15 slides on SKY tokens and buttons; position is a row of slide buttons styled like the SKY horizontal indicator rather than the @skyux/progress-indicator package, to avoid a new dependency; ?slide=N in the address; iso icons per slide; the live metro map on the architecture slide)
+- [x] Slide content in one typed file: the problem, the stack, how a short link works (create, code, store, share, click, 302, click event, stats), the agent and its gate, evals, security, the process, what I would do next (apps/web/src/app/pages/slides/slides.deck.ts, plus a slide mapping the job description to the repo)
 - [ ] Walkthrough video script (recording is Jamey's)
 
 ## Stretch

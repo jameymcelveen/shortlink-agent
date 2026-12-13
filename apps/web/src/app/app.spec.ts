@@ -83,7 +83,7 @@ describe('App shell', () => {
       element.querySelector('nav[aria-label="Showcase pages"]'),
     ).toBeNull();
     expect(element.querySelector('h1')?.textContent).toContain(
-      'Agents for Good presentation',
+      'ShortLink Agent',
     );
   });
 
