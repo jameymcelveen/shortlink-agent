@@ -23,7 +23,7 @@ export const PAGE_ART = {
   ssrf: { icon: 'security-50', color: ORANGE },
   rateLimit: { icon: 'security-11', color: ORANGE },
   injection: { icon: 'security-26', color: ORANGE },
-  humanGate: { icon: 'security-20', color: ORANGE },
+  humanGate: { icon: 'programming-26', color: ORANGE },
   geoBlock: { icon: 'security-46', color: ORANGE },
   // Evals.
   evalIdea: { icon: 'ml-ab-test', color: TEAL },
@@ -56,7 +56,7 @@ export const PAGE_ART = {
   claudeSave: { icon: 'programming-46', color: BLUE },
   claudeSkill: { icon: 'ml-robot-head-monitor', color: PURPLE },
   claudeMcp: { icon: 'ml-flowchart', color: PURPLE },
-  claudeGates: { icon: 'programming-32', color: PURPLE },
+  claudeGates: { icon: 'programming-26', color: PURPLE },
   // How it's built: Practices and CI, one per practice.
   practiceCompiler: { icon: 'programming-42', color: BLUE },
   practiceFormat: { icon: 'programming-28', color: TEAL },

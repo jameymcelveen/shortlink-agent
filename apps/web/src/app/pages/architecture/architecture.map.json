@@ -20,7 +20,7 @@
     {"id": "openai", "label": "Azure OpenAI", "x": 1, "y": 9, "line": "agt", "icon": "ml-ai-chip"},
     {"id": "guard", "label": "SSRF guard", "x": 7, "y": 9, "line": "fet", "icon": "security-50"},
     {"id": "web", "label": "Target page", "x": 10, "y": 9, "line": "fet", "icon": "startup-48"},
-    {"id": "gate", "label": "Human gate", "x": 7, "y": 6, "line": "hum", "icon": "security-20"}
+    {"id": "gate", "label": "Human gate", "x": 7, "y": 6, "line": "hum", "icon": "programming-26"}
   ],
   "motion": {"sparksPerLine": [3, 5], "speed": [140, 260]}
 }
