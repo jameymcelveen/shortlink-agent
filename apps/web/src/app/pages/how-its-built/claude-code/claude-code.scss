@@ -1,0 +1,258 @@
+// The step list is styled like the SKY UX waterfall progress indicator: a
+// numbered marker per step joined by a line, a check once a step is done.
+// Surfaces and text use SKY UX tokens so light and dark modes both work.
+:host {
+  --cc-ink: var(--sky-color-text-default, #1a2433);
+  --cc-muted: var(--sky-color-text-deemphasized, #5d6879);
+  --cc-accent: #1f5fd6;
+  --cc-line: #c9d3e0;
+  --cc-done: #2e9e6a;
+  --cc-shadow: #1f3a5f;
+  --cc-code-bg: #f3f7fd;
+  --cc-code-edge: #dbe4f0;
+
+  display: block;
+  padding: 0 0 24px 24px;
+}
+
+:host-context(.sky-theme-mode-dark) {
+  --cc-accent: #8fb4ff;
+  --cc-line: #34496a;
+  --cc-done: #5fd39b;
+  --cc-shadow: #000;
+  --cc-code-bg: #0f1826;
+  --cc-code-edge: #263750;
+}
+
+.cc-head {
+  margin-bottom: 20px;
+}
+
+.cc-eyebrow {
+  margin: 0 0 4px;
+  color: var(--cc-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cc-title {
+  margin: 0 0 8px;
+  color: var(--cc-ink);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.cc-title-chip {
+  display: inline-block;
+  padding: 0 12px 2px;
+  border-radius: 10px;
+  background: #1f5fd6;
+  box-shadow: 3px 4px 0 var(--cc-shadow);
+  color: #fff;
+}
+
+.cc-lede {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--cc-muted);
+}
+
+.cc-body {
+  display: grid;
+  grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.cc-steps ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-steps li {
+  position: relative;
+  padding-bottom: 12px;
+
+  // The line joining each marker to the next.
+  &:not(:last-child)::after {
+    position: absolute;
+    top: 30px;
+    bottom: -2px;
+    left: 13px;
+    width: 2px;
+    background: var(--cc-line);
+    content: '';
+  }
+
+  &[data-state='done']:not(:last-child)::after {
+    background: var(--cc-done);
+  }
+}
+
+.cc-step {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cc-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--cc-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  &:hover .cc-step-label {
+    text-decoration: underline;
+  }
+}
+
+.cc-step-marker {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--cc-line);
+  border-radius: 50%;
+  background: var(--sky-color-background-container-base, #fff);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+[data-state='current'] .cc-step {
+  color: var(--cc-ink);
+  font-weight: 700;
+
+  .cc-step-marker {
+    border-color: var(--cc-accent);
+    background: var(--cc-accent);
+    color: #fff;
+  }
+}
+
+[data-state='done'] .cc-step-marker {
+  border-color: var(--cc-done);
+  color: var(--cc-done);
+}
+
+.cc-panel sla-iso-art {
+  width: 128px;
+  height: 128px;
+  margin-top: -56px;
+}
+
+.cc-count {
+  margin: 0 0 8px;
+  color: var(--cc-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cc-why {
+  color: var(--cc-muted);
+}
+
+.cc-file {
+  clear: both;
+  margin: 16px 0 0;
+  border: 1px solid var(--cc-code-edge);
+  border-radius: 8px;
+  overflow: hidden;
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--cc-code-edge);
+    font-size: 0.875rem;
+  }
+
+  pre {
+    max-height: 28rem;
+    margin: 0;
+    padding: 12px;
+    overflow: auto;
+    background: var(--cc-code-bg);
+    color: var(--cc-ink);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.cc-file-name {
+  font-family: var(--sky-font-family-monospace, ui-monospace, monospace);
+  font-weight: 700;
+}
+
+.cc-related,
+.cc-related-list {
+  display: inline;
+  margin: 12px 4px 0 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+
+  li {
+    display: inline;
+  }
+
+  li + li::before {
+    content: ', ';
+  }
+}
+
+.cc-related {
+  display: inline-block;
+}
+
+.cc-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (max-width: 767px) {
+  :host {
+    padding-left: 0;
+  }
+
+  .cc-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cc-steps ol {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+  }
+
+  .cc-steps li {
+    padding-bottom: 0;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  .cc-step-label {
+    white-space: nowrap;
+  }
+}
