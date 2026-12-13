@@ -1,0 +1,170 @@
+/*
+ * Colors and spacing follow the SKY UX modern theme, so the popup matches the showcase app without loading
+ * the full SKY stylesheet into a 340 px window. Dark mode follows the browser setting.
+ */
+:root {
+    color-scheme: light dark;
+    --text: #252b33;
+    --muted: #686c73;
+    --surface: #ffffff;
+    --border: #d2d2d2;
+    --primary: #1870b8;
+    --primary-hover: #0f5390;
+    --on-primary: #ffffff;
+    --success: #72bf44;
+    --warning: #fbb034;
+    --danger: #ef4044;
+    --info: #00b4f1;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --text: #f1f1f1;
+        --muted: #b3b6ba;
+        --surface: #1d2023;
+        --border: #4a4f55;
+        --primary: #5ea9e4;
+        --primary-hover: #8cc3ee;
+        --on-primary: #1d2023;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    width: 340px;
+    margin: 0;
+    padding: 16px;
+    font:
+        14px/1.4 'Blackbaud Sans',
+        'Helvetica Neue',
+        Arial,
+        sans-serif;
+    color: var(--text);
+    background: var(--surface);
+}
+
+header {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+main {
+    min-height: 48px;
+}
+
+p {
+    margin: 0 0 10px;
+}
+
+.status {
+    padding: 8px 10px;
+    border-left: 4px solid var(--info);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--info) 10%, transparent);
+}
+
+.status-success {
+    border-color: var(--success);
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+}
+
+.status-warning {
+    border-color: var(--warning);
+    background: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+
+.status-error {
+    border-color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.status-working {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--muted);
+}
+
+.short-link {
+    display: block;
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--primary);
+    word-break: break-all;
+}
+
+.review {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.verdict {
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.review > :last-child {
+    margin-bottom: 0;
+}
+
+.reason,
+.hint,
+footer {
+    color: var(--muted);
+}
+
+.flags {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted);
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.btn-primary {
+    border-color: var(--primary);
+    color: var(--on-primary);
+    background: var(--primary);
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+}
+
+.btn:focus-visible,
+.short-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+footer {
+    margin-top: 12px;
+    font-size: 12px;
+}
