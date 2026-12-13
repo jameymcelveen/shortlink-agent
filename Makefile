@@ -71,11 +71,11 @@ azure-outputs: ## Print the values GitHub needs
 
 # --- Release --------------------------------------------------------------
 
-release: ## Tag main and push the tag to deploy: make release VERSION=v0.2.0
+release: ## Tag main by hand (merges release on their own): make release VERSION=v0.2.0
 	@[[ "$(VERSION)" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$$ ]] || { echo "Give a version like: make release VERSION=v0.2.0"; exit 1; }
 	@[ "$$(git symbolic-ref --short HEAD)" = "main" ] || { echo "Switch to main first."; exit 1; }
 	@git diff --quiet && git diff --cached --quiet || { echo "Commit or stash your changes first."; exit 1; }
 	git pull --ff-only
 	git tag -a "$(VERSION)" -m "Release $(VERSION)"
 	git push origin "$(VERSION)"
-	@echo "Pushed $(VERSION). Approve the deploy in GitHub: Actions > Deploy."
+	@echo "Pushed $(VERSION). Watch it in GitHub: Actions > Deploy."

@@ -226,7 +226,7 @@ infra/azure/setup.sh outputs
      | gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN --repo jameymcelveen/shortlink-agent
    ```
 
-3. Create the `production` environment: **Settings > Environments > New environment**, name it `production`, tick **Required reviewers** and add yourself, and under **Deployment branches and tags** choose **Selected branches and tags** and add the tag rule `v*`. Every deploy then waits for your approval, and only release tags can use the environment's Azure sign-in.
+3. Create the `production` environment: **Settings > Environments > New environment**, name it `production`, optionally tick **Required reviewers** and add yourself (every deploy, automatic ones included, then waits for your approval, which works from the GitHub mobile app), and under **Deployment branches and tags** choose **Selected branches and tags** and add the tag rule `v*`. Only release tags can then use the environment's Azure sign-in.
 4. Give that environment its own Azure sign-in. Jobs that use an environment sign in as `repo:jameymcelveen/shortlink-agent:environment:production`, not as the main branch. GitHub may also name the repo by its numeric ids in that subject (`repo:jameymcelveen@686020/shortlink-agent@1493396715:environment:production`), so the script trusts both forms. Running the script again adds those credentials and skips everything that exists:
    ```bash
    infra/azure/setup.sh oidc     # or: make azure-oidc
@@ -236,7 +236,9 @@ infra/azure/setup.sh outputs
 
 ### How a deploy runs
 
-Deploys happen when you push a release tag. Tag a commit on `main` after CI has passed on it:
+Releases are automatic. When CI passes on a push to `main`, [`.github/workflows/release.yml`](../../.github/workflows/release.yml) looks at the pull requests merged since the last tag and raises the version: `release:major` or `release:minor` on any of them picks that part, otherwise it is a patch. If every one of them has `release:skip`, nothing ships. It then creates the tag and GitHub release with the workflow token and starts Deploy on the tag. A tag made with that token cannot start a workflow by itself, so Release starts Deploy with `workflow_dispatch` on the tag, which runs exactly as a pushed tag would. Release only ships the tip of `main`, so two quick merges make one release. To release by hand, run **Release** from the Actions tab and choose the bump.
+
+You can still tag by hand. Tag a commit on `main` after CI has passed on it:
 
 ```bash
 git switch main && git pull
@@ -246,10 +248,27 @@ git push origin v0.2.0
 
 `make release VERSION=v0.2.0` does the same after checking that you are on a clean, up-to-date main.
 
-[`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) first checks that the tag points at a commit on `main` and that CI passed on that commit. To deploy a tag again, run the workflow by hand from the Actions tab and pick the tag. After you approve the `production` environment, two jobs run side by side:
+[`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) first checks that the tag points at a commit on `main` and that CI passed on that commit. To deploy a tag again, run the workflow by hand from the Actions tab and pick the tag. Once the `production` environment allows it (right away, or after your approval if you added a required reviewer), two jobs run side by side:
 
 - **Web app**: builds `apps/web` for production and uploads `dist/apps/web/browser` to the Static Web App with the deploy token. `staticwebapp.config.json` sends every app address to `index.html` and sets the security headers, including a Content-Security-Policy that only lets the page call `lnk.jamey.co` and the SKY UX CDN.
 - **API**: signs in to Azure with OIDC, builds the image tagged with the release name (for example `shortlink-api:v0.2.0`), pushes it to the registry, sets the ingress port to 8080 (the placeholder image used 80), points the Container App at the new image with the web origins it should allow, and waits until Azure reports the new revision ready.
+
+### Fixes without a terminal
+
+[`.github/workflows/ops.yml`](../../.github/workflows/ops.yml) runs a short, fixed list of Azure commands. Open an issue titled `ops: <action>` and give it the `ops` label, from the GitHub app if you like. The job signs in through the same OIDC identity, runs the action, comments the result and closes the issue. Only people who can add labels can start it, and the title is matched against the list, never run.
+
+| Action | What it does |
+| --- | --- |
+| `api-status` | Shows the API's running state, replica counts, image and revisions |
+| `api-restart` | Restarts the API's active revision |
+| `api-keep-warm` | Sets the API to 1 to 2 replicas so it never scales to zero |
+| `api-redeploy` | Starts Deploy again on the latest release tag |
+
+The repository is public, so the comments and logs are too. The actions print state and names only.
+
+### Branch cleanup
+
+[`.github/workflows/branch-cleanup.yml`](../../.github/workflows/branch-cleanup.yml) deletes a pull request's branch when it merges, and once a day deletes any branch whose merged pull request still points at its tip. A branch with commits pushed after its merge is kept.
 
 ## Step 9. Check it works
 

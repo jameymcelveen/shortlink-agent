@@ -1,0 +1,143 @@
+name: Ops
+
+# Runs one of a few fixed Azure commands, so a fix does not wait for someone
+# at a terminal. Open an issue titled "ops: <action>" with the ops label (or add
+# the label to an existing issue). The job runs the action, comments the
+# result on the issue and closes it.
+#
+# Only people with triage or write access can add labels, so the label is the
+# gate. The title is matched against the list below and never run as a
+# command. The job signs in as the main branch through the same OIDC identity
+# that deploys, which is a Contributor on the resource group only.
+#
+# This repository is public, so issue comments and job logs are public too.
+# The actions print state and names only, never app logs or settings.
+#
+# Actions:
+#   api-status     Shows the API's running state, replicas, image and revisions.
+#   api-restart    Restarts the API's active revision.
+#   api-keep-warm  Sets the API to 1 to 2 replicas so it never scales to zero.
+#   api-redeploy   Starts the Deploy workflow again on the latest release tag.
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Action to run
+        type: choice
+        options: [api-status, api-restart, api-keep-warm, api-redeploy]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: Run an allowlisted Azure action
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'ops'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # signs in to Azure with OIDC; no stored cloud password
+      issues: write # comments the result and closes the issue
+      actions: write # api-redeploy starts the Deploy workflow
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: ${{ github.event.issue.title }}
+      INPUT_ACTION: ${{ inputs.action }}
+      ISSUE: ${{ github.event.issue.number }}
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      APP: ${{ vars.API_APP_NAME }}
+    steps:
+      - name: Read the action
+        id: action
+        run: |
+          if [ -n "$INPUT_ACTION" ]; then
+            action="$INPUT_ACTION"
+          else
+            # "ops: api-restart" -> "api-restart"
+            action=$(printf '%s' "$TITLE" | sed -E 's/^[[:space:]]*ops:[[:space:]]*//I; s/[[:space:]]+$//' | tr '[:upper:]' '[:lower:]')
+          fi
+          case "$action" in
+            api-status | api-restart | api-keep-warm | api-redeploy)
+              echo "name=$action" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::Unknown action. Use one of: api-status, api-restart, api-keep-warm, api-redeploy."
+              echo "name=unknown" >> "$GITHUB_OUTPUT"
+              exit 1
+              ;;
+          esac
+
+      - uses: azure/login@v3
+        if: steps.action.outputs.name != 'api-redeploy'
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Run it
+        env:
+          ACTION: ${{ steps.action.outputs.name }}
+        run: |
+          status() {
+            az containerapp show -g "$RG" -n "$APP" --query '{
+              running: properties.runningStatus,
+              minReplicas: properties.template.scale.minReplicas,
+              maxReplicas: properties.template.scale.maxReplicas,
+              image: properties.template.containers[0].image,
+              latestRevision: properties.latestRevisionName,
+              readyRevision: properties.latestReadyRevisionName
+            }' -o yaml
+            az containerapp replica list -g "$RG" -n "$APP" --query 'length(@)' -o tsv \
+              | sed 's/^/replicas running: /'
+          }
+
+          case "$ACTION" in
+            api-status)
+              status > result.txt
+              ;;
+            api-restart)
+              revision=$(az containerapp show -g "$RG" -n "$APP" --query properties.latestReadyRevisionName -o tsv)
+              az containerapp revision restart -g "$RG" -n "$APP" --revision "$revision" -o none
+              sleep 20
+              { echo "Restarted $revision."; status; } > result.txt
+              ;;
+            api-keep-warm)
+              az containerapp update -g "$RG" -n "$APP" --min-replicas 1 --max-replicas 2 -o none
+              { echo "Set 1 to 2 replicas."; status; } > result.txt
+              ;;
+            api-redeploy)
+              tag=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)
+              gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref "$tag"
+              echo "Started Deploy on $tag: https://github.com/${GITHUB_REPOSITORY}/actions/workflows/deploy.yml" > result.txt
+              ;;
+          esac
+          cat result.txt
+          { echo "### ops: $ACTION"; echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report on the issue
+        if: always() && env.ISSUE != ''
+        env:
+          ACTION: ${{ steps.action.outputs.name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          {
+            echo "**ops: ${ACTION:-unknown}** finished with **${OUTCOME}**. [Run log]($RUN_URL)"
+            if [ -f result.txt ]; then
+              echo
+              echo '```'
+              cat result.txt
+              echo '```'
+            fi
+          } > comment.md
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file comment.md
+          if [ "$OUTCOME" = success ]; then
+            gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY"
+          fi

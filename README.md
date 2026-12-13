@@ -176,7 +176,9 @@ This runs the ten cases in [evals/cases.json](evals/cases.json) against the depl
 
 ## Deploy it
 
-Once the one-time setup in Step 8 of [docs/deploy/azure-setup.md](docs/deploy/azure-setup.md) is done, `make release VERSION=v0.3.0` tags main and pushes the tag. That runs `.github/workflows/deploy.yml`, which checks that the tag is on main and CI passed there, waits for the `production` environment, and then ships the web app to Azure Static Web Apps and the API to Azure Container Apps. The API applies its database migrations when it starts.
+Once the one-time setup in Step 8 of [docs/deploy/azure-setup.md](docs/deploy/azure-setup.md) is done, every merge to main ships itself. When CI passes on main, `.github/workflows/release.yml` picks the next version from the merged pull requests' labels (`release:major`, `release:minor`, patch by default, `release:skip` to hold one back), creates the tag and GitHub release, and starts `.github/workflows/deploy.yml` on that tag. Deploy checks that the tag is on main and CI passed there, waits for the `production` environment, and then ships the web app to Azure Static Web Apps and the API to Azure Container Apps. The API applies its database migrations when it starts. `make release VERSION=vX.Y.Z` still tags by hand.
+
+A few fixed Azure fixes run without a terminal too: open an issue titled `ops: api-status`, `ops: api-restart`, `ops: api-keep-warm` or `ops: api-redeploy` with the `ops` label, and `.github/workflows/ops.yml` runs it and comments the result. Merged branches are deleted by `.github/workflows/branch-cleanup.yml`.
 
 ## Use the agent skill
 
@@ -228,7 +230,7 @@ It calls https://lnk.jamey.co unless `SHORTLINK_API_URL` says otherwise; use `ht
 
 ## Work on it
 
-`make` lists the common tasks: `make check` runs what CI runs, `make up` and `make web` run it locally, `make evals` runs the evals, and `make release VERSION=vX.Y.Z` tags main to deploy.
+`make` lists the common tasks: `make check` runs what CI runs, `make up` and `make web` run it locally, `make evals` runs the evals, and `make release VERSION=vX.Y.Z` tags main by hand (merges to main release on their own).
 
 After cloning, run `git config core.hooksPath .githooks` once to turn on the git hooks that protect main.
 
