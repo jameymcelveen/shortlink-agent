@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MetroMapComponent, MetroTheme, toMetroMap } from '@shortlink-agent/metro-map';
 import { SkyBoxModule } from '@skyux/layout';
+import { ColorModeService } from '../../shell/color-mode';
 import architectureMap from './architecture.map.json';
 
 /** Checked once at load, so a broken map file fails loudly in tests. */
@@ -8,7 +9,8 @@ export const ARCHITECTURE_MAP = toMetroMap(architectureMap);
 
 /**
  * The Architecture tab: a metro map of how one short link travels.
- * The map data lives in architecture.map.json next to this file.
+ * The map data lives in architecture.map.json next to this file, and its
+ * look follows the app's dark mode toggle.
  */
 @Component({
   selector: 'sla-architecture-page',
@@ -22,13 +24,6 @@ export const ARCHITECTURE_MAP = toMetroMap(architectureMap);
           services a request passes, and a moving light shows traffic on the
           line. The agent stations are the design for the next slice.
         </p>
-        <button
-          type="button"
-          class="sky-btn sky-btn-default sky-margin-stacked-lg"
-          (click)="toggleTheme()"
-        >
-          {{ theme() === 'night' ? 'Show day look' : 'Show night look' }}
-        </button>
         <sla-metro-map [map]="map" [theme]="theme()" />
       </sky-box-content>
     </sky-box>
@@ -36,9 +31,10 @@ export const ARCHITECTURE_MAP = toMetroMap(architectureMap);
 })
 export class ArchitecturePage {
   protected readonly map = ARCHITECTURE_MAP;
-  protected readonly theme = signal<MetroTheme>(ARCHITECTURE_MAP.theme ?? 'night');
+  /** The map follows the app's color mode: night glow in dark mode, day in light. */
+  protected readonly theme = computed<MetroTheme>(() =>
+    this.#colorMode.mode() === 'dark' ? 'night' : 'day',
+  );
 
-  protected toggleTheme(): void {
-    this.theme.update((t) => (t === 'night' ? 'day' : 'night'));
-  }
+  readonly #colorMode = inject(ColorModeService);
 }
