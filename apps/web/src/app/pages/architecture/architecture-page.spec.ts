@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MetroIconRegistry, validateMap } from '@shortlink-agent/metro-map';
+import { validateMap } from '@shortlink-agent/metro-map';
 import { ColorMode, ColorModeService } from '../../shell/color-mode';
 import { ARCHITECTURE_MAP, ArchitecturePage } from './architecture-page';
 
@@ -13,13 +13,6 @@ describe('Architecture page', () => {
       imports: [ArchitecturePage],
       providers: [
         { provide: ColorModeService, useValue: { mode } },
-        {
-          provide: MetroIconRegistry,
-          useValue: {
-            anchor: () => ({ cx: 0.5, cy: 0.68, bbox: { l: 0, r: 1, t: 0, b: 1 } }),
-            load: () => Promise.resolve(null),
-          },
-        },
       ],
     }).compileComponents();
   });

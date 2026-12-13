@@ -9,14 +9,13 @@ import {
   ElementRef,
   inject,
   input,
-  PendingTasks,
   signal,
   viewChild,
   viewChildren,
 } from '@angular/core';
 import { MetroIconRegistry } from '../icon-registry';
 import { MetroLegendComponent } from '../metro-legend/metro-legend';
-import { iconBox, recolorIcon } from '../icons';
+import { iconBox } from '../icons';
 import { placeLabels } from '../labels';
 import { MetroMap, MetroTheme } from '../metro-map.model';
 import { buildView, LineView, TILE_SHARE } from '../metro-view';
@@ -63,12 +62,23 @@ export class MetroMapComponent {
     const description = map.description ? ` ${map.description}` : '';
     return `${map.title}.${description} Lines: ${lines}. The stops on each line are listed after the map.`;
   });
-  /** Recolored icon data URLs by station id. */
-  protected readonly icons = signal<Readonly<Record<string, string>>>({});
+  /** Icon PNG URLs by station id, for the current look. Icons that failed to load are left out. */
+  protected readonly icons = computed<Readonly<Record<string, string>>>(() => {
+    const look = this.look();
+    const failed = this.#failed();
+    const result: Record<string, string> = {};
+    for (const s of this.view().stations) {
+      const url = s.icon ? this.#registry.url(s.icon, s.color, look) : null;
+      if (url && !failed.has(url)) {
+        result[s.id] = url;
+      }
+    }
+    return result;
+  });
   protected readonly playing = signal(!prefersReducedMotion());
 
   readonly #registry = inject(MetroIconRegistry);
-  readonly #pendingTasks = inject(PendingTasks);
+  readonly #failed = signal<ReadonlySet<string>>(new Set());
   private readonly _stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   private readonly _plane = viewChild.required<ElementRef<HTMLElement>>('plane');
   private readonly _svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
@@ -80,23 +90,6 @@ export class MetroMapComponent {
   readonly #lastPulse = new Map<string, number>();
 
   public constructor() {
-    effect((onCleanup) => {
-      const view = this.view();
-      const look = this.look();
-      let live = true;
-      onCleanup(() => (live = false));
-      // A pending task keeps the app unstable until the icons are in, so
-      // tests and server rendering wait for them.
-      const done = this.#pendingTasks.add();
-      void this.#loadIcons(view.stations, look)
-        .then((icons) => {
-          if (live) {
-            this.icons.set(icons);
-          }
-        })
-        .finally(done);
-    });
-
     effect(() => {
       const svg = this._svg().nativeElement;
       if (typeof svg.pauseAnimations !== 'function') {
@@ -147,6 +140,11 @@ export class MetroMapComponent {
     });
   }
 
+  /** A missing PNG is not an error: the station shows without art. */
+  protected iconFailed(url: string): void {
+    this.#failed.update((set) => new Set(set).add(url));
+  }
+
   protected togglePlay(): void {
     this.playing.update((on) => !on);
   }
@@ -154,26 +152,6 @@ export class MetroMapComponent {
   protected stopNames(line: LineView): string {
     const labels = new Map(this.map().stations.map((s) => [s.id, s.label]));
     return line.stops.map((s) => labels.get(s.station) ?? s.station).join(', ');
-  }
-
-  async #loadIcons(
-    stations: ReturnType<typeof buildView>['stations'],
-    look: MetroTheme,
-  ): Promise<Record<string, string>> {
-    const result: Record<string, string> = {};
-    await Promise.all(
-      stations.map(async (s) => {
-        if (!s.icon) {
-          return;
-        }
-        const svg = await this.#registry.load(s.icon);
-        if (svg) {
-          const painted = recolorIcon(svg, s.color, look);
-          result[s.id] = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(painted)}`;
-        }
-      }),
-    );
-    return result;
   }
 
   /** Fits the plane to the stage, then places icons, bursts and labels. */

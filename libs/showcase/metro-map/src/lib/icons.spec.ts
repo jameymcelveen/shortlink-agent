@@ -1,16 +1,28 @@
-import { iconPath, iconBox, mixHex, recolorIcon } from './icons';
+import { iconPngName, iconSourcePath, mixHex, recolorIcon } from './icon-art';
+import { iconBox } from './icons';
 
-describe('iconPath', () => {
+describe('iconSourcePath', () => {
   it('finds the pack folder from the icon id', () => {
-    expect(iconPath('security-46')).toBe('security/shadow/security-46.svg');
-    expect(iconPath('education-laptop-front')).toBe(
+    expect(iconSourcePath('security-46')).toBe('security/shadow/security-46.svg');
+    expect(iconSourcePath('education-laptop-front')).toBe(
       'education/shadow/education-laptop-front.svg',
     );
   });
 
   it('refuses ids that could leave the icon folder', () => {
-    expect(() => iconPath('../secret')).toThrow();
-    expect(() => iconPath('a/b')).toThrow();
+    expect(() => iconSourcePath('../secret')).toThrow();
+    expect(() => iconSourcePath('a/b')).toThrow();
+  });
+});
+
+describe('iconPngName', () => {
+  it('names one rendered icon by id, line color and look', () => {
+    expect(iconPngName('security-46', '#2F7BF6', 'night')).toBe('security-46.2f7bf6.night.png');
+  });
+
+  it('refuses a bad id or color', () => {
+    expect(() => iconPngName('../x', '#2f7bf6', 'day')).toThrow();
+    expect(() => iconPngName('security-46', 'blue', 'day')).toThrow();
   });
 });
 
