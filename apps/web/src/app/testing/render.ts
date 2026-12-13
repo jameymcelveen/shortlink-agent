@@ -16,6 +16,7 @@ import { provideNoopSkyAnimations } from '@skyux/core';
 import { provideInitialTheme } from '@skyux/theme';
 import { API_BASE_URL } from '../api/api-base-url';
 import { appRoutes } from '../app.routes';
+import { provideGuidedTour } from '../tour/tour';
 
 /** The API address the tests expect calls to go to. */
 export const TEST_API = 'https://api.test';
@@ -49,6 +50,7 @@ export async function renderApp(url: string) {
       provideHttpClientTesting(),
       provideNoopSkyAnimations(),
       provideInitialTheme('modern'),
+      provideGuidedTour(),
       { provide: API_BASE_URL, useValue: TEST_API },
     ],
   }).compileComponents();

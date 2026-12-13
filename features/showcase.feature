@@ -96,3 +96,22 @@ Feature: Showcase web app
   Scenario: Pages pass automated accessibility checks
     When each showcase page renders
     Then it has no automated accessibility violations
+
+  Scenario: The guided tour is offered on the first visit
+    Given I have never opened the web app in this browser
+    When I open the web app
+    Then a note under the header offers the guided tour
+    And once I dismiss it, it stays dismissed on my next visit
+
+  Scenario: The guided tour checks off each stop I visit
+    Given I open the guided tour from the header
+    Then I see a waterfall checklist of every stop worth seeing
+    And each stop says why it matters and offers to take me there
+    When I visit the Security demos page
+    Then the Security demos stop is checked off
+    And the checklist is still checked off after I reload the page
+
+  Scenario: Start the guided tour over
+    Given I have visited some of the tour's stops
+    When I choose Start over in the guided tour
+    Then no stop is checked off

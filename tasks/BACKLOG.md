@@ -171,6 +171,15 @@ Jamey wrote "MPC server", then "If MCP is not hard go for it last", so it is an 
 - [ ] Streamable HTTP transport hosted on the API, so a remote MCP client can connect without installing anything
 - [ ] Run it from Claude Desktop on Jamey's Mac against lnk.jamey.co (the cloud sandbox cannot reach jamey.co)
 
+## Slice 13: guided tour (Jamey's ask, 2026-12-13)
+
+- [x] Scenarios in features/showcase.feature: first-visit note, stops checked off on visit and kept after a reload, Start over
+- [x] A flag button in the header (a ring shows progress) opens a reusable side panel. The panel is ours, not the SKY UX flyout, because the flyout closes on every route change and the tour has to stay open while you move between pages
+- [x] The panel holds the SKY UX waterfall progress indicator, one step per stop, each with why it matters for the role, Take me there and Mark as seen. The active step is the first stop not seen yet, and a stop seen out of order says "(seen)"
+- [x] Opening a stop's route checks it off, including the slides; the outside stops (Chrome extension, agent skill, MCP server) are checked off when one of their GitHub links is opened. Progress is kept in localStorage
+- [x] A dismissible SKY alert under the header points to the tour on a first visit
+- [ ] X-ray view of the page's components in the same side panel, once Jamey shares his sketch
+
 ## Stretch
 
 - [x] Chrome extension (Manifest V3) in apps/chrome-extension: shortens the current tab's URL through lnk.jamey.co and copies it (a risky link waits for Approve in the popup; features/chrome-extension.feature)
