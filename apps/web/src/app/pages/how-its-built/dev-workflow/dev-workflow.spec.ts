@@ -164,7 +164,7 @@ describe('Dev workflow page', () => {
     expect(el.querySelector('.wf-file-name')?.textContent).toContain(
       'features/links.feature',
     );
-    expect(el.querySelector('.wf-file-body')?.textContent).toContain(
+    expect(el.querySelector('.wf-file-body:not(.wf-file-sizer)')?.textContent).toContain(
       'When I create 1000 links',
     );
     const live = el.querySelector('.wf-tool[data-state="live"] .wf-tool-name');
@@ -212,6 +212,17 @@ describe('Dev workflow page', () => {
     ship.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
     await settle(fixture);
     expect(ship.getAttribute('data-state')).toBe('live');
+  });
+
+  it('keeps the file box as tall as the longest file, hidden from readers', async () => {
+    const { el } = await open();
+    const sizers = el.querySelectorAll('.wf-file-sizer');
+    expect(sizers.length).toBe(stations.length);
+    for (const sizer of Array.from(sizers)) {
+      expect(sizer.getAttribute('aria-hidden')).toBe('true');
+    }
+    const build = stations.findIndex((s) => s.id === 'build');
+    expect(sizers[build].textContent).toBe(stations[build].artifact.lines.join('\n'));
   });
 
   it('lights the outputs when the slice ships', async () => {

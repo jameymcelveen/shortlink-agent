@@ -153,7 +153,7 @@
     <figure class="wf-file">
       @if (current(); as now) {
         <figcaption class="wf-file-head">
-          <span class="wf-file-name">{{ now.station.artifact.file }}</span>
+          <span class="wf-file-name" [title]="now.station.artifact.file">{{ now.station.artifact.file }}</span>
           <a
             class="wf-file-link"
             [href]="fileUrl()"
@@ -163,13 +163,23 @@
             Open on GitHub
           </a>
         </figcaption>
-        <pre class="wf-file-body"><code><sla-code-lines [lines]="lines()" [file]="now.station.artifact.file" [fadeIn]="true" /></code></pre>
       } @else {
         <figcaption class="wf-file-head">
           <span class="wf-file-name">Makefile</span>
         </figcaption>
-        <pre class="wf-file-body"><code><sla-code-lines [lines]="releaseLine" file="Makefile" /></code></pre>
       }
+      <!-- Every stop's full file sits hidden in the same cell, so the box
+           always takes the height of the tallest one and never jumps. -->
+      <div class="wf-file-frame">
+        @for (station of workflow.stations; track station.id) {
+          <pre class="wf-file-body wf-file-sizer" aria-hidden="true"><code>{{ station.artifact.lines.join('\n') }}</code></pre>
+        }
+        @if (current(); as now) {
+          <pre class="wf-file-body"><code><sla-code-lines [lines]="lines()" [file]="now.station.artifact.file" [fadeIn]="true" /></code></pre>
+        } @else {
+          <pre class="wf-file-body"><code><sla-code-lines [lines]="releaseLine" file="Makefile" /></code></pre>
+        }
+      </div>
     </figure>
 
     <ul class="wf-outputs" aria-label="What a finished slice produces">

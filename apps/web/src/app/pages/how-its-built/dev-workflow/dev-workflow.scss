@@ -325,16 +325,33 @@
 }
 
 .wf-file-name {
+  min-width: 0;
+  overflow: hidden;
   color: var(--wf-muted);
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wf-file-link {
   white-space: nowrap;
 }
 
+// The visible file and a hidden copy of every stop's file share one grid
+// cell, so the box is always as tall as the longest file at this width.
+.wf-file-frame {
+  display: grid;
+}
+
+.wf-file-frame > .wf-file-body {
+  grid-area: 1 / 1;
+}
+
+.wf-file-sizer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .wf-file-body {
-  min-height: 9.5em;
   margin: 0;
   padding: 12px 14px;
   color: var(--wf-ink);
