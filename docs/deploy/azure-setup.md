@@ -56,7 +56,7 @@ A $30 budget alert emails you at 50% and 80% of actual spend, and when the forec
    ```
 3. Use a **pay-as-you-go** subscription. Free trial credit subscriptions often have no Azure OpenAI quota and cannot run ACR Tasks **(guess, based on reports)**. The script copes with the second one, but not the first.
 4. You need **Owner** (or Contributor plus User Access Administrator) on the subscription, because the script grants roles to the managed identities.
-5. Merge PR 1 first if you can. The script builds the API image from `src/ShortlinkAgent.Api/Dockerfile`. Without it, the API starts with a placeholder image until CI deploys the real one.
+5. Run it from an up-to-date clone. The script builds the API image from `src/ShortlinkAgent.Api/Dockerfile`. Without that file, the API starts with a placeholder image until CI deploys the real one.
 
 ## Step 2. Region and Azure OpenAI
 
@@ -227,7 +227,7 @@ infra/azure/setup.sh outputs
    ```
 
 3. Create the `production` environment: **Settings > Environments > New environment**, name it `production`, tick **Required reviewers** and add yourself, and under **Deployment branches** allow `main` only. Every deploy then waits for your approval, and no other branch can use the environment's Azure sign-in.
-4. Give that environment its own Azure sign-in. Jobs that use an environment sign in as `repo:jameymcelveen/shortlink-agent:environment:production`, not as the main branch. Running the script again adds that credential and skips everything that exists:
+4. Give that environment its own Azure sign-in. Jobs that use an environment sign in as `repo:jameymcelveen/shortlink-agent:environment:production`, not as the main branch. GitHub may also name the repo by its numeric ids in that subject (`repo:jameymcelveen@686020/shortlink-agent@1493396715:environment:production`), so the script trusts both forms. Running the script again adds those credentials and skips everything that exists:
    ```bash
    infra/azure/setup.sh core
    ```
