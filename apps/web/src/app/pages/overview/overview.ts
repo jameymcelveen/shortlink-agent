@@ -7,11 +7,25 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SkyStatusIndicatorModule } from '@skyux/indicators';
 import { RouterLink } from '@angular/router';
+import {
+  MetroMapComponent,
+  MetroTheme,
+  toMetroMap,
+} from '@shortlink-agent/metro-map';
 import { SkyBoxModule } from '@skyux/layout';
 import { CreatedLinks } from '../../api/created-links';
 import { LinkApi } from '../../api/link-api';
+import { ColorModeService } from '../../shell/color-mode';
 import { IsoArt } from '../iso-art/iso-art';
 import { PageArtName } from '../iso-art/page-art';
+import howItFits from './how-it-fits.map.json';
+
+/**
+ * The same picture as "How it fits together" in the README: every service a
+ * link touches, one colored line per path. Checked once at load, so a broken
+ * map file fails loudly in tests.
+ */
+export const HOW_IT_FITS_MAP = toMetroMap(howItFits);
 
 /** A common action on Overview, shown as a card with its isometric art. */
 interface OverviewAction {
@@ -23,12 +37,14 @@ interface OverviewAction {
 
 /**
  * The action hub: the links this visitor just made, what needs attention,
- * the common actions and a short note on what the project is.
+ * the common actions, a short note on what the project is and a map of how
+ * its parts fit together.
  */
 @Component({
   selector: 'sla-overview',
   imports: [
     IsoArt,
+    MetroMapComponent,
     RouterLink,
     SkyBoxModule,
     SkyStatusIndicatorModule,
@@ -43,6 +59,13 @@ export class Overview {
     this.links().filter((link) => link.status === 'pending'),
   );
   protected readonly health = toSignal(inject(LinkApi).health());
+  protected readonly howItFits = HOW_IT_FITS_MAP;
+  /** Night glow in dark mode, day in light, like the Architecture tab. */
+  protected readonly mapTheme = computed<MetroTheme>(() =>
+    this.#colorMode.mode() === 'dark' ? 'night' : 'day',
+  );
+
+  readonly #colorMode = inject(ColorModeService);
 
   protected readonly actions: readonly OverviewAction[] = [
     {

@@ -46,6 +46,25 @@ Not yet: eval history and charts, a live stream of runs, telemetry to Applicatio
 
 ## How it fits together
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-it-fits-dark.png">
+  <img src="docs/images/how-it-fits-light.png" width="880" alt="Isometric metro map of the system. A visitor and the SKY UX web app reach the ShortLink API. The URL guard checks each link before SQL Server stores it, and clicks go to Cosmos DB. The review agent talks to Azure OpenAI and reads the page through the page fetcher. Its answer sends the link live or holds it at the human gate, where the creator approves or rejects it.">
+</picture>
+
+Each colored line is one path through the system:
+
+- **Create line (blue):** the web app posts a link (CORS, two origins only), the URL guard checks it and SQL Server stores the link.
+- **Visit line (amber):** a visitor opens `GET /{code}` and each click event goes to Cosmos DB.
+- **Agent line (orange):** `review: true` sends the link to the review agent, which chats with Azure OpenAI in a JSON schema.
+- **Fetch line (teal):** the agent's one tool, `fetch_page_summary`, reads the page through the page fetcher, public addresses only.
+- **Allow line (green):** an `allow` answer sends the link live.
+- **Human line (purple):** `review` or `block` holds the link as pending until its creator approves or rejects it. Links, approvals and agent runs are stored in SQL Server.
+
+The same map runs live, with moving lights, on the site's Overview page. Its data is [how-it-fits.map.json](apps/web/src/app/pages/overview/how-it-fits.map.json).
+
+<details>
+<summary>The same diagram as text</summary>
+
 ```mermaid
 flowchart LR
     visitor([Visitor]) -->|POST /links| api[ASP.NET Core API]
@@ -61,6 +80,8 @@ flowchart LR
     agent -->|allow| live[Link goes live]
     agent -->|review or block| gate[Pending: creator approves or rejects]
 ```
+
+</details>
 
 In Azure the API runs on Container Apps and uses its managed identity for Azure OpenAI, Key Vault and the container registry, so it holds no keys. The web app is on Static Web Apps. The setup puts Cloudflare in front of `lnk.jamey.co`. The setup is in [docs/deploy/azure-setup.md](docs/deploy/azure-setup.md).
 

@@ -27,4 +27,8 @@ export const ISO_ICON_ANCHORS: Readonly<Record<string, IconAnchor>> = {
   'programming-28': { cx: 0.344, cy: 0.786, bbox: { l: 0, r: 0.688, t: 0, b: 0.984 } },
   'programming-37': { cx: 0.492, cy: 0.684, bbox: { l: 0, r: 0.984, t: 0, b: 0.969 } },
   'programming-38': { cx: 0.449, cy: 0.693, bbox: { l: 0, r: 0.898, t: 0, b: 0.953 } },
+  'programming-46': { cx: 0.402, cy: 0.655, bbox: { l: 0, r: 0.805, t: 0.1075, b: 0.8875 } },
+  'tech-50': { cx: 0.4, cy: 0.723, bbox: { l: 0.05, r: 0.75, t: 0, b: 0.925 } },
+  'ml-document-search': { cx: 0.381, cy: 0.784, bbox: { l: 0.0675, r: 0.695, t: 0.0075, b: 0.965 } },
+  'tech-29': { cx: 0.431, cy: 0.646, bbox: { l: 0, r: 0.8625, t: 0.0525, b: 0.895 } },
 };
