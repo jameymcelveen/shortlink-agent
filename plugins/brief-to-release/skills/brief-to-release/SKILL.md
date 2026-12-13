@@ -14,7 +14,7 @@ Read `.claude/brief-to-release.json` first. It says which stack this project use
 ```json
 {
   "stack": "dotnet-angular",
-  "owner": "Jamey",
+  "owner": "Sam",
   "commands": { "build": "...", "test": "...", "lint": "...", "format": "..." },
   "bdd": { "runner": "Reqnroll", "features": "features/", "steps": "tests/<Project>.AcceptanceTests/Steps/" },
   "unitTests": "tests/ next to each project",
