@@ -6,13 +6,13 @@ Working name: shortlink-agent. Written by Homer for Jamey, Fri 2026-12-11.
 A small, finished C# repo that shows how Jamey builds, for the Blackbaud Principal Software Engineer, Agents for Good tech discussion. Easy to walk through in 15 minutes. Real and small. Never claim anything it does not do.
 
 ## Goals
-1. Clean .NET API work in Blackbaud's stack: .NET, SQL Server, Cosmos DB, REST.
+1. Clean .NET API work in Blackbaud's stack: .NET, SQL Server, Cosmos DB, REST, and an Angular front end built with Blackbaud's SKY UX.
 2. One small, safe LLM agent: tool use, structured output, a human approval gate, prompt evals.
 3. An AI-native process visible in the repo: spec, plan, tasks, scenarios, tests, CI, decision notes, and a README on how Claude Code was used.
 
 ## Non-goals
 - No user accounts, billing or admin UI.
-- No Angular app. One plain HTML page at most.
+- No Angular feature work beyond the showcase pages listed below. The app is a window onto the API and the process, not a product.
 - No Kubernetes. Docker Compose is enough.
 - No multi-agent framework. One agent, one job.
 
@@ -22,12 +22,23 @@ A small, finished C# repo that shows how Jamey builds, for the Blackbaud Princip
 - Cosmos DB (local emulator) for click events.
 - Anthropic API for the agent. Model name from configuration, never hard-coded. Official C# SDK if it fits, otherwise a thin HttpClient wrapper behind an interface.
 - xUnit for unit tests. Gherkin scenarios in features/ with a .NET runner (Reqnroll is the expected choice; verify it is current first).
-- GitHub Actions for build, test and format check.
+- Angular with Blackbaud SKY UX (modern theme) for the web app in apps/web.
+- Nx monorepo: one workspace holds the .NET projects (through @nx/dotnet) and the Angular app. CI runs only what a change affects.
+- GitHub Actions for build, lint, test and format check.
 
 ## Process
 - Spec Kit drives the flow: specify, plan, tasks. Initialize it for Claude Code following its README, and use this file as the starting input. Its generated files stay in the repo.
 - Behavior is written as Gherkin first (features/). Unit tests cover the small stuff. Do not write scenarios for everything.
 - Human gates are listed in docs/process/HUMAN-GATES.md.
+
+## Repo layout
+- src/ and tests/: the .NET API and its tests, unchanged by the move to Nx. Nx finds them from their .csproj files.
+- apps/web: the Angular app. A SKY UX page with one tab per showcase page, each tab its own route.
+- nx.json and package.json at the root. `npx nx run-many -t build lint test` runs everything.
+
+## Showcase pages (web app)
+Tabs in the web app. Each starts as a short placeholder that says it is coming, and gets built in its own slice:
+Overview, API explorer, Agent trace, Evals, Security demos, Architecture, Dev workflow, Claude Code, Practices and CI.
 
 ## Features, in order
 ### Slice 1: core service (day 1)
@@ -68,7 +79,7 @@ A small, finished C# repo that shows how Jamey builds, for the Blackbaud Princip
 - Past lesson applied: safe random codes, and tenant isolation thinking.
 
 ## Honest limits to say out loud
-- Angular is not shown. Azure deployment is not shown unless added later.
+- The Angular app is a shell with placeholder pages until those slices are built. Azure deployment is not shown unless added later.
 - A demo, not a production system. The evals are small.
 
 ## Day plan

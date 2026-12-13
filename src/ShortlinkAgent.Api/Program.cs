@@ -1,0 +1,39 @@
+using ShortlinkAgent.Api;
+using ShortlinkAgent.Data;
+using ShortlinkAgent.Links;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddOptions<ShortLinkOptions>()
+    .BindConfiguration(ShortLinkOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ICodeGenerator, CodeGenerator>();
+builder.Services.AddSingleton<IUrlGuard, UrlGuard>();
+builder.Services.AddScoped<ILinkService, LinkService>();
+builder.Services.AddStorage(builder.Configuration);
+
+builder.Services.AddPerAddressRateLimit();
+builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails(problems => problems.CustomizeProblemDetails = context =>
+{
+    // Only a body that could not be read gets here without its own message.
+    if (context.ProblemDetails is { Status: StatusCodes.Status400BadRequest, Detail: null })
+    {
+        context.ProblemDetails.Detail = "The request body must be JSON with a single field named url.";
+    }
+});
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UseRateLimiter();
+
+app.MapHealthChecks("/health").DisableRateLimiting();
+app.MapOpenApi();
+app.MapLinkEndpoints();
+
+app.Run();

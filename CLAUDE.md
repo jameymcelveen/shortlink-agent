@@ -10,15 +10,18 @@ Specify, plan, tasks, tests, build, review, release. One slice at a time. Use /s
 
 ## Rules
 - Do not change scope or the non-goals in SPEC.md without asking.
-- Scenarios and failing tests first. Features live in features/, unit tests in tests/.
+- Scenarios and failing tests first. Features live in features/, .NET unit tests in tests/, Angular specs next to the code in apps/web.
+- This is an Nx monorepo. Use `npx nx affected -t build lint test` (or `run-many` for everything). Generate Angular code with Nx generators and SKY UX components, not hand-rolled UI.
 - Keep to the stack in SPEC.md. Ask before adding any package.
-- Nullable on, warnings are errors, analyzers on. dotnet build, dotnet test and dotnet format --verify-no-changes must pass before you say a slice is done.
-- Never read .env files, never print secrets, never push, never call outside services other than the model API the agent is configured for.
+- Nullable on, warnings are errors, analyzers on. dotnet build, dotnet test and dotnet format --verify-no-changes must pass before you say a slice is done, and so must `npx nx run-many -t build lint test`.
+- Never read .env files, never print secrets, never push unless Jamey runs /publish, never call outside services other than the model API the agent is configured for.
 - Every outbound fetch goes through the SSRF guard.
 - The agent never publishes a risky link on its own. A person approves.
 - Model name, API key and connection strings come from configuration. Nothing hard-coded.
 - Do not claim anything in the README that the code does not do.
-- Commit per slice, only when Jamey says so.
+- main is protected. Never edit, add, delete, commit or push on main. Work on a branch and merge through a pull request. Never bypass the hooks in .githooks/ or .claude/hooks/ (no --no-verify).
+- Commit per slice, only when Jamey says so or runs /save.
+- Always commit as the identity in `git config user.email`. Check it before every commit. If it is not set, stop and ask Jamey to set it. Never set it, guess it or override the author.
 
 ## When unsure
 Stop and ask Jamey one short question.

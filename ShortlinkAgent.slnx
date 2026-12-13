@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ShortlinkAgent.Api/ShortlinkAgent.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ShortlinkAgent.IntegrationTests/ShortlinkAgent.IntegrationTests.csproj" />
+    <Project Path="tests/ShortlinkAgent.Scenarios/ShortlinkAgent.Scenarios.csproj" />
+    <Project Path="tests/ShortlinkAgent.UnitTests/ShortlinkAgent.UnitTests.csproj" />
+  </Folder>
+</Solution>

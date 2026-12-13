@@ -1,0 +1,26 @@
+<sky-page layout="tabs">
+  <sky-page-header pageTitle="ShortLink Agent">
+    <sky-page-header-details>
+      A short-link service, with a human-gated LLM agent on the way. .NET
+      API, Angular with SKY UX, one Nx monorepo.
+    </sky-page-header-details>
+  </sky-page-header>
+  <sky-page-content>
+    <sky-tabset
+      ariaLabel="Showcase pages"
+      (activeChange)="onActiveChange($event)"
+    >
+      @for (page of pages; track page.path; let i = $index) {
+        <sky-tab
+          [active]="i === activeIndex()"
+          [tabHeading]="page.title"
+          [tabIndexValue]="i"
+        >
+          @if (i === activeIndex()) {
+            <router-outlet />
+          }
+        </sky-tab>
+      }
+    </sky-tabset>
+  </sky-page-content>
+</sky-page>

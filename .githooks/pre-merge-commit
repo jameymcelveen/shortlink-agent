@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse merge commits on main. Fast-forward pulls do not run this hook, so git pull still works.
+exec "$(dirname "$0")/pre-commit"
