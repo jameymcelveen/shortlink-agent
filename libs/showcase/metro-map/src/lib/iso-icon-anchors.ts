@@ -15,6 +15,7 @@ export const ISO_ICON_ANCHORS: Readonly<Record<string, IconAnchor>> = {
   'programming-15': { cx: 0.457, cy: 0.735, bbox: { l: 0.0025, r: 0.9125, t: 0, b: 0.9975 } },
   'programming-17': { cx: 0.357, cy: 0.676, bbox: { l: 0, r: 0.715, t: 0.0125, b: 0.8825 } },
   'security-26': { cx: 0.399, cy: 0.697, bbox: { l: 0, r: 0.7975, t: 0.07, b: 0.9275 } },
+  'ml-ai-chip': { cx: 0.469, cy: 0.721, bbox: { l: 0, r: 0.938, t: 0, b: 0.992 } },
   'tech-23': { cx: 0.482, cy: 0.756, bbox: { l: 0.1775, r: 0.7875, t: 0, b: 0.9325 } },
   'security-50': { cx: 0.375, cy: 0.678, bbox: { l: 0, r: 0.75, t: 0.1025, b: 0.895 } },
   'startup-48': { cx: 0.35, cy: 0.603, bbox: { l: 0, r: 0.7, t: 0.09, b: 0.805 } },

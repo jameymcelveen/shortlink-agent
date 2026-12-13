@@ -104,7 +104,7 @@
         <div #burst class="mm-burst" [style.--pc]="s.color"></div>
         <div #pin class="mm-pin">
           @if (icons()[s.id]; as src) {
-            <img [src]="src" alt="" />
+            <img [src]="src" alt="" (error)="iconFailed(src)" />
           }
         </div>
       }

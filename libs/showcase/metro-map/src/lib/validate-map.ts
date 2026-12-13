@@ -1,4 +1,4 @@
-import { iconPath } from './icons';
+import { iconSourcePath } from './icon-art';
 import { MetroMap } from './metro-map.model';
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -53,7 +53,7 @@ export function validateMap(map: MetroMap): string[] {
     }
     if (station.icon !== undefined) {
       try {
-        iconPath(station.icon);
+        iconSourcePath(station.icon);
       } catch {
         errors.push(`Station "${station.id}" icon "${station.icon}" is not an icon id such as security-46.`);
       }

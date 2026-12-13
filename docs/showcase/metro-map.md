@@ -51,7 +51,7 @@ The spike already has a screen reader list of lines and stations, a play/pause t
 
 ## Icon license (must follow)
 
-The icons are licensed Envato iso packs. **Never commit raw SVGs to this public repo.** Commit only icon ids and anchors. The deploy pulls the art from a private GitHub repo (Jamey's choice, 2026-12-13); see the library README for the setup. Finished static diagrams may be committed as PNG.
+The icons are licensed Envato iso packs. **Never commit raw SVGs to this public repo.** Commit only icon ids and anchors. Only small PNGs of the icons the maps use, rendered per line color and look, are committed (Jamey's choice, 2026-12-13); see the library README. Finished static diagrams may be committed as PNG.
 
 The packs are named `<pack>-NN.svg` in `<pack>/shadow` and `<pack>/flat` folders. The shadow pattern ids vary per file (`New_Pattern_Swatch_N`), so strip `url(#New_Pattern_Swatch_\d+)` before measuring anchors.
 

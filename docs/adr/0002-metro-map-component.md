@@ -13,8 +13,11 @@ JSON map file. Geometry, label placement, icon recoloring and map validation are
 unit tests. Export it as a custom element with Angular Elements later, only when a non-Angular page
 (the slides or the Chrome extension) needs it.
 
-Icons are licensed, so the repo holds only icon ids and measured anchors. The component loads the SVGs at
-run time from a folder that the deploy fills, and draws a station without art when an icon is missing.
+Icons are licensed, so the repo never holds the SVGs. It holds icon ids, measured anchors and small
+PNGs of only the icons the maps use, rendered once per line color and look by `npm run icons:render`.
+Jamey chose this on 2026-12-13 over pulling SVGs from a private repo at deploy: a demo needs no token,
+and a rendered PNG is part of the finished site, not reusable source art. The component draws a station
+without art when a PNG is missing.
 
 ## Why
 A component keeps SKY UX, routing and tests in one place, and JSON lets each page bring its own map

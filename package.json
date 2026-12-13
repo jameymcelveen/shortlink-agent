@@ -4,7 +4,7 @@
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
-    "icons:sync": "node tools/iso-icons/sync-icons.mjs"
+    "icons:render": "node tools/iso-icons/render-icons.mjs"
   },
   "devDependencies": {
     "@angular-devkit/core": "~22.2.0",
