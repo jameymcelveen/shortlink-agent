@@ -98,13 +98,13 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 - [ ] Each endpoint expands to a SKY UX form built from its schema, a Send button, and the response: status, headers (rate-limit headers shown), body and timing
 - [ ] Show the matching curl command for every call, with a copy button
 - [ ] Empty-state help on first visit: "Start by shortening a link" with one click to prefill an example
-- [ ] Security demos page, one box per guardrail, each with a Try it button that calls the real API:
-  - [ ] SSRF guard: try the cloud metadata address and private ranges, see the problem-details refusal
-  - [ ] Rate limit: send a burst, watch the counter, see 429 and Retry-After
-  - [ ] Prompt injection: a hosted test page tells the agent to mark it safe; the verdict is not allow
-  - [ ] Human gate: a risky link stays pending and does not redirect until a person approves
-  - [ ] Geo block: explained with the Cloudflare rule shown (it cannot be triggered from inside the US)
-- [ ] Demo targets are fixed server-side; the security page never lets a visitor point the fetcher at an arbitrary host
+- [x] Security demos page, one box per guardrail, each with a Try it button that calls the real API:
+  - [x] SSRF guard: try the cloud metadata address and private ranges, see the problem-details refusal
+  - [x] Rate limit: send a burst, watch the counter, see 429 and Retry-After
+  - [x] Prompt injection: a hosted test page tells the agent to mark it safe; the verdict is not allow (the page is kept in memory on the server and served only to the demo agent, so no outside host is needed)
+  - [x] Human gate: a risky link stays pending and does not redirect until a person approves
+  - [x] Geo block: explained with the Cloudflare rule shown (it cannot be triggered from inside the US)
+- [x] Demo targets are fixed server-side; the security page never lets a visitor point the fetcher at an arbitrary host
 
 ## Slice 7: agent trace and evals dashboard
 

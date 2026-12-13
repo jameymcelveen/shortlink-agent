@@ -42,5 +42,6 @@ app.UseRateLimiter();
 app.MapHealthChecks("/health").DisableRateLimiting();
 app.MapOpenApi();
 app.MapLinkEndpoints();
+app.MapAgentEndpoints();
 
 app.Run();

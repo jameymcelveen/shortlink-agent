@@ -22,7 +22,8 @@ public static class BrowserAccess
             .Configure<IOptions<ShortLinkOptions>>((cors, links) => cors.AddDefaultPolicy(policy => policy
                 .WithOrigins([.. links.Value.WebOrigins])
                 .WithMethods(HttpMethods.Get, HttpMethods.Post)
-                .WithHeaders("Content-Type", CreatorTokens.HeaderName)));
+                .WithHeaders("Content-Type", CreatorTokens.HeaderName)
+                .WithExposedHeaders("Retry-After")));
         return services;
     }
 
