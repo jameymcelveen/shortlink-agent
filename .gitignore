@@ -27,3 +27,6 @@ __screenshots__/
 
 # Licensed Envato iso icon SVGs never go in the repo. Only rendered PNGs do.
 apps/web/public/**/*.svg
+
+# Personal Claude settings
+CLAUDE.local.md
