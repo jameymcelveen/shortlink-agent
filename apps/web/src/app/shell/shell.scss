@@ -14,7 +14,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sky-space-gap-section-m, 16px) 24px;
+  gap: var(--sky-space-gap-section-m, 16px);
   box-sizing: border-box;
   max-width: calc(1280px + 2 * var(--sky-space-inline-xl, 32px));
   margin: 0 auto;
@@ -58,7 +58,7 @@
 .sla-nav-link {
   --sky-comp-override-inline-link-color: var(--sky-color-text-default, #1b1f27);
 
-  padding: 10px 10px 7px;
+  padding: 10px 8px 7px;
   border-bottom: 3px solid transparent;
   color: var(--sky-color-text-deemphasized, #4a505c);
   font-size: 14px;
@@ -84,10 +84,12 @@
   border-bottom-color: var(--sky-color-background-action-primary-base, #1f5fd6);
 }
 
+// Tight spacing so the page links, the tour, X-ray and color mode buttons and
+// Present slides all fit on one row at 1440 px.
 .sla-header-actions {
   display: flex;
   align-items: center;
-  gap: var(--sky-space-gap-action_group-m, 8px);
+  gap: 6px;
 }
 
 // The link to the code on GitHub: a round button beside the color mode
@@ -161,6 +163,43 @@
   stroke-width: 1.5;
 }
 
+// The X-ray button: a frame with component blocks inside, one of them red
+// for custom pieces, matching the outlines it draws.
+.sla-xray-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--sky-color-border-input-base, #b9c0cc);
+  border-radius: 50%;
+  color: var(--sky-color-text-default, #1b1f27);
+
+  svg {
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  &[aria-expanded='true'] {
+    border-color: var(--sky-color-background-action-primary-base, #1f5fd6);
+    background-color: var(--sky-color-background-selected-soft, #e8f0fd);
+  }
+}
+
+.sla-xray-frame {
+  stroke: currentColor;
+  stroke-dasharray: 3 2;
+}
+
+.sla-xray-part {
+  stroke: var(--sky-color-background-action-primary-base, #1f5fd6);
+}
+
+.sla-xray-part-custom {
+  stroke: #e5484d;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sla-tour-ring {
     transition: none;
@@ -220,6 +259,14 @@
 
 :host-context(.sky-theme-mode-dark) {
   --sla-page-accent: #8fb4ff;
+}
+
+// On wide screens keep one row. If the links run a few pixels long, as can
+// happen with another font, they scroll instead of pushing the buttons down.
+@media (width >= 1280px) {
+  .sla-header-inner {
+    flex-wrap: nowrap;
+  }
 }
 
 // On narrow screens the links get their own scrolling row under the brand.

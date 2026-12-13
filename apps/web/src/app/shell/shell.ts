@@ -24,6 +24,9 @@ import {
 } from '../pages/showcase-pages';
 import { GuidedTour } from '../tour/guided-tour';
 import { TourService } from '../tour/tour';
+import { BuiltWith } from '../xray/built-with';
+import { XrayService } from '../xray/xray';
+import { XrayOverlay } from '../xray/xray-overlay';
 import { ColorModeToggle } from './color-mode-toggle';
 import { SidePanel } from './side-panel';
 
@@ -37,11 +40,15 @@ import { SidePanel } from './side-panel';
  * large title and a one-line summary.
  *
  * The Guided tour button opens the tour in a side panel. On a first visit a
- * note under the header points to it until the visitor dismisses it.
+ * note under the header points to it, and to the X-ray button beside it,
+ * until the visitor dismisses it. The X-ray button outlines the components
+ * on the page and opens a Built with panel that counts them. Only one panel
+ * is open at a time.
  */
 @Component({
   selector: 'sla-shell',
   imports: [
+    BuiltWith,
     ColorModeToggle,
     GuidedTour,
     RouterLink,
@@ -50,6 +57,7 @@ import { SidePanel } from './side-panel';
     SidePanel,
     SkyAlertModule,
     SkyPageModule,
+    XrayOverlay,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
@@ -61,9 +69,12 @@ export class Shell {
   protected readonly pages = SHOWCASE_PAGES;
   protected readonly sourceUrl = SOURCE_URL;
   protected readonly tour = inject(TourService);
+  protected readonly xray = inject(XrayService);
 
   private readonly tourToggle =
     viewChild.required<ElementRef<HTMLButtonElement>>('tourToggle');
+  private readonly xrayToggle =
+    viewChild.required<ElementRef<HTMLButtonElement>>('xrayToggle');
 
   protected readonly tourLabel = computed(
     () =>
@@ -75,10 +86,31 @@ export class Shell {
     Math.round((100 * this.tour.seenCount()) / this.tour.stops.length),
   );
 
+  protected openTour(): void {
+    this.xray.close();
+    this.tour.open();
+  }
+
+  protected toggleTour(): void {
+    this.xray.close();
+    this.tour.toggle();
+  }
+
   /** Close the tour and put focus back on the button that opened it. */
   protected closeTour(): void {
     this.tour.close();
     this.tourToggle().nativeElement.focus();
+  }
+
+  protected toggleXray(): void {
+    this.tour.close();
+    this.xray.toggle();
+  }
+
+  /** Turn the X-ray off and put focus back on its button. */
+  protected closeXray(): void {
+    this.xray.close();
+    this.xrayToggle().nativeElement.focus();
   }
 
   readonly #url = toSignal(
