@@ -20,4 +20,11 @@ export const ISO_ICON_ANCHORS: Readonly<Record<string, IconAnchor>> = {
   'security-50': { cx: 0.375, cy: 0.678, bbox: { l: 0, r: 0.75, t: 0.1025, b: 0.895 } },
   'startup-48': { cx: 0.35, cy: 0.603, bbox: { l: 0, r: 0.7, t: 0.09, b: 0.805 } },
   'security-20': { cx: 0.431, cy: 0.623, bbox: { l: 0, r: 0.8625, t: 0.1175, b: 0.8725 } },
+  'programming-03': { cx: 0.48, cy: 0.636, bbox: { l: 0, r: 0.961, t: 0, b: 0.914 } },
+  'programming-20': { cx: 0.5, cy: 0.664, bbox: { l: 0, r: 1, t: 0, b: 0.953 } },
+  'programming-24': { cx: 0.5, cy: 0.656, bbox: { l: 0, r: 1, t: 0, b: 0.945 } },
+  'programming-26': { cx: 0.445, cy: 0.743, bbox: { l: 0, r: 0.891, t: 0, b: 1 } },
+  'programming-28': { cx: 0.344, cy: 0.786, bbox: { l: 0, r: 0.688, t: 0, b: 0.984 } },
+  'programming-37': { cx: 0.492, cy: 0.684, bbox: { l: 0, r: 0.984, t: 0, b: 0.969 } },
+  'programming-38': { cx: 0.449, cy: 0.693, bbox: { l: 0, r: 0.898, t: 0, b: 0.953 } },
 };

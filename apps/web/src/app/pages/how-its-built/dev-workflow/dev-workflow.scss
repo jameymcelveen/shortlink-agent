@@ -1,0 +1,522 @@
+// The look follows the animation Jamey liked: a blueprint grid floor, stops
+// on pads joined by a dashed cable, a light that travels between them, a file
+// that types itself out, and tool cards whose badges change as work moves.
+// Surfaces and text use SKY UX tokens so light and dark modes both work.
+:host {
+  --wf-ink: var(--sky-color-text-default, #1a2433);
+  --wf-muted: var(--sky-color-text-deemphasized, #5d6879);
+  --wf-surface: var(--sky-color-background-container-base, #fff);
+  --wf-grid: rgb(31 95 214 / 7%);
+  --wf-floor: #f3f7fd;
+  --wf-cable: #9aa6b8;
+  --wf-pad: #ffffff;
+  --wf-pad-edge: #c9d3e0;
+  --wf-shadow: #1f3a5f;
+  --wf-live: #f2b705;
+  --wf-live-tint: #fff7d6;
+  --wf-done: #2e9e6a;
+  --wf-done-tint: #e6f6ee;
+  --wf-red: #d93a3f;
+  --wf-red-tint: #fdecec;
+  --wf-queued: #7b8798;
+  --wf-queued-tint: #eef1f5;
+
+  display: block;
+  padding: 0 0 24px 24px;
+}
+
+:host-context(.sky-theme-mode-dark) {
+  --wf-grid: rgb(143 180 255 / 8%);
+  --wf-floor: #0f1826;
+  --wf-cable: #4d5f7a;
+  --wf-pad: #1b2a40;
+  --wf-pad-edge: #34496a;
+  --wf-shadow: #000;
+  --wf-live: #ffd23f;
+  --wf-live-tint: rgb(255 210 63 / 14%);
+  --wf-done: #5fd39b;
+  --wf-done-tint: rgb(95 211 155 / 14%);
+  --wf-red: #ff6b6f;
+  --wf-red-tint: rgb(255 107 111 / 14%);
+  --wf-queued: #9aa6b8;
+  --wf-queued-tint: rgb(154 166 184 / 12%);
+}
+
+.wf-head {
+  margin-bottom: 8px;
+}
+
+.wf-eyebrow {
+  margin: 0 0 4px;
+  color: var(--wf-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wf-title {
+  margin: 0 0 8px;
+  color: var(--wf-ink);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.wf-title-chip {
+  display: inline-block;
+  padding: 0 12px 2px;
+  border-radius: 10px;
+  background: #1f5fd6;
+  box-shadow: 3px 4px 0 var(--wf-shadow);
+  color: #fff;
+}
+
+.wf-lede {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--wf-muted);
+}
+
+// --- The pipeline drawing ---------------------------------------------------
+
+.wf-stage {
+  margin: 16px 0 12px;
+  border-radius: 16px;
+  background-color: var(--wf-floor);
+  background-image:
+    linear-gradient(var(--wf-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--wf-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  overflow: auto hidden;
+}
+
+.wf-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.wf-cable {
+  fill: none;
+  stroke: var(--wf-cable);
+  stroke-width: 3;
+  stroke-dasharray: 8 7;
+}
+
+.wf-cable-done {
+  fill: none;
+  stroke: var(--wf-done);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 900ms ease-in-out;
+
+  &.is-done {
+    stroke-dashoffset: 0;
+  }
+}
+
+.wf-arc {
+  fill: none;
+  stroke: var(--wf-red);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 6;
+  opacity: 0.35;
+  transition: opacity 300ms;
+
+  &.is-active {
+    opacity: 1;
+    animation: wf-march 0.8s linear infinite;
+  }
+}
+
+.wf-arc-label {
+  fill: var(--wf-red);
+  font-family: var(--sky-font-family-monospaced, ui-monospace, monospace);
+  font-size: 13px;
+  text-anchor: middle;
+  opacity: 0.8;
+
+  &.is-active {
+    opacity: 1;
+  }
+}
+
+.wf-pad {
+  fill: var(--wf-pad);
+  stroke: var(--wf-pad-edge);
+  stroke-width: 2;
+}
+
+.wf-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.wf-stop[data-state='live'] .wf-ring {
+  stroke: var(--wf-live);
+  animation: wf-pulse 1.4s ease-out infinite;
+}
+
+.wf-stop[data-state='failed'] .wf-ring {
+  stroke: var(--wf-red);
+  animation: wf-pulse 1s ease-out infinite;
+}
+
+.wf-stop[data-state='done'] .wf-ring {
+  stroke: var(--wf-done);
+}
+
+.wf-icon {
+  transition:
+    opacity 400ms,
+    transform 400ms;
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+}
+
+.wf-stop[data-state='queued'] .wf-icon {
+  opacity: 0.55;
+}
+
+.wf-stop[data-state='live'] .wf-icon,
+.wf-stop[data-state='failed'] .wf-icon {
+  transform: translateY(-6px);
+}
+
+.wf-label {
+  fill: var(--wf-ink);
+  font-family: var(--sky-font-family-monospaced, ui-monospace, monospace);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.wf-stop[data-state='failed'] .wf-label {
+  fill: var(--wf-red);
+}
+
+.wf-token {
+  transition: transform 900ms cubic-bezier(0.45, 0, 0.25, 1);
+
+  &.on-arc {
+    transition-duration: 70ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+.wf-token-glow {
+  fill: var(--wf-live);
+  opacity: 0.3;
+}
+
+.wf-token-dot {
+  fill: #1f5fd6;
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+@keyframes wf-pulse {
+  from {
+    stroke-opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    stroke-opacity: 0.2;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes wf-march {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+// --- Controls and caption ---------------------------------------------------
+
+.wf-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.wf-caption {
+  flex: 1 1 280px;
+  margin: 0 0 0 8px;
+  color: var(--wf-ink);
+  font-weight: 600;
+}
+
+// --- The file and the outputs -----------------------------------------------
+
+.wf-middle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.wf-file {
+  margin: 0;
+  border: 2px solid var(--wf-ink);
+  border-radius: 12px;
+  background: var(--wf-surface);
+  box-shadow: 4px 5px 0 var(--wf-shadow);
+  overflow: hidden;
+}
+
+.wf-file-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--wf-pad-edge);
+  font-family: var(--sky-font-family-monospaced, ui-monospace, monospace);
+  font-size: 0.8125rem;
+}
+
+.wf-file-name {
+  color: var(--wf-muted);
+  overflow-wrap: anywhere;
+}
+
+.wf-file-link {
+  white-space: nowrap;
+}
+
+.wf-file-body {
+  min-height: 9.5em;
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--wf-ink);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wf-line {
+  animation: wf-type-in 250ms ease-out;
+}
+
+@keyframes wf-type-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.wf-outputs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-output {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+  padding: 10px 14px;
+  border: 2px solid var(--wf-pad-edge);
+  border-radius: 10px;
+  background: var(--wf-surface);
+  color: var(--wf-muted);
+  font-weight: 600;
+  transition:
+    background-color 400ms,
+    border-color 400ms,
+    color 400ms,
+    transform 400ms;
+
+  &.is-lit {
+    border-color: var(--wf-done);
+    background: var(--wf-done-tint);
+    color: var(--wf-ink);
+    transform: translateY(-2px);
+  }
+}
+
+.wf-output-mark {
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+
+  .is-lit > & {
+    border-color: var(--wf-done);
+    background: var(--wf-done);
+  }
+}
+
+// --- Tool cards -------------------------------------------------------------
+
+.wf-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-tool {
+  --wf-state: var(--wf-queued);
+  --wf-tint: var(--wf-surface);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px solid var(--wf-ink);
+  border-left: 6px solid var(--wf-state);
+  border-radius: 10px;
+  background: var(--wf-tint);
+  box-shadow: 3px 4px 0 var(--wf-shadow);
+  transition: background-color 400ms;
+
+  &[data-state='live'] {
+    --wf-state: var(--wf-live);
+    --wf-tint: var(--wf-live-tint);
+  }
+
+  &[data-state='failed'] {
+    --wf-state: var(--wf-red);
+    --wf-tint: var(--wf-red-tint);
+  }
+
+  &[data-state='done'] {
+    --wf-state: var(--wf-done);
+  }
+}
+
+.wf-tool-dot {
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+  border: 2px solid var(--wf-state);
+  border-radius: 50%;
+
+  [data-state='done'] > & {
+    background: var(--wf-state);
+  }
+}
+
+.wf-tool-number {
+  color: var(--wf-muted);
+  font-family: var(--sky-font-family-monospaced, ui-monospace, monospace);
+  font-size: 0.75rem;
+  line-height: 1.9;
+}
+
+.wf-tool-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wf-tool-name {
+  padding-right: 72px;
+  color: var(--wf-ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.wf-tool-does {
+  color: var(--wf-ink);
+  font-size: 0.875rem;
+}
+
+.wf-tool-where {
+  color: var(--wf-muted);
+  font-family: var(--sky-font-family-monospaced, ui-monospace, monospace);
+  font-size: 0.75rem;
+  overflow-wrap: break-word;
+}
+
+.wf-tool-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--wf-queued-tint);
+  color: var(--wf-ink);
+  font-family: var(--sky-font-family-monospaced, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  [data-state='live'] > & {
+    background: var(--wf-live);
+    color: #1a2433;
+  }
+
+  [data-state='failed'] > & {
+    background: var(--wf-red);
+    color: #fff;
+  }
+
+  [data-state='done'] > & {
+    background: var(--wf-done-tint);
+    color: var(--wf-done);
+  }
+}
+
+// Pause stops the looping pulses too, not only the light.
+.is-paused .wf-ring,
+.is-paused .wf-arc.is-active {
+  animation-play-state: paused;
+}
+
+@media (max-width: 720px) {
+  // Keep the stops readable on a phone; the floor scrolls sideways instead.
+  .wf-map {
+    min-width: 680px;
+  }
+
+  .wf-middle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wf-outputs {
+    flex-flow: row wrap;
+  }
+
+  .wf-output {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-token,
+  .wf-cable-done,
+  .wf-icon,
+  .wf-output,
+  .wf-tool {
+    transition: none;
+  }
+
+  .wf-stop .wf-ring,
+  .wf-arc.is-active,
+  .wf-line {
+    animation: none !important;
+  }
+}

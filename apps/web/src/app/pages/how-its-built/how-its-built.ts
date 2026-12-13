@@ -8,6 +8,7 @@ import {
 import { Router } from '@angular/router';
 import { SkyVerticalTabsetModule } from '@skyux/tabs';
 import { ShowcasePage } from '../showcase-page';
+import { DevWorkflow } from './dev-workflow/dev-workflow';
 import { HOW_ITS_BUILT_PATH, HOW_ITS_BUILT_SECTIONS } from '../showcase-pages';
 
 /**
@@ -16,7 +17,7 @@ import { HOW_ITS_BUILT_PATH, HOW_ITS_BUILT_SECTIONS } from '../showcase-pages';
  */
 @Component({
   selector: 'sla-how-its-built',
-  imports: [ShowcasePage, SkyVerticalTabsetModule],
+  imports: [DevWorkflow, ShowcasePage, SkyVerticalTabsetModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <sky-vertical-tabset
@@ -29,11 +30,17 @@ import { HOW_ITS_BUILT_PATH, HOW_ITS_BUILT_SECTIONS } from '../showcase-pages';
           [tabHeading]="section.title"
           [tabId]="'built-' + section.path"
         >
-          <sla-showcase-page
-            [title]="section.title"
-            [summary]="section.summary"
-            [built]="section.built"
-          />
+          @if (section.path === 'workflow') {
+            @if (i === activeIndex()) {
+              <sla-dev-workflow />
+            }
+          } @else {
+            <sla-showcase-page
+              [title]="section.title"
+              [summary]="section.summary"
+              [built]="section.built"
+            />
+          }
         </sky-vertical-tab>
       }
     </sky-vertical-tabset>

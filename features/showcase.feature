@@ -24,11 +24,11 @@ Feature: Showcase web app
     When I open the How it's built tab
     Then I see vertical tabs for Dev workflow, Claude Code, and Practices and CI
 
-  Scenario: Walk through the dev workflow one step at a time
-    Given I am on the Dev workflow walkthrough
-    When I open the file for the step "Gherkin scenarios"
-    Then a modal shows the real feature file from the repo
-    And I can mark the step done and move to the next one
+  Scenario: Step through the dev workflow
+    Given I am on the Dev workflow
+    When I step to "Gherkin"
+    Then I see a real scenario from features/links.feature
+    And the Gherkin tool shows as live
 
   Scenario: The metro map draws from data
     Given a map file with 9 stations and 4 lines
