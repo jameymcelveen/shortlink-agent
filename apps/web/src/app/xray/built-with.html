@@ -1,0 +1,76 @@
+<p class="bw-lede">
+  Every SKY UX component on this page has a colored outline, and its tag
+  links to the SKY UX docs. Custom pieces have a red dashed outline. Scroll
+  or change pages and this list follows along.
+</p>
+
+<div class="bw-coverage">
+  <p class="bw-coverage-text" aria-live="polite">
+    <strong>{{ xray.coverage() }}% SKY UX</strong>:
+    {{ xray.skyTotal() }} SKY UX, {{ xray.customTotal() }} custom
+  </p>
+  <div
+    class="bw-bar"
+    role="img"
+    [attr.aria-label]="xray.coverage() + ' percent of the components on this page are SKY UX'"
+  >
+    <span class="bw-bar-fill" [style.width.%]="xray.coverage()"></span>
+  </div>
+</div>
+
+<h3 class="bw-heading">SKY UX components</h3>
+@if (skyRows().length) {
+  <ul class="bw-list">
+    @for (row of skyRows(); track row.entry.id) {
+      <li class="bw-row">
+        <span
+          class="bw-swatch"
+          aria-hidden="true"
+          [style.background-color]="row.entry.color"
+        ></span>
+        <span class="bw-name">
+          <a [href]="row.entry.docsUrl" target="_blank" rel="noopener">{{
+            row.entry.name
+          }}</a>
+          <code class="bw-package">{{ row.entry.packageName }}</code>
+        </span>
+        <span class="bw-count">{{ row.count }}</span>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="bw-empty">No SKY UX components on screen.</p>
+}
+
+<h3 class="bw-heading">Custom pieces</h3>
+@if (customRows().length) {
+  <ul class="bw-list">
+    @for (row of customRows(); track row.entry.id) {
+      <li class="bw-row">
+        <span
+          class="bw-swatch bw-swatch-custom"
+          aria-hidden="true"
+          [style.border-color]="row.entry.color"
+        ></span>
+        <span class="bw-name">
+          {{ row.entry.name }}
+          <span class="bw-why">{{ row.entry.why }}</span>
+        </span>
+        <span class="bw-count">{{ row.count }}</span>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="bw-empty">None on this page.</p>
+}
+
+@if (xray.packages().length) {
+  <h3 class="bw-heading">Packages</h3>
+  <ul class="bw-packages">
+    @for (name of xray.packages(); track name) {
+      <li>
+        <code>{{ name }}</code>
+      </li>
+    }
+  </ul>
+}
