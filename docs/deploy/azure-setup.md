@@ -13,7 +13,7 @@ The script does the heavy lifting: [`infra/azure/setup.sh`](../../infra/azure/se
       lnk.jamey.co (API, short links)   agents-for-good.jamey.co     agents-for-good.jameymcelveen.com
                  |                            |                                |
                  v                            +---------------+----------------+
-    Azure Container Apps (scale to zero)                      v
+    Azure Container Apps (always on)                          v
       .NET API, managed identity              Azure Static Web Apps (Free)
         |        |         |       |            SKY UX Angular UI
         v        v         v       v
@@ -29,7 +29,7 @@ Everything lives in one resource group, `rg-shortlink`, in **East US 2**, except
 
 | Piece | Azure resource | Tier | Rough monthly cost |
 |---|---|---|---|
-| API | Container Apps, consumption plan, 0 to 2 replicas | Free monthly grant covers a demo | $0 |
+| API | Container Apps, consumption plan, 1 to 2 replicas (one stays up, so no cold starts) | Free monthly grant covers most of it; an idle replica bills at the lower idle rate | $0 to $5 **(guess)** |
 | UI | Static Web Apps | Free (2 custom domains) | $0 |
 | Links and approvals | Azure SQL Database | Free offer: 100,000 vCore seconds and 32 GB a month, pauses at the limit | $0 |
 | Click events | Cosmos DB | Free tier: 1000 RU/s and 25 GB (one per subscription) | $0 |

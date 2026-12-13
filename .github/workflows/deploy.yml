@@ -130,7 +130,11 @@ jobs:
             az containerapp update -g "$RG" -n "$APP" \
               --remove-env-vars ShortLinks__ClientAddressHeader -o none
           fi
+          # One replica always stays up. Scaling to zero made the first browser call after
+          # a quiet spell wait on a cold start plus a paused SQL database, long enough for
+          # Cloudflare to give up (error 524, with no CORS headers, so the site saw a failure).
           az containerapp update -g "$RG" -n "$APP" --image "$IMAGE" \
+            --min-replicas 1 --max-replicas 2 \
             --set-env-vars "${env_vars[@]}" -o none
       - name: Wait for the new revision to be ready
         env:
