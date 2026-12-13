@@ -22,6 +22,7 @@ import { SkyBoxModule, SkyDescriptionListModule } from '@skyux/layout';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../../api/api-base-url';
 import { CreatedLinks } from '../../api/created-links';
+import { CodeLines } from '../../code/code-lines';
 import { CREATOR_TOKEN_HEADER, CreatedLink } from '../../api/link-api';
 import {
   ApiOperation,
@@ -109,6 +110,7 @@ function headerList(
 @Component({
   selector: 'sla-api-explorer',
   imports: [
+    CodeLines,
     IsoArt,
     SkyBoxModule,
     SkyDescriptionListModule,

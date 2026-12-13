@@ -1,5 +1,6 @@
-// A small syntax highlighter for the short file excerpts on the How it's
-// built pages. It knows only the languages those excerpts use, and it
+// A small syntax highlighter for every code block on the site: file
+// excerpts, curl commands, API replies, agent tool calls and the edge
+// rule. It knows only the languages those blocks use, and it
 // returns tokens rather than HTML, so the template renders plain text in
 // spans and nothing from a file is ever parsed as markup.
 
@@ -10,6 +11,8 @@ export type CodeLanguage =
   | 'json'
   | 'markdown'
   | 'shell'
+  | 'toolcall'
+  | 'edgerule'
   | 'plain';
 
 export type TokenKind =
@@ -43,6 +46,14 @@ const CS_KEYWORDS =
 const STRING = /"(?:[^"\\]|\\.)*"?/y;
 const SINGLE = /'(?:[^'\\]|\\.)*'?/y;
 
+const JSON_RULES: readonly Rule[] = [
+  { pattern: /"(?:[^"\\]|\\.)*"(?=\s*:)/y, kind: 'key' },
+  { pattern: STRING, kind: 'string' },
+  { pattern: /\b(?:true|false|null)\b/y, kind: 'keyword' },
+  { pattern: /-?\b\d[\d.eE+-]*\b/y, kind: 'number' },
+  { pattern: /[{}[\]:,]/y, kind: 'punct' },
+];
+
 const RULES: Record<CodeLanguage, readonly Rule[]> = {
   csharp: [
     { pattern: /\/\/.*/y, kind: 'comment' },
@@ -56,11 +67,16 @@ const RULES: Record<CodeLanguage, readonly Rule[]> = {
   gherkin: [
     { pattern: /#.*/y, kind: 'comment', atLineStart: true },
     {
-      pattern: /(?:Feature|Rule|Background|Scenario Outline|Scenario|Examples):/y,
+      pattern:
+        /(?:Feature|Rule|Background|Scenario Outline|Scenario|Examples):/y,
       kind: 'heading',
       atLineStart: true,
     },
-    { pattern: /(?:Given|When|Then|And|But)\b/y, kind: 'keyword', atLineStart: true },
+    {
+      pattern: /(?:Given|When|Then|And|But)\b/y,
+      kind: 'keyword',
+      atLineStart: true,
+    },
     { pattern: /@[\w-]+/y, kind: 'attr' },
     { pattern: STRING, kind: 'string' },
     { pattern: /<[^>\s]+>/y, kind: 'type' },
@@ -76,16 +92,14 @@ const RULES: Record<CodeLanguage, readonly Rule[]> = {
     { pattern: /\b(?:true|false|null)\b/y, kind: 'keyword' },
     { pattern: /\b\d[\d.]*\b/y, kind: 'number' },
   ],
-  json: [
-    { pattern: /"(?:[^"\\]|\\.)*"(?=\s*:)/y, kind: 'key' },
-    { pattern: STRING, kind: 'string' },
-    { pattern: /\b(?:true|false|null)\b/y, kind: 'keyword' },
-    { pattern: /-?\b\d[\d.eE+-]*\b/y, kind: 'number' },
-    { pattern: /[{}[\]:,]/y, kind: 'punct' },
-  ],
+  json: JSON_RULES,
   markdown: [
     { pattern: /#{1,6} .*/y, kind: 'heading', atLineStart: true },
-    { pattern: /(?:[-*]|\d+\.)(?= )(?: \[[ x]\])?/y, kind: 'punct', atLineStart: true },
+    {
+      pattern: /(?:[-*]|\d+\.)(?= )(?: \[[ x]\])?/y,
+      kind: 'punct',
+      atLineStart: true,
+    },
     { pattern: /`[^`]*`/y, kind: 'code' },
     { pattern: /\*\*[^*]+\*\*/y, kind: 'keyword' },
     { pattern: /(?<=^|\s)\/[a-z][\w-]*/y, kind: 'attr' },
@@ -93,9 +107,32 @@ const RULES: Record<CodeLanguage, readonly Rule[]> = {
   shell: [
     { pattern: /#.*/y, kind: 'comment' },
     { pattern: STRING, kind: 'string' },
+    { pattern: SINGLE, kind: 'string' },
     { pattern: /\$\(?[\w]+\)?/y, kind: 'type' },
     { pattern: /(?<=^|\s)--?[\w-]+/y, kind: 'attr' },
-    { pattern: /\b(?:make|git|npx|npm|dotnet|docker)\b/y, kind: 'keyword' },
+    {
+      pattern: /\b(?:make|git|npx|npm|dotnet|docker|curl)\b/y,
+      kind: 'keyword',
+    },
+    { pattern: /\b(?:GET|POST|PUT|PATCH|DELETE)\b/y, kind: 'type' },
+  ],
+  // An agent's tool call, such as fetch_page_summary({"url": "..."}).
+  toolcall: [
+    { pattern: /[A-Za-z_]\w*(?=\()/y, kind: 'type' },
+    { pattern: /[()]/y, kind: 'punct' },
+    ...JSON_RULES,
+  ],
+  // A Cloudflare rule expression, with its action on the next line.
+  edgerule: [
+    { pattern: /Action:/y, kind: 'heading', atLineStart: true },
+    { pattern: STRING, kind: 'string' },
+    {
+      pattern: /\b(?:in|and|or|not|eq|ne|lt|le|gt|ge|contains|matches)\b/y,
+      kind: 'keyword',
+    },
+    { pattern: /\b[a-z]+(?:\.[a-z_]+)+\b/y, kind: 'key' },
+    { pattern: /\b(?:Block|Allow|Skip|Challenge)\b/y, kind: 'type' },
+    { pattern: /[{}()]/y, kind: 'punct' },
   ],
   plain: [],
 };
@@ -124,8 +161,34 @@ export function languageFor(file: string): CodeLanguage {
   }
 }
 
+/**
+ * Guesses the language of a block that has no file name, such as an API
+ * reply or an agent step: JSON, a tool call, a shell command or plain text.
+ */
+export function detectLanguage(text: string): CodeLanguage {
+  const trimmed = text.trim();
+  if (/^[[{]/.test(trimmed)) {
+    try {
+      JSON.parse(trimmed);
+      return 'json';
+    } catch {
+      // Not JSON after all; fall through.
+    }
+  }
+  if (/^[A-Za-z_]\w*\([\s\S]*\)$/.test(trimmed)) {
+    return 'toolcall';
+  }
+  if (/^(?:curl|make|git|npx|npm|dotnet|docker) /.test(trimmed)) {
+    return 'shell';
+  }
+  return 'plain';
+}
+
 /** Splits one line into tokens. Text no rule matches stays plain. */
-export function highlightLine(line: string, language: CodeLanguage): CodeToken[] {
+export function highlightLine(
+  line: string,
+  language: CodeLanguage,
+): CodeToken[] {
   const rules = RULES[language];
   const tokens: CodeToken[] = [];
   let plain = '';

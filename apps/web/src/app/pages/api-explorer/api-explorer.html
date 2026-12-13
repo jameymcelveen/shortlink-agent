@@ -111,7 +111,9 @@
           }
 
           <h3 class="sla-explorer-heading">curl</h3>
-          <pre class="sla-explorer-code">{{ curl() }}</pre>
+          <pre
+            class="sla-explorer-code"
+          ><code><sla-code-lines [text]="curl()" language="shell" /></code></pre>
           <button
             class="sky-btn sky-btn-default"
             type="button"
@@ -232,7 +234,9 @@
                   }
                 </sky-description-list>
               }
-              <pre class="sla-explorer-code">{{ reply.body || "(empty)" }}</pre>
+              <pre
+                class="sla-explorer-code"
+              ><code><sla-code-lines [text]="reply.body || '(empty)'" /></code></pre>
               <p class="sla-explorer-note">
                 A browser shows a page only the headers the API lets it read,
                 such as Content-Type, Retry-After and the x402 payment headers.

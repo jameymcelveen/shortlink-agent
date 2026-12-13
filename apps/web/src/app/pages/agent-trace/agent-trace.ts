@@ -21,6 +21,7 @@ import {
 import { SkyBoxModule, SkyDescriptionListModule } from '@skyux/layout';
 import { firstValueFrom } from 'rxjs';
 import { CreatedLinks } from '../../api/created-links';
+import { CodeLines } from '../../code/code-lines';
 import {
   AgentReview,
   CreatedLink,
@@ -71,6 +72,7 @@ const FLAG_TEXT: Readonly<Record<string, string>> = {
 @Component({
   selector: 'sla-agent-trace',
   imports: [
+    CodeLines,
     IsoArt,
     ReactiveFormsModule,
     SkyAlertModule,
