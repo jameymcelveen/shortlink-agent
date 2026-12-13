@@ -368,6 +368,7 @@ export const SLIDES: readonly Slide[] = [
       'A hook refuses edits and commits on main',
       'A reviewer sub-agent on Haiku for cheap, read-only review',
       'Spec Kit skills for specify, plan and tasks',
+      'A shortlink skill any agent can install to use this API, with rules that wait for a person',
       'Human gates for scope, dependencies, prompts and README claims',
     ],
     notes:
