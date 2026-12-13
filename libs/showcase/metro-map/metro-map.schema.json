@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "metro-map.schema.json",
+  "title": "Metro map",
+  "description": "A JSON-driven isometric route map for sla-metro-map. Stations own one grid cell each; lines run from cell center to cell center.",
+  "type": "object",
+  "required": ["id", "title", "grid", "lines", "stations"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "title": { "type": "string", "description": "Read by screen readers as the map's name." },
+    "description": { "type": "string" },
+    "theme": { "enum": ["night", "day"] },
+    "grid": {
+      "type": "object",
+      "required": ["cols", "rows", "cell"],
+      "properties": {
+        "cols": { "type": "integer", "minimum": 1 },
+        "rows": { "type": "integer", "minimum": 1 },
+        "cell": { "type": "number", "exclusiveMinimum": 0, "description": "Cell size in px on the flat plane." }
+      },
+      "additionalProperties": false
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "color", "route"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "route": {
+            "type": "array",
+            "minItems": 2,
+            "description": "Station ids, and bend cells where the line turns between stations.",
+            "items": {
+              "oneOf": [
+                { "type": "string" },
+                {
+                  "type": "object",
+                  "required": ["x", "y"],
+                  "properties": { "x": { "type": "integer" }, "y": { "type": "integer" } },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "stations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "x", "y", "line"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "x": { "type": "integer", "minimum": 0 },
+          "y": { "type": "integer", "minimum": 0 },
+          "line": { "type": "string", "description": "Home line id. Sets the tile and icon color." },
+          "icon": { "type": "string", "pattern": "^[a-z]+-[a-z0-9-]+$", "description": "Icon id from the iso icon set, such as security-46." }
+        },
+        "additionalProperties": false
+      }
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "sparksPerLine": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 },
+        "speed": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "px per second, [min, max]." }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

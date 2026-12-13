@@ -1,0 +1,138 @@
+@let v = view();
+<figure style="margin: 0">
+  <div
+    #stage
+    class="mm-stage"
+    [class.mm-night]="look() === 'night'"
+    role="img"
+    [attr.aria-label]="altText()"
+  >
+    <div
+      #plane
+      class="mm-plane"
+      aria-hidden="true"
+      [style.width.px]="v.width"
+      [style.height.px]="v.height"
+    >
+      <div class="mm-ground" [style.background-size]="v.cell + 'px ' + v.cell + 'px'"></div>
+      <svg
+        #svg
+        class="mm-routes"
+        [attr.viewBox]="'0 0 ' + v.width + ' ' + v.height"
+        [attr.width]="v.width"
+        [attr.height]="v.height"
+      >
+        <defs>
+          <filter
+            [attr.id]="uid + '-glow'"
+            filterUnits="userSpaceOnUse"
+            x="-60"
+            y="-60"
+            [attr.width]="v.width + 120"
+            [attr.height]="v.height + 120"
+          >
+            <feGaussianBlur stdDeviation="5" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          @for (l of v.lines; track l.pathId) {
+            <radialGradient [attr.id]="l.gradientId">
+              <stop offset="0" stop-color="#fff" />
+              <stop offset=".16" stop-color="#fff" stop-opacity=".95" />
+              <stop offset=".34" [attr.stop-color]="l.line.color" stop-opacity=".95" />
+              <stop offset=".62" [attr.stop-color]="l.line.color" stop-opacity=".4" />
+              <stop offset="1" [attr.stop-color]="l.line.color" stop-opacity="0" />
+            </radialGradient>
+          }
+        </defs>
+        @for (l of v.lines; track l.pathId) {
+          <path class="mm-casing" [attr.d]="l.d" />
+        }
+        @for (l of v.lines; track l.pathId) {
+          <path
+            class="mm-route"
+            [attr.id]="l.pathId"
+            [attr.d]="l.d"
+            [attr.stroke]="l.line.color"
+            [attr.filter]="look() === 'night' ? 'url(#' + uid + '-glow)' : null"
+          />
+        }
+        <g class="mm-sparks">
+          @for (l of v.lines; track l.pathId) {
+            @for (s of l.sparks; track $index) {
+              <circle [attr.r]="s.r" [attr.fill]="'url(#' + l.gradientId + ')'">
+                <animateMotion
+                  [attr.dur]="s.dur + 's'"
+                  [attr.begin]="s.begin + 's'"
+                  repeatCount="indefinite"
+                >
+                  <mpath [attr.href]="'#' + l.pathId" />
+                </animateMotion>
+                <animate
+                  attributeName="opacity"
+                  values="1;.45;.9;.3;1;.7;1"
+                  [attr.dur]="s.flicker + 's'"
+                  repeatCount="indefinite"
+                />
+              </circle>
+            }
+          }
+        </g>
+      </svg>
+      @for (s of v.stations; track s.id) {
+        <div
+          class="mm-tile"
+          [style.left.px]="s.left"
+          [style.top.px]="s.top"
+          [style.width.px]="v.cell * tileShare"
+          [style.height.px]="v.cell * tileShare"
+          [style.--c]="s.color"
+        >
+          <i class="mm-x"></i><i class="mm-y"></i><i class="mm-t"></i>
+          <i class="mm-pad">
+            <i class="mm-px"></i><i class="mm-py"></i>
+            <i class="mm-pt"><span #ring class="mm-ring"></span><span #marker class="mm-mk"></span></i>
+          </i>
+        </div>
+      }
+    </div>
+    <div class="mm-layer" aria-hidden="true">
+      @for (s of v.stations; track s.id) {
+        <div #burst class="mm-burst" [style.--pc]="s.color"></div>
+        <div #pin class="mm-pin">
+          @if (icons()[s.id]; as src) {
+            <img [src]="src" alt="" />
+          }
+        </div>
+      }
+    </div>
+    <div class="mm-layer" style="z-index: 5000" aria-hidden="true">
+      @for (s of v.stations; track s.id) {
+        <span #label class="mm-label">
+          {{ s.label }}
+          @for (l of s.lines; track l.id) {
+            <b [style.background]="l.color" [attr.title]="l.name"></b>
+          }
+        </span>
+      }
+    </div>
+  </div>
+  <figcaption class="mm-caption">
+    <sla-metro-legend [lines]="map().lines" />
+    <button
+      type="button"
+      class="sky-btn sky-btn-default"
+      (click)="togglePlay()"
+    >
+      {{ playing() ? 'Pause motion' : 'Play motion' }}
+    </button>
+  </figcaption>
+  <ul class="sky-screen-reader-only" aria-label="Stations by line">
+    @for (l of v.lines; track l.pathId) {
+      <li>{{ l.line.name }}: {{ stopNames(l) }}</li>
+    }
+  </ul>
+</figure>

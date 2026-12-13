@@ -19,3 +19,6 @@ dist/
 /artifacts/
 
 __screenshots__/
+
+# Licensed Envato iso icons. Never commit them; see libs/showcase/metro-map/README.md.
+apps/web/public/iso-icons/

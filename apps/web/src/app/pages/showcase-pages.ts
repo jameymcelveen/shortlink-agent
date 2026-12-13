@@ -1,3 +1,5 @@
+import { Type } from '@angular/core';
+
 /**
  * The showcase pages, in tab order. Each one becomes a route and a tab.
  * Pages that are not built yet show a short "coming next" note, so the
@@ -12,6 +14,8 @@ export interface ShowcasePage {
   readonly summary: string;
   /** False until the page has real content behind it. */
   readonly built: boolean;
+  /** The page's own component. Pages without one use the placeholder page. */
+  readonly loadComponent?: () => Promise<Type<unknown>>;
 }
 
 export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
@@ -54,8 +58,10 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
     path: 'architecture',
     title: 'Architecture',
     summary:
-      'A guided tour of how the API, the agent, SQL Server and Cosmos DB fit together.',
-    built: false,
+      'A metro map of how one short link travels through the browser, Cloudflare, the API, SQL Server and the review agent.',
+    built: true,
+    loadComponent: () =>
+      import('./architecture/architecture-page').then((m) => m.ArchitecturePage),
   },
   {
     path: 'workflow',

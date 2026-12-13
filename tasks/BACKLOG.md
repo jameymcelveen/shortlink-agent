@@ -119,6 +119,8 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 ## Slice 9: architecture tour and slides
 
 - [ ] Architecture tour: an animated, infographic-style diagram of one request, from browser through Cloudflare, the API, rate limiter, URL guard, SQL Server, the agent and Azure OpenAI, the tool fetch through the SSRF guard, the human gate and the Cosmos click event
+- [ ] Metro map component (`libs/showcase/metro-map`): JSON map files, isometric tiles, line lights, arrival pulses, night and day looks, reduced motion. The Architecture tab shows the first map
+- [ ] Icons on the deployed site: fill `iso-icons/` at deploy time without committing the licensed SVGs
 - [ ] Each node opens a flyout with a plain explanation and a link to the code
 - [ ] A second view shows communication: who talks to whom, sync or async, and where a person decides
 - [ ] Motion follows SKY UX motion rules (eased, one thing at a time, explains change) and stops under prefers-reduced-motion
