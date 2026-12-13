@@ -141,7 +141,7 @@ describe('API explorer', () => {
     await settle(app.fixture);
 
     const link =
-      app.element.querySelector<HTMLAnchorElement>('a[target="_blank"]');
+      app.element.querySelector<HTMLAnchorElement>('main a[target="_blank"]');
     expect(link?.href).toBe(`${TEST_API}/BCDFGHJ`);
   });
 

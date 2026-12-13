@@ -17,7 +17,8 @@ import { firstValueFrom } from 'rxjs';
 import { CreatedLinks } from '../../api/created-links';
 import { LinkApi } from '../../api/link-api';
 import { problemMessage } from '../../api/problem-message';
-import { HOME_PATH, SHOWCASE_PAGES } from '../showcase-pages';
+import { IsoArt } from '../iso-art/iso-art';
+import { HOME_PATH, SHOWCASE_PAGES, SOURCE_URL } from '../showcase-pages';
 
 /** The accent hues the Home cards and rule tiles use. */
 type Accent = 'blue' | 'purple' | 'teal' | 'orange';
@@ -47,6 +48,7 @@ const CARD_ACCENTS: Readonly<Record<string, Accent>> = {
 @Component({
   selector: 'sla-home',
   imports: [
+    IsoArt,
     ReactiveFormsModule,
     RouterLink,
     SkyInputBoxModule,
@@ -61,6 +63,8 @@ export class Home {
   readonly #api = inject(LinkApi);
   readonly #created = inject(CreatedLinks);
   readonly #router = inject(Router);
+
+  protected readonly sourceUrl = SOURCE_URL;
 
   protected readonly cards = SHOWCASE_PAGES.filter(
     (page) => page.path !== HOME_PATH && page.path in CARD_ACCENTS,

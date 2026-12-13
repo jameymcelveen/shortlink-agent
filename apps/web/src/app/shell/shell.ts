@@ -14,7 +14,11 @@ import {
 } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { SkyPageModule } from '@skyux/pages';
-import { HOME_PATH, SHOWCASE_PAGES } from '../pages/showcase-pages';
+import {
+  HOME_PATH,
+  SHOWCASE_PAGES,
+  SOURCE_URL,
+} from '../pages/showcase-pages';
 import { ColorModeToggle } from './color-mode-toggle';
 
 /**
@@ -43,6 +47,7 @@ export class Shell {
   readonly #router = inject(Router);
 
   protected readonly pages = SHOWCASE_PAGES;
+  protected readonly sourceUrl = SOURCE_URL;
 
   readonly #url = toSignal(
     this.#router.events.pipe(

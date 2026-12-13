@@ -40,6 +40,12 @@ export const PAGE_ART = {
   overviewLinks: { icon: 'ml-chat-binary', color: BLUE },
   overviewAttention: { icon: 'ml-document-search', color: PURPLE },
   overviewAbout: { icon: 'programming-03', color: BLUE },
+  actionShorten: { icon: 'ml-network-node', color: BLUE },
+  actionAgent: { icon: 'ml-robot-head-monitor', color: PURPLE },
+  actionSecurity: { icon: 'security-50', color: ORANGE },
+  actionTour: { icon: 'ml-flowchart', color: BLUE },
+  // Home: the source code banner.
+  source: { icon: 'programming-46', color: BLUE },
   // How it's built: Claude Code, one per walkthrough step.
   claudeRules: { icon: 'ml-document-code', color: BLUE },
   claudeSpecKit: { icon: 'programming-03', color: TEAL },

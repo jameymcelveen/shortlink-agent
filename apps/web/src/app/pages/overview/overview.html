@@ -94,19 +94,17 @@
 </sky-box>
 
 <h2 class="sla-overview-heading">Common actions</h2>
-<sky-action-button-container>
+<ul class="sla-actions">
   @for (action of actions; track action.path) {
-    <sky-action-button
-      [permalink]="{ route: { commands: ['/', action.path] } }"
-    >
-      <sky-action-button-icon [iconName]="action.icon" />
-      <sky-action-button-header>{{ action.title }}</sky-action-button-header>
-      <sky-action-button-details>{{
-        action.details
-      }}</sky-action-button-details>
-    </sky-action-button>
+    <li>
+      <a class="sla-action" [routerLink]="['/', action.path]">
+        <sla-iso-art class="sla-action-art" [name]="action.art" />
+        <span class="sla-action-title">{{ action.title }}</span>
+        <span class="sla-action-details">{{ action.details }}</span>
+      </a>
+    </li>
   }
-</sky-action-button-container>
+</ul>
 
 <sky-box headingLevel="2" headingText="What this is" class="sla-overview-box">
   <sky-box-content>
