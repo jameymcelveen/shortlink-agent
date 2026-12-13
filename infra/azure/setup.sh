@@ -509,7 +509,7 @@ create_container_app() {
             --image "$image" --target-port "$port" --ingress external \
             --user-assigned "$API_IDENTITY_ID" \
             --registry-server "$ACR_LOGIN" --registry-identity "$API_IDENTITY_ID" \
-            --min-replicas 0 --max-replicas 2 --cpu 0.25 --memory 0.5Gi \
+            --min-replicas 1 --max-replicas 2 --cpu 0.25 --memory 0.5Gi \
             --secrets \
                 "links-conn=keyvaultref:${KV_URI}secrets/links-connection-string,identityref:${API_IDENTITY_ID}" \
                 "cosmos-conn=keyvaultref:${KV_URI}secrets/cosmos-connection-string,identityref:${API_IDENTITY_ID}" \
@@ -527,7 +527,7 @@ create_container_app() {
                 "AZURE_CLIENT_ID=${API_IDENTITY_CLIENT}" \
                 "APPLICATIONINSIGHTS_CONNECTION_STRING=${appi_conn}" \
             -o none
-        ok "$API_APP (scales to zero)"
+        ok "$API_APP (one replica always on)"
     fi
     API_FQDN=$(az containerapp show -g "$RG" -n "$API_APP" --query properties.configuration.ingress.fqdn -o tsv)
 }

@@ -27,8 +27,10 @@ public static class StorageServices
         });
         services.AddSingleton<IClickStore, CosmosClickStore>();
 
+        services.AddSingleton<StorageReadiness>();
         services.AddHostedService<StorageInitializer>();
         services.AddHealthChecks()
+            .AddCheck<StorageReadyHealthCheck>("storage-setup")
             .AddCheck<LinksDatabaseHealthCheck>("sql")
             .AddCheck<CosmosHealthCheck>("cosmos", HealthStatus.Degraded); // redirects still work without it
         return services;

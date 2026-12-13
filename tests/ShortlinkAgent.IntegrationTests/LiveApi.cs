@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Azure.Cosmos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using ShortlinkAgent.Data;
 using ShortlinkAgent.Links;
 
 namespace ShortlinkAgent.IntegrationTests;
@@ -51,8 +52,11 @@ public sealed class LiveApi : IAsyncLifetime
             host.UseSetting("Cosmos:IsEmulator", "true");
         });
 
-        // Starting the server runs the migration and creates the Cosmos container.
+        // Starting the server runs the migration and creates the Cosmos container in the background.
         _factory.StartServer();
+        await _factory.Services.GetRequiredService<StorageReadiness>()
+            .WaitAsync(TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken);
     }
 
     public async ValueTask DisposeAsync()
