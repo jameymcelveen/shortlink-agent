@@ -1,18 +1,134 @@
-// Spacing and color come from SKY UX design tokens, so light and dark modes
-// both work without page-specific colors.
+// Layout follows the approved Home sketch: a hero card spanning two columns
+// and two rows, two cards beside it, a presentation banner under them, then
+// four cards. Surfaces and text use SKY UX tokens so light and dark modes both
+// work. The accent colors give each card its own hue, with a lighter set for
+// dark mode.
+:host {
+  --sla-accent-blue: #1f5fd6;
+  --sla-accent-purple: #6a3df0;
+  --sla-accent-teal: #0d7f73;
+  --sla-accent-orange: #b3470c;
+  --sla-tint-blue: #edf3ff;
+  --sla-tint-purple: #f3efff;
+  --sla-tint-teal: #e8f8f5;
+  --sla-card-radius: 20px;
+  --sla-card-shadow: 0 8px 28px rgb(20 30 60 / 8%);
+  --sla-card-shadow-hover: 0 18px 40px rgb(20 30 60 / 14%);
+
+  display: block;
+}
+
+:host-context(.sky-theme-mode-dark) {
+  --sla-accent-blue: #8fb4ff;
+  --sla-accent-purple: #b9a2ff;
+  --sla-accent-teal: #6fd6c8;
+  --sla-accent-orange: #ffa36b;
+  --sla-tint-blue: rgb(143 180 255 / 14%);
+  --sla-tint-purple: rgb(185 162 255 / 14%);
+  --sla-tint-teal: rgb(111 214 200 / 14%);
+  --sla-card-shadow: 0 8px 28px rgb(0 0 0 / 35%);
+  --sla-card-shadow-hover: 0 18px 40px rgb(0 0 0 / 50%);
+}
+
+.sla-home {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--sky-space-stacked-l, 20px) 0 var(--sky-space-stacked-xl, 30px);
+}
+
+.sla-home-eyebrow {
+  margin: 0 0 6px;
+  color: var(--sla-accent-blue);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .sla-home-title {
-  margin: 0 0 var(--sky-space-stacked-l, 20px);
+  margin: 0 0 28px;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.sla-home-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+// Shared card surface.
+.sla-hero,
+.sla-card {
+  box-sizing: border-box;
+  border-radius: var(--sla-card-radius);
+  background-color: var(--sky-color-background-container-base);
+  box-shadow: var(--sla-card-shadow);
+  color: var(--sky-color-text-default);
+}
+
+.sla-hero {
+  grid-column: span 2;
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 36px;
+}
+
+.sla-hero-heading {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.sla-hero-lead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .sla-hero-intro {
-  margin-top: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--sky-color-text-deemphasized);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.sla-hero-art {
+  position: relative;
+  flex: 0 0 200px;
+  width: 200px;
+  height: 170px;
+}
+
+.sla-hero-laptop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 170px;
+  height: 170px;
+}
+
+.sla-hero-arrow {
+  position: absolute;
+  bottom: -14px;
+  left: 0;
+  width: 110px;
+  height: 110px;
 }
 
 .sla-hero-form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--sky-space-gap-action_group-m, 8px);
+  gap: 10px;
 }
 
 .sla-hero-input {
@@ -21,14 +137,14 @@
 
 .sla-hero-status {
   min-height: 1.5rem;
-  margin: var(--sky-space-stacked-s, 8px) 0;
+  margin: -12px 0;
 }
 
 .sla-rules {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: var(--sky-space-gap-action_group-m, 8px);
-  margin: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: auto 0 0;
   padding: 0;
   list-style: none;
 }
@@ -36,51 +152,138 @@
 .sla-rule {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: var(--sky-space-inset-balanced-m, 12px);
-  border-radius: var(--sky-border-radius-m, 6px);
-  background-color: var(--sky-color-background-container-base);
-  border: 1px solid var(--sky-color-border-container-base, transparent);
+  gap: 6px;
+  padding: 16px;
+  border-radius: 14px;
+  background-color: var(--sla-rule-tint);
 }
 
 .sla-rule-figure {
+  color: var(--sla-rule-accent);
   font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1;
+}
+
+.sla-rule-text {
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
 .sla-rule-status,
 .sla-card-soon {
   color: var(--sky-color-text-deemphasized);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
 }
 
-.sla-card-soon {
-  display: block;
+[data-accent='blue'] {
+  --sla-rule-tint: var(--sla-tint-blue);
+  --sla-rule-accent: var(--sla-accent-blue);
+  --sla-card-accent: var(--sla-accent-blue);
+}
+
+[data-accent='purple'] {
+  --sla-rule-tint: var(--sla-tint-purple);
+  --sla-rule-accent: var(--sla-accent-purple);
+  --sla-card-accent: var(--sla-accent-purple);
+}
+
+[data-accent='teal'] {
+  --sla-rule-tint: var(--sla-tint-teal);
+  --sla-rule-accent: var(--sla-accent-teal);
+  --sla-card-accent: var(--sla-accent-teal);
+}
+
+[data-accent='orange'] {
+  --sla-card-accent: var(--sla-accent-orange);
+}
+
+// Page cards.
+.sla-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px;
+  text-decoration: none;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.sla-card:hover {
+  box-shadow: var(--sla-card-shadow-hover);
+  color: var(--sky-color-text-default);
+  transform: translateY(-2px);
+}
+
+.sla-card:focus-visible,
+.sla-banner:focus-visible {
+  outline: 3px solid var(--sla-accent-blue);
+  outline-offset: 3px;
+}
+
+.sla-card-art {
+  align-self: flex-end;
+  width: 120px;
+  height: 120px;
+  margin: -8px -8px 0 0;
 }
 
 .sla-card-kicker {
-  font-weight: 600;
+  color: var(--sla-card-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
+.sla-card-title {
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.sla-card-summary {
+  color: var(--sky-color-text-deemphasized);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+// Presentation banner.
 .sla-banner {
+  grid-column: span 2;
   display: flex;
   align-items: center;
-  gap: var(--sky-space-gap-text_action-m, 16px);
-  height: 100%;
-  min-height: 10rem;
-  box-sizing: border-box;
-  padding: var(--sky-space-inset-balanced-l, 24px);
-  border-radius: var(--sky-border-radius-m, 6px);
+  gap: 28px;
+  overflow: hidden;
+  padding: 28px 32px;
+  border-radius: var(--sla-card-radius);
   background-color: var(--sky-color-background-action-primary-base);
   color: var(--sky-color-text-inverse);
   text-decoration: none;
+  transition: transform 0.2s;
 }
 
-.sla-banner:hover,
-.sla-banner:focus-visible {
+.sla-banner:hover {
   background-color: var(--sky-color-background-action-primary-hover);
   color: var(--sky-color-text-inverse);
+  transform: translateY(-2px);
+}
+
+.sla-banner-badge {
+  display: flex;
+  flex: 0 0 132px;
+  align-items: center;
+  justify-content: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 10px rgb(255 255 255 / 18%);
+
+  img {
+    width: 104px;
+    height: 104px;
+  }
 }
 
 .sla-banner-text {
@@ -90,16 +293,73 @@
 }
 
 .sla-banner-title {
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
   text-transform: uppercase;
 }
 
 .sla-banner-kicker {
+  font-size: 1.25rem;
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-.sla-section-title {
-  margin: var(--sky-space-stacked-xl, 30px) 0 var(--sky-space-stacked-m, 15px);
+.sla-banner-summary {
+  margin-top: 6px;
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sla-card,
+  .sla-banner {
+    transition: none;
+  }
+
+  .sla-card:hover,
+  .sla-banner:hover {
+    transform: none;
+  }
+}
+
+// Two columns on tablets, one on phones.
+@media (max-width: 1100px) {
+  .sla-home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sla-hero {
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .sla-home-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sla-hero,
+  .sla-banner {
+    grid-column: auto;
+  }
+
+  .sla-hero {
+    padding: 24px;
+  }
+
+  .sla-hero-lead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sla-rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sla-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

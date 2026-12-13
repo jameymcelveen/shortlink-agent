@@ -1,4 +1,3 @@
-import { SkyActionButtonHarness } from '@skyux/layout/testing';
 import { SkyStatusIndicatorHarness } from '@skyux/indicators/testing';
 import { HOME_PATH, SHOWCASE_PAGES } from '../showcase-pages';
 import { renderApp, settle, TEST_API } from '../../testing/render';
@@ -20,12 +19,26 @@ describe('Home', () => {
     return app;
   }
 
-  it('has a card for every other showcase page', async () => {
-    const { loader } = await renderApp('/home');
-    const cards = await loader.getAllHarnesses(SkyActionButtonHarness);
-    const headers = await Promise.all(cards.map((c) => c.getHeaderText()));
-    expect(headers).toEqual(
-      SHOWCASE_PAGES.filter((p) => p.path !== HOME_PATH).map((p) => p.title),
+  it('has a card with art for every demo page, and a slides banner', async () => {
+    const { element } = await renderApp('/home');
+    const cards = Array.from(
+      element.querySelectorAll<HTMLAnchorElement>('a.sla-card'),
+    );
+    expect(
+      cards.map((c) => c.querySelector('.sla-card-title')?.textContent),
+    ).toEqual(
+      SHOWCASE_PAGES.filter(
+        (p) => p.path !== HOME_PATH && p.path !== 'overview',
+      ).map((p) => p.title),
+    );
+    for (const card of cards) {
+      const path = card.getAttribute('href')?.slice(1);
+      expect(card.querySelector('img')?.getAttribute('src')).toBe(
+        `home-art/${path}.png`,
+      );
+    }
+    expect(element.querySelector('a.sla-banner')?.getAttribute('href')).toBe(
+      '/slides',
     );
   });
 
