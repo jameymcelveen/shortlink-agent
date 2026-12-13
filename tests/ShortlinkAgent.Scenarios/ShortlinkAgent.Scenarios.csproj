@@ -19,6 +19,7 @@
     <ReqnrollFeatureFile Include="../../features/agent-review.feature" Link="Features/agent-review.feature" />
     <ReqnrollFeatureFile Include="../../features/sharing.feature" Link="Features/sharing.feature" />
     <ReqnrollFeatureFile Include="../../features/x402.feature" Link="Features/x402.feature" />
+    <ReqnrollFeatureFile Include="../../features/mcp.feature" Link="Features/mcp.feature" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,6 +28,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/ShortlinkAgent.Api/ShortlinkAgent.Api.csproj" />
+    <ProjectReference Include="../../src/ShortlinkAgent.Mcp/ShortlinkAgent.Mcp.csproj" />
   </ItemGroup>
 
 </Project>

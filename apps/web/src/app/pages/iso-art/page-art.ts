@@ -49,6 +49,7 @@ export const PAGE_ART = {
   claudePermissions: { icon: 'security-11', color: ORANGE },
   claudeSave: { icon: 'programming-46', color: BLUE },
   claudeSkill: { icon: 'ml-robot-head-monitor', color: PURPLE },
+  claudeMcp: { icon: 'ml-flowchart', color: PURPLE },
   claudeGates: { icon: 'programming-32', color: PURPLE },
   // How it's built: Practices and CI, one per practice.
   practiceCompiler: { icon: 'programming-42', color: BLUE },
