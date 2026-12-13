@@ -1,12 +1,18 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MetroIconRegistry, validateMap } from '@shortlink-agent/metro-map';
+import { ColorMode, ColorModeService } from '../../shell/color-mode';
 import { ARCHITECTURE_MAP, ArchitecturePage } from './architecture-page';
 
 describe('Architecture page', () => {
+  const mode = signal<ColorMode>('dark');
+
   beforeEach(async () => {
+    mode.set('dark');
     await TestBed.configureTestingModule({
       imports: [ArchitecturePage],
       providers: [
+        { provide: ColorModeService, useValue: { mode } },
         {
           provide: MetroIconRegistry,
           useValue: {
@@ -34,16 +40,15 @@ describe('Architecture page', () => {
     );
   });
 
-  it('switches between the night and day looks', async () => {
+  it('follows the app color mode: night when dark, day when light', async () => {
     const fixture = TestBed.createComponent(ArchitecturePage);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    const toggle = [...element.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
-      b.textContent?.includes('look'),
-    );
-    expect(toggle?.textContent?.trim()).toBe('Show day look');
-    toggle?.click();
+    const stage = () => element.querySelector('.mm-stage');
+    expect(stage()?.classList).toContain('mm-night');
+    expect(element.textContent).not.toContain('Show day look');
+    mode.set('light');
     await fixture.whenStable();
-    expect(element.querySelector('.mm-stage')?.classList).not.toContain('mm-night');
+    expect(stage()?.classList).not.toContain('mm-night');
   });
 });

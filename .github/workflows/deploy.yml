@@ -70,6 +70,28 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # The metro map icons are licensed Envato art, so they never live in this
+      # public repo. They come from a private repo laid out like the local packs
+      # (<pack>/shadow/<pack>-NN.svg). The token can only read that one repo.
+      # Without the variable the site still deploys, and the map shows its
+      # stations without art.
+      - name: Fetch the licensed map icons
+        id: icons
+        if: vars.ISO_ICONS_REPO != ''
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.ISO_ICONS_REPO }}
+          token: ${{ secrets.ISO_ICONS_TOKEN }}
+          path: .iso-packs
+          persist-credentials: false
+      - name: Copy the icons the maps use into the build
+        if: steps.icons.outcome == 'success'
+        run: npm run icons:sync
+        env:
+          ISO_ICON_DIR: .iso-packs
+      - name: Warn when the map icons are skipped
+        if: vars.ISO_ICONS_REPO == ''
+        run: echo "::warning::ISO_ICONS_REPO is not set, so the metro map ships without icons."
       - name: Build the web app
         run: npx nx run web:build:production --output-style=static
       # Uploads the built files only. The deploy token is the one secret here,

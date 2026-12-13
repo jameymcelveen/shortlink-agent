@@ -36,6 +36,10 @@ ids and their measured anchors ([iso-icon-anchors.ts](src/lib/iso-icon-anchors.t
   change it with `provideMetroIcons({ baseUrl })`.
 - Local: `npm run icons:sync` copies the icons the map files use from `~/dev/assets/images/iso`
   (or `ISO_ICON_DIR`) into `apps/web/public/iso-icons/`, which git ignores.
+- Deploy: the Deploy workflow checks out the private repo named by the `ISO_ICONS_REPO` variable
+  (laid out like the local packs) with the `ISO_ICONS_TOKEN` secret, then runs `npm run icons:sync` on it
+  before the build. Only the icons the maps use are copied into the site. Without the variable the deploy
+  still runs and warns that the map ships without icons.
 - A missing icon is not an error. The station shows its tile and ring without art, so a clean clone and
   CI still render every map.
 - The yellow highlight `#f6d84c` in each icon is swapped for the home line color. Icons with no yellow
