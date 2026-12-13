@@ -5,18 +5,23 @@ import {
   signal,
 } from '@angular/core';
 import { SkyBoxModule } from '@skyux/layout';
+import {
+  type SkyProgressIndicatorChange,
+  SkyProgressIndicatorModule,
+} from '@skyux/progress-indicator';
 import { IsoArt } from '../../iso-art/iso-art';
 import { CLAUDE_CODE_STEPS, REPO_URL } from './claude-code.steps';
 
 /**
- * The Claude Code walkthrough: a numbered step list beside one step at a
- * time. Each step shows a real excerpt from the repo and links to the whole
- * file on GitHub. The step list is styled like the SKY UX waterfall progress
- * indicator; see ADR 0006 for why it is not that package.
+ * The Claude Code walkthrough: the SKY UX waterfall progress indicator on the
+ * left, and a SKY box with the current step's real excerpt on the right. Back,
+ * Next and Start over are the indicator's own nav and reset buttons, so the
+ * indicator owns the step state and this component only follows it. See
+ * ADR 0006.
  */
 @Component({
   selector: 'sla-claude-code',
-  imports: [IsoArt, SkyBoxModule],
+  imports: [IsoArt, SkyBoxModule, SkyProgressIndicatorModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './claude-code.html',
   styleUrl: './claude-code.scss',
@@ -26,32 +31,9 @@ export class ClaudeCode {
   protected readonly repoUrl = REPO_URL;
 
   protected readonly index = signal(0);
-  /** The furthest step the visitor has reached, so earlier ones show done. */
-  protected readonly reached = signal(0);
   protected readonly step = computed(() => this.steps[this.index()]);
-  protected readonly isFirst = computed(() => this.index() === 0);
-  protected readonly isLast = computed(
-    () => this.index() === this.steps.length - 1,
-  );
 
-  public goTo(index: number): void {
-    const next = Math.min(Math.max(index, 0), this.steps.length - 1);
-    this.index.set(next);
-    this.reached.update((r) => Math.max(r, next));
-  }
-
-  protected back(): void {
-    this.goTo(this.index() - 1);
-  }
-
-  protected next(): void {
-    this.goTo(this.index() + 1);
-  }
-
-  protected stateOf(i: number): 'current' | 'done' | 'next' {
-    if (i === this.index()) {
-      return 'current';
-    }
-    return i <= this.reached() ? 'done' : 'next';
+  protected onProgress(change: SkyProgressIndicatorChange): void {
+    this.index.set(change.activeIndex ?? 0);
   }
 }

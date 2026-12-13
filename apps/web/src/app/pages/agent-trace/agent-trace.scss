@@ -67,18 +67,8 @@
 }
 
 .sla-trace-facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 4px 16px;
+  display: block;
   margin: 16px 0;
-}
-
-.sla-trace-facts dt {
-  font-weight: 600;
-}
-
-.sla-trace-facts dd {
-  margin: 0;
 }
 
 .sla-trace-steps {
@@ -94,13 +84,6 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: baseline;
-}
-
-.sla-trace-step-kind {
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  opacity: 0.8;
 }
 
 .sla-trace-step-time {

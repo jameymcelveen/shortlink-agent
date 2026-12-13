@@ -23,6 +23,6 @@
   "permissions": ["activeTab", "clipboardWrite"],
   "host_permissions": ["https://lnk.jamey.co/*"],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; connect-src https://lnk.jamey.co"
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src https://lnk.jamey.co; font-src https://sky.blackbaudcdn.net"
   }
 }

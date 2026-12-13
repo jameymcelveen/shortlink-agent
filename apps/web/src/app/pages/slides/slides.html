@@ -147,7 +147,7 @@
       [disabled]="isFirst()"
       (click)="previous()"
     >
-      <span aria-hidden="true">&#8592;</span> Previous
+      <sky-icon iconName="arrow-left" /> Previous
     </button>
     <ol class="sla-deck-progress">
       @for (slide of slides; track $index; let i = $index) {
@@ -171,7 +171,7 @@
       [disabled]="isLast()"
       (click)="next()"
     >
-      Next <span aria-hidden="true">&#8594;</span>
+      Next <sky-icon iconName="arrow-right" />
     </button>
   </nav>
 </div>

@@ -10,7 +10,7 @@ import {
   SkyStatusIndicatorModule,
   SkyWaitModule,
 } from '@skyux/indicators';
-import { SkyBoxModule } from '@skyux/layout';
+import { SkyBoxModule, SkyDescriptionListModule } from '@skyux/layout';
 import { firstValueFrom } from 'rxjs';
 import { CreatedLinks } from '../../api/created-links';
 import {
@@ -68,6 +68,7 @@ interface GateResult {
     IsoArt,
     SkyAlertModule,
     SkyBoxModule,
+    SkyDescriptionListModule,
     SkyLabelModule,
     SkyStatusIndicatorModule,
     SkyWaitModule,

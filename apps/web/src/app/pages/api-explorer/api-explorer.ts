@@ -18,7 +18,7 @@ import {
   SkyStatusIndicatorModule,
   SkyWaitModule,
 } from '@skyux/indicators';
-import { SkyBoxModule } from '@skyux/layout';
+import { SkyBoxModule, SkyDescriptionListModule } from '@skyux/layout';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../../api/api-base-url';
 import { CreatedLinks } from '../../api/created-links';
@@ -111,6 +111,7 @@ function headerList(
   imports: [
     IsoArt,
     SkyBoxModule,
+    SkyDescriptionListModule,
     SkyCheckboxModule,
     SkyInputBoxModule,
     SkyLabelModule,

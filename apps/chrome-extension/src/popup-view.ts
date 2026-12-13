@@ -154,7 +154,7 @@ function button(
 ): HTMLElement {
   const element = doc.createElement('button');
   element.type = 'button';
-  element.className = `btn btn-${style}`;
+  element.className = `sky-btn sky-btn-${style}`;
   element.textContent = label;
   element.addEventListener('click', onClick);
   return element;

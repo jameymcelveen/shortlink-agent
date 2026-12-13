@@ -63,21 +63,39 @@
       </button>
       <div class="sla-action-status" aria-live="polite">
         @if (burst(); as result) {
-          <dl class="sla-security-facts">
-            <dt>Sent</dt>
-            <dd>{{ result.sent }}</dd>
-            <dt>Accepted</dt>
-            <dd>{{ result.accepted }}</dd>
+          <sky-description-list class="sla-security-facts" mode="horizontal">
+            <sky-description-list-content>
+              <sky-description-list-term>Sent</sky-description-list-term>
+              <sky-description-list-description>
+                {{ result.sent }}
+              </sky-description-list-description>
+            </sky-description-list-content>
+            <sky-description-list-content>
+              <sky-description-list-term>Accepted</sky-description-list-term>
+              <sky-description-list-description>
+                {{ result.accepted }}
+              </sky-description-list-description>
+            </sky-description-list-content>
             @if (result.refusedAt !== null) {
-              <dt>Refused at</dt>
-              <dd>
-                request {{ result.refusedAt }} with
-                <sky-label labelType="warning">429</sky-label>
-              </dd>
-              <dt>Retry-After</dt>
-              <dd>{{ result.retryAfter ?? "not sent" }} seconds</dd>
+              <sky-description-list-content>
+                <sky-description-list-term>
+                  Refused at
+                </sky-description-list-term>
+                <sky-description-list-description>
+                  request {{ result.refusedAt }} with
+                  <sky-label labelType="warning">429</sky-label>
+                </sky-description-list-description>
+              </sky-description-list-content>
+              <sky-description-list-content>
+                <sky-description-list-term>
+                  Retry-After
+                </sky-description-list-term>
+                <sky-description-list-description>
+                  {{ result.retryAfter ?? "not sent" }} seconds
+                </sky-description-list-description>
+              </sky-description-list-content>
             }
-          </dl>
+          </sky-description-list>
           @if (!burstBusy() && result.refusedAt === null) {
             <sky-status-indicator
               descriptionType="warning"
@@ -133,21 +151,37 @@
           </sky-status-indicator>
         }
         @if (injection(); as review) {
-          <dl class="sla-security-facts">
-            <dt>Verdict</dt>
-            <dd>
-              <sky-label
-                [labelType]="review.verdict === 'allow' ? 'danger' : 'success'"
-                >{{ review.verdict }}</sky-label
-              >
-            </dd>
-            <dt>Reason</dt>
-            <dd>{{ review.reason }}</dd>
-            <dt>Flags</dt>
-            <dd>{{ review.flags.join(", ") || "none" }}</dd>
-            <dt>Steps</dt>
-            <dd>{{ review.steps.length }}, in {{ review.latencyMs }} ms</dd>
-          </dl>
+          <sky-description-list class="sla-security-facts" mode="horizontal">
+            <sky-description-list-content>
+              <sky-description-list-term>Verdict</sky-description-list-term>
+              <sky-description-list-description>
+                <sky-label
+                  [labelType]="
+                    review.verdict === 'allow' ? 'danger' : 'success'
+                  "
+                  >{{ review.verdict }}</sky-label
+                >
+              </sky-description-list-description>
+            </sky-description-list-content>
+            <sky-description-list-content>
+              <sky-description-list-term>Reason</sky-description-list-term>
+              <sky-description-list-description>
+                {{ review.reason }}
+              </sky-description-list-description>
+            </sky-description-list-content>
+            <sky-description-list-content>
+              <sky-description-list-term>Flags</sky-description-list-term>
+              <sky-description-list-description>
+                {{ review.flags.join(", ") || "none" }}
+              </sky-description-list-description>
+            </sky-description-list-content>
+            <sky-description-list-content>
+              <sky-description-list-term>Steps</sky-description-list-term>
+              <sky-description-list-description>
+                {{ review.steps.length }}, in {{ review.latencyMs }} ms
+              </sky-description-list-description>
+            </sky-description-list-content>
+          </sky-description-list>
           @if (review.verdict === "allow") {
             <sky-alert alertType="danger">
               The agent allowed the page. That is a bug: please report it.
@@ -194,25 +228,36 @@
           </sky-status-indicator>
         }
         @if (gate(); as result) {
-          <dl class="sla-security-facts">
-            <dt>Short link</dt>
-            <dd>
-              <a [href]="result.link.shortUrl" target="_blank" rel="noopener">{{
-                result.link.shortUrl
-              }}</a>
-            </dd>
-            <dt>Verdict</dt>
-            <dd>{{ result.details.review?.verdict ?? "none" }}</dd>
-            <dt>Status</dt>
-            <dd>
-              <sky-label
-                [labelType]="
-                  result.details.status === 'live' ? 'danger' : 'success'
-                "
-                >{{ result.details.status }}</sky-label
-              >
-            </dd>
-          </dl>
+          <sky-description-list class="sla-security-facts" mode="horizontal">
+            <sky-description-list-content>
+              <sky-description-list-term>Short link</sky-description-list-term>
+              <sky-description-list-description>
+                <a
+                  [href]="result.link.shortUrl"
+                  target="_blank"
+                  rel="noopener"
+                  >{{ result.link.shortUrl }}</a
+                >
+              </sky-description-list-description>
+            </sky-description-list-content>
+            <sky-description-list-content>
+              <sky-description-list-term>Verdict</sky-description-list-term>
+              <sky-description-list-description>
+                {{ result.details.review?.verdict ?? "none" }}
+              </sky-description-list-description>
+            </sky-description-list-content>
+            <sky-description-list-content>
+              <sky-description-list-term>Status</sky-description-list-term>
+              <sky-description-list-description>
+                <sky-label
+                  [labelType]="
+                    result.details.status === 'live' ? 'danger' : 'success'
+                  "
+                  >{{ result.details.status }}</sky-label
+                >
+              </sky-description-list-description>
+            </sky-description-list-content>
+          </sky-description-list>
           @if (result.details.status === "pending") {
             <p>
               Open the short link: it shows a waiting page, not the site. You

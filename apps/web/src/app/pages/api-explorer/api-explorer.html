@@ -151,16 +151,43 @@
                     settled by a simulated facilitator, so no real money moves.
                   </sky-status-indicator>
                   @if (payment.accepts[0]; as accepted) {
-                    <dl class="sla-explorer-headers">
-                      <dt>reason</dt>
-                      <dd>{{ payment.error }}</dd>
-                      <dt>pay to</dt>
-                      <dd>{{ accepted.payTo }}</dd>
-                      <dt>asset</dt>
-                      <dd>{{ accepted.asset }}</dd>
-                      <dt>network</dt>
-                      <dd>{{ accepted.network }}</dd>
-                    </dl>
+                    <sky-description-list
+                      class="sla-explorer-headers"
+                      mode="horizontal"
+                    >
+                      <sky-description-list-content>
+                        <sky-description-list-term>
+                          reason
+                        </sky-description-list-term>
+                        <sky-description-list-description>
+                          {{ payment.error }}
+                        </sky-description-list-description>
+                      </sky-description-list-content>
+                      <sky-description-list-content>
+                        <sky-description-list-term>
+                          pay to
+                        </sky-description-list-term>
+                        <sky-description-list-description>
+                          {{ accepted.payTo }}
+                        </sky-description-list-description>
+                      </sky-description-list-content>
+                      <sky-description-list-content>
+                        <sky-description-list-term>
+                          asset
+                        </sky-description-list-term>
+                        <sky-description-list-description>
+                          {{ accepted.asset }}
+                        </sky-description-list-description>
+                      </sky-description-list-content>
+                      <sky-description-list-content>
+                        <sky-description-list-term>
+                          network
+                        </sky-description-list-term>
+                        <sky-description-list-description>
+                          {{ accepted.network }}
+                        </sky-description-list-description>
+                      </sky-description-list-content>
+                    </sky-description-list>
                   }
                   <button
                     class="sky-btn sky-btn-primary"
@@ -189,12 +216,21 @@
                 </sky-status-indicator>
               }
               @if (reply.headers.length > 0) {
-                <dl class="sla-explorer-headers">
+                <sky-description-list
+                  class="sla-explorer-headers"
+                  mode="horizontal"
+                >
                   @for (header of reply.headers; track header[0]) {
-                    <dt>{{ header[0] }}</dt>
-                    <dd>{{ header[1] }}</dd>
+                    <sky-description-list-content>
+                      <sky-description-list-term>
+                        {{ header[0] }}
+                      </sky-description-list-term>
+                      <sky-description-list-description>
+                        {{ header[1] }}
+                      </sky-description-list-description>
+                    </sky-description-list-content>
                   }
-                </dl>
+                </sky-description-list>
               }
               <pre class="sla-explorer-code">{{ reply.body || "(empty)" }}</pre>
               <p class="sla-explorer-note">

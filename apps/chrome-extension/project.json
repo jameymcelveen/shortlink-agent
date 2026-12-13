@@ -8,7 +8,11 @@
     "build": {
       "executor": "nx:run-commands",
       "cache": true,
-      "inputs": ["production", "^production"],
+      "inputs": [
+        "production",
+        "^production",
+        { "externalDependencies": ["@skyux/theme"] }
+      ],
       "outputs": ["{workspaceRoot}/dist/apps/chrome-extension"],
       "options": {
         "parallel": false,

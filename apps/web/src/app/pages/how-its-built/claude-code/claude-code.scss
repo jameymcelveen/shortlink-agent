@@ -1,12 +1,9 @@
-// The step list is styled like the SKY UX waterfall progress indicator: a
-// numbered marker per step joined by a line, a check once a step is done.
+// The steps are the SKY UX waterfall progress indicator, which draws its own
+// markers and lines. This file only lays it out beside the excerpt box.
 // Surfaces and text use SKY UX tokens so light and dark modes both work.
 :host {
   --cc-ink: var(--sky-color-text-default, #1a2433);
   --cc-muted: var(--sky-color-text-deemphasized, #5d6879);
-  --cc-accent: #1f5fd6;
-  --cc-line: #c9d3e0;
-  --cc-done: #2e9e6a;
   --cc-shadow: #1f3a5f;
   --cc-code-bg: #f3f7fd;
   --cc-code-edge: #dbe4f0;
@@ -16,9 +13,6 @@
 }
 
 :host-context(.sky-theme-mode-dark) {
-  --cc-accent: #8fb4ff;
-  --cc-line: #34496a;
-  --cc-done: #5fd39b;
   --cc-shadow: #000;
   --cc-code-bg: #0f1826;
   --cc-code-edge: #263750;
@@ -63,88 +57,33 @@
 
 .cc-body {
   display: grid;
-  grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+  gap: 32px;
   align-items: start;
 }
 
-.cc-steps ol {
+// SKY centers the waterfall and its body text for a page that holds only the
+// indicator. Here it sits in a column beside the excerpt, so align the
+// indicator and the current step's summary under its title.
+.cc-steps {
+  display: block;
+
+  ::ng-deep .sky-progress-indicator-mode-vertical {
+    max-width: none;
+    margin: 0;
+  }
+
+  ::ng-deep
+    .sky-progress-indicator-mode-vertical
+    .sky-progress-indicator-item-body {
+    margin-left: 0;
+    text-align: start;
+  }
+}
+
+.cc-what {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cc-steps li {
-  position: relative;
-  padding-bottom: 12px;
-
-  // The line joining each marker to the next.
-  &:not(:last-child)::after {
-    position: absolute;
-    top: 30px;
-    bottom: -2px;
-    left: 13px;
-    width: 2px;
-    background: var(--cc-line);
-    content: '';
-  }
-
-  &[data-state='done']:not(:last-child)::after {
-    background: var(--cc-done);
-  }
-}
-
-.cc-step {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
   color: var(--cc-muted);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--cc-accent);
-    outline-offset: 2px;
-    border-radius: 4px;
-  }
-
-  &:hover .cc-step-label {
-    text-decoration: underline;
-  }
-}
-
-.cc-step-marker {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--cc-line);
-  border-radius: 50%;
-  background: var(--sky-color-background-container-base, #fff);
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-
-[data-state='current'] .cc-step {
-  color: var(--cc-ink);
-  font-weight: 700;
-
-  .cc-step-marker {
-    border-color: var(--cc-accent);
-    background: var(--cc-accent);
-    color: #fff;
-  }
-}
-
-[data-state='done'] .cc-step-marker {
-  border-color: var(--cc-done);
-  color: var(--cc-done);
 }
 
 .cc-panel sla-iso-art {
@@ -225,7 +164,9 @@
 
 .cc-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  align-items: center;
   margin-top: 16px;
 }
 
@@ -236,23 +177,5 @@
 
   .cc-body {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .cc-steps ol {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-  }
-
-  .cc-steps li {
-    padding-bottom: 0;
-
-    &::after {
-      display: none;
-    }
-  }
-
-  .cc-step-label {
-    white-space: nowrap;
   }
 }

@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { MetroIconRegistry } from '@shortlink-agent/metro-map';
+import { SkyLabelModule, type SkyLabelType } from '@skyux/indicators';
 import { ColorModeService } from '../../../shell/color-mode';
 import workflowData from './dev-workflow.workflow.json';
 import {
@@ -50,6 +51,14 @@ const STATE_LABEL: Record<StopState, string> = {
   done: 'Done',
 };
 
+/** Each tool's state is shown with a SKY UX label in the matching tone. */
+const STATE_TONE: Record<StopState, SkyLabelType> = {
+  queued: 'info',
+  live: 'warning',
+  failed: 'danger',
+  done: 'success',
+};
+
 /**
  * The Dev workflow as a moving pipeline: a light travels from the brief to
  * the release, each stop's file types itself out, and the tools below light
@@ -59,6 +68,7 @@ const STATE_LABEL: Record<StopState, string> = {
  */
 @Component({
   selector: 'sla-dev-workflow',
+  imports: [SkyLabelModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dev-workflow.html',
   styleUrl: './dev-workflow.scss',
@@ -68,6 +78,7 @@ export class DevWorkflow {
   protected readonly view = `0 0 ${VIEW_W} ${VIEW_H}`;
   protected readonly icon = ICON;
   protected readonly stateLabel = STATE_LABEL;
+  protected readonly stateTone = STATE_TONE;
   protected readonly lastBeat = FINISHED;
 
   /** Where the light is: an index into BEATS, or FINISHED. */

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { SkyLabelModule } from '@skyux/indicators';
 import { SkyBoxModule } from '@skyux/layout';
 import { IsoArt } from '../../iso-art/iso-art';
 import { REPO_URL } from '../claude-code/claude-code.steps';
@@ -10,7 +11,7 @@ import { ADRS, PIPELINES, PRACTICES } from './practices.data';
  */
 @Component({
   selector: 'sla-practices',
-  imports: [IsoArt, SkyBoxModule],
+  imports: [IsoArt, SkyBoxModule, SkyLabelModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './practices.html',
   styleUrl: './practices.scss',

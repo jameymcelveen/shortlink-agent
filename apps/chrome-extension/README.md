@@ -59,4 +59,4 @@ The API only allows browser calls from the origins in `ShortLinks:WebOrigins`. A
 npx nx run-many -p chrome-extension -t build lint test
 ```
 
-The build is plain TypeScript (`tsc`) plus a copy of the manifest, popup page, styles and icons. No bundler and no runtime packages, so the extension is a few kilobytes. The popup uses SKY UX modern theme colors by hand instead of the full SKY stylesheet, which would dwarf a 340 px popup.
+The build is plain TypeScript (`tsc`) plus a copy of the manifest, popup page, styles and icons. No bundler and no Angular. The popup is styled the SKY UX way without Angular: the build copies the two SKY UX modern theme stylesheets from `@skyux/theme` (the same files the showcase app loads), the buttons are SKY `sky-btn` buttons, and `popup.css` uses only SKY design tokens. `theme.ts` sets the SKY theme classes on the body, light or dark to match the browser. The stylesheets load the Blackbaud Sans font from the SKY UX CDN, which the manifest's `font-src` allows and nothing else.

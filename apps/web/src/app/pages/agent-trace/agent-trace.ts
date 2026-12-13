@@ -18,7 +18,7 @@ import {
   SkyStatusIndicatorModule,
   SkyWaitModule,
 } from '@skyux/indicators';
-import { SkyBoxModule } from '@skyux/layout';
+import { SkyBoxModule, SkyDescriptionListModule } from '@skyux/layout';
 import { firstValueFrom } from 'rxjs';
 import { CreatedLinks } from '../../api/created-links';
 import {
@@ -75,6 +75,7 @@ const FLAG_TEXT: Readonly<Record<string, string>> = {
     ReactiveFormsModule,
     SkyAlertModule,
     SkyBoxModule,
+    SkyDescriptionListModule,
     SkyInputBoxModule,
     SkyLabelModule,
     SkyStatusIndicatorModule,

@@ -141,16 +141,9 @@
   overflow-wrap: anywhere;
 }
 
+// The "person" tag is a SKY UX label; this only spaces it from the text.
 .pr-person {
   margin-left: 4px;
-  padding: 0 6px;
-  border-radius: 8px;
-  background: var(--pr-person);
-  color: #fff;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  vertical-align: 1px;
 }
 
 .pr-grid {
