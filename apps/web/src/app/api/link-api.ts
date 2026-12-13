@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, of } from 'rxjs';
 import { API_BASE_URL } from './api-base-url';
@@ -70,6 +70,21 @@ export interface AgentReview {
   readonly reviewedAt: string;
 }
 
+/** What GET /agent/status returns. Mirrors AgentStatus in the .NET API. */
+export interface AgentStatus {
+  readonly configured: boolean;
+  readonly promptVersion: string;
+  readonly dailyModelCallCap: number;
+  readonly modelCallsLeftToday: number;
+  readonly reviewsPerMinute: number;
+}
+
+/** One request in a rate limit burst: its status code and any Retry-After. */
+export interface BurstReply {
+  readonly status: number;
+  readonly retryAfter: string | null;
+}
+
 /** The API's answer to GET /health, reduced to what the page shows. */
 export type ApiHealth = 'up' | 'down';
 
@@ -112,6 +127,45 @@ export class LinkApi {
       null,
       { headers: { [CREATOR_TOKEN_HEADER]: creatorToken } },
     );
+  }
+
+  /** Whether the agent is set up, and how many model calls are left today. */
+  public agentStatus(): Observable<AgentStatus> {
+    return this.#http.get<AgentStatus>(`${this.#baseUrl}/agent/status`);
+  }
+
+  /** Runs the agent on the API's fixed prompt-injection page. Nothing is stored. */
+  public injectionDemo(): Observable<AgentReview> {
+    return this.#http.post<AgentReview>(
+      `${this.#baseUrl}/demos/prompt-injection`,
+      null,
+    );
+  }
+
+  /**
+   * One cheap request for the rate limit demo. Never errors: a refusal comes
+   * back as its status code, with Retry-After when the API sent one.
+   */
+  public burstOnce(): Observable<BurstReply> {
+    return this.#http
+      .get(`${this.#baseUrl}/agent/status`, { observe: 'response' })
+      .pipe(
+        map(
+          (response): BurstReply => ({
+            status: response.status,
+            retryAfter: response.headers.get('Retry-After'),
+          }),
+        ),
+        catchError((error: unknown) =>
+          of<BurstReply>({
+            status: error instanceof HttpErrorResponse ? error.status : 0,
+            retryAfter:
+              error instanceof HttpErrorResponse
+                ? error.headers.get('Retry-After')
+                : null,
+          }),
+        ),
+      );
   }
 
   /** Never errors: any failure to reach the API counts as down. */

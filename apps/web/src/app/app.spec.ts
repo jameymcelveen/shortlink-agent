@@ -28,10 +28,10 @@ describe('App shell', () => {
   });
 
   it('selects the tab that matches a deep link', async () => {
-    const { tabset, text } = await openAt('/security');
+    const { tabset, text } = await openAt('/api-explorer');
     const active = await tabset.getActiveTabButton();
-    expect(await active?.getTabHeading()).toBe('Security demos');
-    expect(text()).toContain('SSRF guard');
+    expect(await active?.getTabHeading()).toBe('API explorer');
+    expect(text()).toContain('Call the live API');
     expect(text()).toContain('coming in a later slice');
   });
 

@@ -74,7 +74,7 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
     summary:
       'Try the guardrails: the SSRF guard, rate limiting and a prompt-injection page the agent must not obey.',
     icon: 'shield-keyhole',
-    built: false,
+    built: true,
   },
   {
     path: 'architecture',

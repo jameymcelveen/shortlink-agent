@@ -15,6 +15,7 @@ const BUILT_PAGES: Record<string, Route['loadComponent']> = {
   overview: () => import('./pages/overview/overview').then((m) => m.Overview),
   'agent-trace': () =>
     import('./pages/agent-trace/agent-trace').then((m) => m.AgentTrace),
+  security: () => import('./pages/security/security').then((m) => m.Security),
   architecture: () =>
     import('./pages/architecture/architecture-page').then(
       (m) => m.ArchitecturePage,

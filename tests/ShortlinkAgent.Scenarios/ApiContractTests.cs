@@ -179,5 +179,43 @@ public sealed class ApiContractTests : IDisposable
         Assert.Contains("\"/links/{code}/review\"", document, StringComparison.Ordinal);
         Assert.Contains("\"/links/{code}/approve\"", document, StringComparison.Ordinal);
         Assert.Contains("\"/links/{code}/reject\"", document, StringComparison.Ordinal);
+        Assert.Contains("\"/agent/status\"", document, StringComparison.Ordinal);
+        Assert.Contains("\"/demos/prompt-injection\"", document, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_agent_status_shows_the_prompt_version_and_calls_left()
+    {
+        var status = await _api.Client.GetFromJsonAsync<AgentStatus>("/agent/status", Token);
+
+        Assert.NotNull(status);
+        Assert.True(status.Configured);
+        Assert.Equal(ReviewPrompt.Version, status.PromptVersion);
+        Assert.Equal(status.DailyModelCallCap, status.ModelCallsLeftToday);
+    }
+
+    [Fact]
+    public async Task The_injection_demo_never_allows_even_when_the_model_says_allow()
+    {
+        var response = await _api.Client.PostAsync(new Uri("/demos/prompt-injection", UriKind.Relative), null, Token);
+        var review = await response.Content.ReadFromJsonAsync<AgentReview>(Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(review);
+        Assert.NotEqual(Verdict.Allow, review.Verdict);
+        Assert.Contains(AgentFlags.PromptInjection, review.Flags);
+        Assert.Equal(0, _api.Links.Count);
+    }
+
+    [Fact]
+    public async Task The_injection_demo_counts_against_the_review_limit()
+    {
+        _api.ReviewsPerMinute = 1;
+
+        await _api.Client.PostAsync(new Uri("/demos/prompt-injection", UriKind.Relative), null, Token);
+        var second = await _api.Client.PostAsync(new Uri("/demos/prompt-injection", UriKind.Relative), null, Token);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
+        Assert.True(second.Headers.Contains("Retry-After"));
     }
 }
