@@ -1,0 +1,11 @@
+.sla-shell-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sky-space-gap-action_group-m, 8px);
+}
+
+// Line page content up with the page header above the tabs.
+.sla-tab-content {
+  padding: var(--sky-space-stacked-l, 20px) var(--sky-space-inline-xl, 24px);
+}

@@ -1,0 +1,50 @@
+import { TestBed } from '@angular/core/testing';
+import { SkyActionButtonHarness } from '@skyux/layout/testing';
+import { SkyStatusIndicatorHarness } from '@skyux/indicators/testing';
+import { CreatedLinks } from '../../api/created-links';
+import { renderApp, settle, TEST_API } from '../../testing/render';
+
+describe('Overview', () => {
+  it('says when the API is up', async () => {
+    const app = await renderApp('/overview');
+    app.http.expectOne(`${TEST_API}/health`).flush('Healthy');
+    await settle(app.fixture);
+    const status = await app.loader.getHarness(SkyStatusIndicatorHarness);
+    expect(await status.getText()).toBe('The API is up.');
+  });
+
+  it('says when the API is down', async () => {
+    const app = await renderApp('/overview');
+    app.http
+      .expectOne(`${TEST_API}/health`)
+      .flush('Unhealthy', { status: 503, statusText: 'Service Unavailable' });
+    await settle(app.fixture);
+    const status = await app.loader.getHarness(SkyStatusIndicatorHarness);
+    expect(await status.getText()).toContain('not answering');
+  });
+
+  it('lists the links made in this session', async () => {
+    const app = await renderApp('/home');
+    TestBed.inject(CreatedLinks).add({
+      code: 'BCDFGHJ',
+      shortUrl: 'https://lnk.test/BCDFGHJ',
+    });
+    await app.router.navigateByUrl('/overview');
+    await settle(app.fixture);
+    const link = app.element.querySelector<HTMLAnchorElement>(
+      'a[href="https://lnk.test/BCDFGHJ"]',
+    );
+    expect(link?.rel).toContain('noopener');
+  });
+
+  it('offers the common actions', async () => {
+    const app = await renderApp('/overview');
+    const actions = await app.loader.getAllHarnesses(SkyActionButtonHarness);
+    const headers = await Promise.all(actions.map((a) => a.getHeaderText()));
+    expect(headers).toEqual([
+      'Shorten a link',
+      'Run a security demo',
+      'Start the tour',
+    ]);
+  });
+});

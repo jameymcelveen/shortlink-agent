@@ -20,6 +20,12 @@ public sealed class ApiDriver : IDisposable
     /// <summary>High by default so only the rate limit scenario meets the limit.</summary>
     public int RequestsPerMinute { get; set; } = 100_000;
 
+    /// <summary>The one web app origin the API lets browsers call from.</summary>
+    public const string WebOrigin = "https://agents-for-good.example";
+
+    /// <summary>Set to read the visitor's address from a proxy header, as behind Cloudflare.</summary>
+    public string? ClientAddressHeader { get; set; }
+
     public InMemoryLinkStore Links { get; } = new();
 
     public HttpClient Client => _client ??= Start();
@@ -35,6 +41,8 @@ public sealed class ApiDriver : IDisposable
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
         {
             host.UseSetting("ShortLinks:PublicBaseUrl", "http://localhost");
+            host.UseSetting("ShortLinks:WebOrigins:0", WebOrigin);
+            host.UseSetting("ShortLinks:ClientAddressHeader", ClientAddressHeader);
             host.UseSetting("ShortLinks:RequestsPerMinute", RequestsPerMinute.ToString(CultureInfo.InvariantCulture));
             host.ConfigureTestServices(services =>
             {

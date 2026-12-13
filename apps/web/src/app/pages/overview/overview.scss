@@ -1,0 +1,30 @@
+.sla-overview-status {
+  margin-bottom: var(--sky-space-stacked-m, 15px);
+}
+
+.sla-overview-box {
+  display: block;
+  margin-bottom: var(--sky-space-stacked-m, 15px);
+}
+
+.sla-overview-heading {
+  margin: var(--sky-space-stacked-l, 20px) 0 var(--sky-space-stacked-s, 10px);
+}
+
+.sla-overview-empty {
+  margin: 0;
+}
+
+.sla-link-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sla-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sky-space-gap-text_action-m, 12px);
+  padding: var(--sky-space-stacked-xs, 5px) 0;
+}

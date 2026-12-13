@@ -20,5 +20,10 @@ dist/
 
 __screenshots__/
 
+# Certificates and keys never go in the repo
+*.pfx
+*.pem
+*.key
+
 # Licensed Envato iso icons. Never commit them; see libs/showcase/metro-map/README.md.
 apps/web/public/iso-icons/

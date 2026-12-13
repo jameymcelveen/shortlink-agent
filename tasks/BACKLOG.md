@@ -35,6 +35,7 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 - [ ] fetch_page_summary tool behind the SSRF guard (timeout, size cap)
 - [ ] Structured verdict: allow, review, block
 - [ ] Pending state, approve and reject endpoints
+- [ ] Visitor ownership: an anonymous creator token on each link; a visitor can approve or reject only their own links; visitor links expire after 7 days (decided 2026-12-12, see features/sharing.feature)
 - [ ] Store each decision with prompt version, model, latency
 - [ ] EF Core migration for link state and agent decisions
 - [ ] features/agent-review.feature passing
@@ -51,7 +52,11 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 
 Why: the app is a window onto the API and the process, built to show the skills in the Agents for Good role.
 Build order: merge PR 1, slice 2 (agent), slice 3 (evals), then slices 4 to 9. Each slice ships one or two
-tabs, fully built, before the next starts. Design guidance for every page lives in
+tabs, fully built, before the next starts.
+Update 2026-12-13: Jamey wants the Angular app built out and Azure deploys started now. Slice 4 (app shell and
+Home) and slice 5 (deploy) can run alongside slice 2. Pages that need the agent still wait for slice 2.
+Approved designs: the showcase wireframes, the home page sketch and the metro map spike (private design canvases;
+the rules they settled are written into this backlog, specs/001-showcase-ui/spec.md and docs/showcase/). Design guidance for every page lives in
 [docs/showcase/sky-ux-guide.md](../docs/showcase/sky-ux-guide.md). Scenarios live in
 [features/sharing.feature](../features/sharing.feature) and [features/showcase.feature](../features/showcase.feature).
 Items marked (ask) add a package or a paid service and need Jamey's yes first.
@@ -61,27 +66,30 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 - [ ] Match the SKY UX setup guide: `ng add @skyux/packages`, SKY stylesheets first in the build styles, modern theme, `ng update @skyux/packages` documented in the README
 - [ ] SKY UX lint rules: `eslint-config-skyux` on top of angular-eslint, plus its Stylelint rules (ask)
 - [ ] SKY UX test matchers: `@skyux-sdk/vitest`, so every page test asserts `toBeAccessible()` (ask)
-- [ ] Use SKY UX test harnesses in component tests instead of CSS selectors
+- [x] Use SKY UX test harnesses in component tests instead of CSS selectors (tabs, vertical tabs, action buttons, status indicators; the URL field is still driven through the DOM)
 - [ ] Install Blackbaud's `skyux-sidekick` agent skill (`npx skills add https://github.com/blackbaud/skyux-skills --skill skyux-sidekick`) so Claude Code reads current SKY UX docs before it writes UI code (ask)
-- [ ] Light and dark color modes with a user toggle (modern theme supports both)
-- [ ] Overview tab becomes an action hub: "Needs attention" (pending links to review), common actions (Shorten a link, Run a security demo, Start the tour), and a short "what this is" with inline help
-- [ ] Add a Slides route outside the tab shell (full screen), with a link from Overview
+- [x] Light and dark color modes with a user toggle (modern theme supports both) (SKY toggle switch in the header; follows the system setting until the visitor chooses)
+- [x] Tab structure from the wireframes: Home, Overview, API explorer, Agent trace, Evals, Security demos, Architecture, How it's built. How it's built holds vertical tabs for Dev workflow, Claude Code, and Practices and CI. A "Present slides" button sits in the header
+- [x] Home page (the landing route): an infographic grid of cards on the SKY UX fluid grid. The hero card is the live shortener (URL field, Shorten button) and leads to Overview; three big numbers come from real rules (7 days, 1 person, 0 unguarded fetches). One card per page, plus a Presentation banner that opens the slides. No invented stats (cards use SKY UX icons until the icon pipeline exists; the two rules the agent will enforce say "Arrives with the review agent")
+- [ ] Icon pipeline: a build step pulls the licensed iso icons from private storage (never the repo), recolors them per card (yellow to the accent, greys to accent tints) and writes PNGs; the repo holds icon ids and the recolor rules only
+- [x] Overview tab becomes an action hub: "Needs attention" (pending links to review), common actions (Shorten a link, Run a security demo, Start the tour), and a short "what this is" with inline help (Needs attention stays empty until slice 2; inline help still to do)
+- [x] Add a Slides route outside the tab shell (full screen), with a link from Overview (placeholder deck; "Present slides" sits in the header on every tab)
 - [ ] Accessibility pass: one h1 per page, keyboard path through every tab, WCAG 2.2 AA as the target, a11y check in CI
 - [ ] ADR: why SKY UX, Nx and the modern theme
 
 ## Slice 5: deploy it
 
 - [ ] Infrastructure as code in Bicep under infra/: Azure Container Apps (API), Static Web Apps (web), Azure SQL serverless, Cosmos DB free tier, Azure OpenAI deployment, Key Vault, managed identity, Application Insights
-- [ ] GitHub Actions deploy with OIDC federated credentials (no stored cloud secrets), on merge to main only, after a human approves the environment
+- [ ] GitHub Actions deploy with OIDC federated credentials (no stored cloud secrets), on merge to main only, after a human approves the environment (workflow written, not yet run: .github/workflows/deploy.yml; needs the production environment and its federated credential, see docs/deploy/azure-setup.md Step 8)
 - [ ] Domains: web at agents-for-good.jamey.co and agents-for-good.jameymcelveen.com; API and short links at lnk.jamey.co
 - [ ] Cloudflare (jamey.co): proxied records, TLS full (strict), WAF custom rule that blocks traffic from outside the US on lnk.jamey.co
 - [ ] Origin lock: the Container App accepts only Cloudflare traffic (a secret header or Cloudflare IP ranges), so nobody can bypass the US-only rule through the *.azurecontainerapps.io address
 - [ ] Vercel DNS (jameymcelveen.com): CNAME for agents-for-good to Static Web Apps. The static UI is not geo-blocked; the API it calls is
-- [ ] CORS on the API allows only the two web hosts
+- [x] CORS on the API allows only the two web hosts
 - [ ] Cost guards for open access: per-IP limits on link creation, a tighter per-IP limit on agent reviews, a daily cap on model calls, and an Azure budget alert at $30 a month
 - [ ] Open Graph: short links unfurl well in SMS and Slack (see features/sharing.feature); link-preview bots are not counted as clicks
 - [ ] Open Graph and Twitter card tags, plus a share image, on the showcase site itself
-- [ ] Health check and a status line on Overview that shows API up or down
+- [x] Health check and a status line on Overview that shows API up or down
 - [ ] ADR: hosting, DNS and geo blocking choices and their monthly cost
 
 ## Slice 6: API explorer and security demos
@@ -111,16 +119,17 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 
 ## Slice 8: how it was built
 
-- [ ] Dev workflow page: the path Brief, Spec Kit (specify, plan, tasks), Gherkin scenarios, failing tests, build, review, release, as a vertical progress indicator; each step links to the real file in the repo for slice 1
-- [ ] Claude Code page: CLAUDE.md, slash commands (/slice, /review, /save, /publish), hooks (protect main), sub-agents (reviewer on Haiku), skills (Spec Kit, skyux-sidekick), the confidence line and the human gates, each shown from the real file
+- [ ] Dev workflow page: the path Brief, Spec Kit (specify, plan, tasks), Gherkin scenarios, failing tests, build, review, release, as a click-through walkthrough on the SKY UX waterfall progress indicator (Jamey's ask, 2026-12-12); each step's action opens the real repo file for slice 1 in a modal. Note: SKY meant the waterfall for multi-sitting tasks; record the choice in an ADR
+- [ ] Claude Code page, the same waterfall walkthrough: CLAUDE.md, slash commands (/slice, /review, /save, /publish), hooks (protect main), sub-agents (reviewer on Haiku), skills (Spec Kit, skyux-sidekick), the confidence line and the human gates, each shown from the real file
 - [ ] Practices and CI page: analyzers, warnings as errors, .editorconfig, dotnet format, Nx affected graph, test counts by layer, accessibility checks, ADR list
 - [ ] Facts on these pages come from a build-time script that reads the repo (test counts, scenario counts, ADRs, commands), so the numbers are never hand-typed and never stale
 
 ## Slice 9: architecture tour and slides
 
-- [ ] Architecture tour: an animated, infographic-style diagram of one request, from browser through Cloudflare, the API, rate limiter, URL guard, SQL Server, the agent and Azure OpenAI, the tool fetch through the SSRF guard, the human gate and the Cosmos click event
-- [ ] Metro map component (`libs/showcase/metro-map`): JSON map files, isometric tiles, line lights, arrival pulses, night and day looks, reduced motion. The Architecture tab shows the first map
-- [ ] Icons on the deployed site: fill `iso-icons/` at deploy time without committing the licensed SVGs
+- [ ] Metro map component (approved spike, see docs/showcase/metro-map.md): a JSON-driven Angular standalone component in libs/showcase/metro-map. Grid of raised tiles, lines drawn flat and tilted with CSS 3D, upright icons placed by per-icon anchors, glass labels that never cover icons, sparks with arrival pulses, night and day looks. Pure geometry functions get unit tests first
+- [ ] Icons on the deployed site: fill `iso-icons/` at deploy time without committing the licensed SVGs (check the Envato license first)
+- [ ] Export the metro map as a custom element with Angular Elements once a non-Angular surface needs it (ask, package)
+- [ ] Architecture tour: built on the metro map component, an animated diagram of one request, from browser through Cloudflare, the API, rate limiter, URL guard, SQL Server, the agent and Azure OpenAI, the tool fetch through the SSRF guard, the human gate and the Cosmos click event
 - [ ] Each node opens a flyout with a plain explanation and a link to the code
 - [ ] A second view shows communication: who talks to whom, sync or async, and where a person decides
 - [ ] Motion follows SKY UX motion rules (eased, one thing at a time, explains change) and stops under prefers-reduced-motion
@@ -132,8 +141,7 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 ## Stretch
 
 - [ ] Chrome extension (Manifest V3) in apps/chrome-extension: shortens the current tab's URL through lnk.jamey.co and copies it
-- [ ] Personal shortener mode: an API key for Jamey's own links, so public demo links and personal links are separate
-- [ ] Public demo links expire after 7 days (open question for Jamey)
+- [ ] Personal shortener mode: Jamey signs in for his own links, so public demo links and personal links are separate (decided 2026-12-12)
 
 ## Guardrails (add once the solution exists)
 

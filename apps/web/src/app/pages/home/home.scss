@@ -1,0 +1,105 @@
+// Spacing and color come from SKY UX design tokens, so light and dark modes
+// both work without page-specific colors.
+.sla-home-title {
+  margin: 0 0 var(--sky-space-stacked-l, 20px);
+}
+
+.sla-hero-intro {
+  margin-top: 0;
+}
+
+.sla-hero-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sky-space-gap-action_group-m, 8px);
+}
+
+.sla-hero-input {
+  flex: 1 1 16rem;
+}
+
+.sla-hero-status {
+  min-height: 1.5rem;
+  margin: var(--sky-space-stacked-s, 8px) 0;
+}
+
+.sla-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sky-space-gap-action_group-m, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sla-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--sky-space-inset-balanced-m, 12px);
+  border-radius: var(--sky-border-radius-m, 6px);
+  background-color: var(--sky-color-background-container-base);
+  border: 1px solid var(--sky-color-border-container-base, transparent);
+}
+
+.sla-rule-figure {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sla-rule-status,
+.sla-card-soon {
+  color: var(--sky-color-text-deemphasized);
+  font-size: 0.875rem;
+}
+
+.sla-card-soon {
+  display: block;
+}
+
+.sla-card-kicker {
+  font-weight: 600;
+}
+
+.sla-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sky-space-gap-text_action-m, 16px);
+  height: 100%;
+  min-height: 10rem;
+  box-sizing: border-box;
+  padding: var(--sky-space-inset-balanced-l, 24px);
+  border-radius: var(--sky-border-radius-m, 6px);
+  background-color: var(--sky-color-background-action-primary-base);
+  color: var(--sky-color-text-inverse);
+  text-decoration: none;
+}
+
+.sla-banner:hover,
+.sla-banner:focus-visible {
+  background-color: var(--sky-color-background-action-primary-hover);
+  color: var(--sky-color-text-inverse);
+}
+
+.sla-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sla-banner-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sla-banner-kicker {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sla-section-title {
+  margin: var(--sky-space-stacked-xl, 30px) 0 var(--sky-space-stacked-m, 15px);
+}
