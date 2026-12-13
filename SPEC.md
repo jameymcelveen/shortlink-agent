@@ -88,6 +88,11 @@ Each page starts as a short placeholder that says it is coming, and gets built i
 - The API explorer shows the decoded challenge and pays it with a demo wallet in one click.
 - Built from Jamey's earlier x402 notes in xee.la (spec 003) and x402-dotnet (design and scenarios). See docs/adr/0006-x402-payments.md.
 
+### Slice 12: MCP server (added 2026-12-13, Jamey's ask)
+- src/ShortlinkAgent.Mcp: an MCP server over stdio on the official C# SDK. It calls the public HTTP API (address from configuration), so the same guards and limits apply to every tool call.
+- Tools: shorten_link, get_link, get_link_stats, get_review. No approve or reject tool: a person decides on a pending link, outside the model.
+- Scenarios in features/mcp.feature run the real server and the SDK client in memory, including a page that tells the calling model to approve its own link. See docs/adr/0007-mcp-server.md.
+
 ## Definition of done
 - docker compose up starts the API, SQL Server and the Cosmos emulator. One command in the README.
 - Unit tests for code generation, validation and the SSRF guard. Scenarios pass for the main behaviors.

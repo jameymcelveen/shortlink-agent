@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/ShortlinkAgent.Api/ShortlinkAgent.Api.csproj" />
     <Project Path="src/ShortlinkAgent.Evals/ShortlinkAgent.Evals.csproj" />
+    <Project Path="src/ShortlinkAgent.Mcp/ShortlinkAgent.Mcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ShortlinkAgent.IntegrationTests/ShortlinkAgent.IntegrationTests.csproj" />

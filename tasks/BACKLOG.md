@@ -158,15 +158,18 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 - [x] Claude Code page step and a line on the Claude Code slide
 - [ ] Run the skill against the deployed API at lnk.jamey.co from Claude Code on Jamey's Mac (the cloud sandbox cannot reach jamey.co)
 
-## MCP server (backlog only, not started)
+## Slice 12: MCP server (Jamey's ask, 2026-12-13)
 
-Jamey wrote "MPC server" on 2026-12-13. Read as an MCP (Model Context Protocol) server, since this is an agent demo. Confirm with Jamey before building.
+Jamey wrote "MPC server", then "If MCP is not hard go for it last", so it is an MCP (Model Context Protocol) server.
 
-- [ ] Small MCP server that exposes the API as tools for any MCP client (Claude Desktop, Claude Code): shorten_link, get_link, get_link_stats, get_review, and the x402 paid shorten. Decisions stay with people: no approve or reject tool, so the human gate holds
-- [ ] Pick the transport and SDK (the official C# MCP SDK as a tool in the same solution, or streamable HTTP on the API). Verify the SDK is current, and ask before adding the package
-- [ ] Every tool call goes through the same guards as the HTTP API: SSRF guard, rate limits, daily model cap
-- [ ] A scenario per tool, plus a prompt-injection case where a page tells the calling model to approve its own link
-- [ ] Showcase: a short section on the Claude Code page showing the tools in use
+- [x] src/ShortlinkAgent.Mcp: tools shorten_link, get_link, get_link_stats and get_review for any MCP client (Claude Code, Claude Desktop). No approve or reject tool, so the human gate holds
+- [x] Transport and SDK: the official C# SDK (ModelContextProtocol 2.4.1, checked current on NuGet 2026-12-13) as a console tool in the same solution, over stdio
+- [x] Every tool call goes through the same guards as the HTTP API, because the tools call the API: SSRF guard, rate limits, daily model cap
+- [x] A scenario per tool, plus a prompt-injection case where a page tells the calling model to approve its own link (features/mcp.feature, run over the real MCP protocol in memory)
+- [x] Showcase: a step on the Claude Code page and a line on the Claude Code slide
+- [ ] The x402 paid shorten as a tool (needs a demo wallet in C#, as the skill has in Node)
+- [ ] Streamable HTTP transport hosted on the API, so a remote MCP client can connect without installing anything
+- [ ] Run it from Claude Desktop on Jamey's Mac against lnk.jamey.co (the cloud sandbox cannot reach jamey.co)
 
 ## Stretch
 

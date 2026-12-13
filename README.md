@@ -37,6 +37,7 @@ A small C# short-link service with one human-gated LLM agent, and an Angular web
 - **Guardrails.** Every URL, and every page the agent fetches, goes through an SSRF guard. A page that tries to instruct the agent cannot be allowed. Rate limits per address, a tighter one for agent reviews, and a daily cap on model calls.
 - **x402 payments.** `POST /x402/links` makes a link paid per call with x402, the HTTP 402 payment protocol for agents. Without a payment it answers 402 with a `PAYMENT-REQUIRED` challenge; with one it creates the link and settles only if the link goes live, so a failed or pending link is never charged. Testnet only (Base Sepolia), and the facilitator is simulated: it checks the payment's fields and single-use nonce but not its signature, and no money moves. The API explorer pays the challenge with a demo wallet.
 - **An agent skill.** [skills/shortlink](skills/shortlink) is a Claude Agent Skill: a `SKILL.md` and one dependency-free Node script. It lets Claude Code, or any agent that loads skills, create links, read the review agent's trace, approve or reject a pending link with its creator token, and pay with x402 on testnet. Its rules tell the agent never to approve a pending link until the person says so. The script is also a module your own server can import.
+- **An MCP server.** [src/ShortlinkAgent.Mcp](src/ShortlinkAgent.Mcp) gives any MCP client, such as Claude Code or Claude Desktop, four tools over stdio: shorten a link, read it, count its clicks and show the review agent's run. It is built on the official C# MCP SDK and calls the public API, so every call meets the same guards and limits. It has no approve or reject tool, so a pending link waits for a person.
 - **Chrome extension.** `apps/chrome-extension` shortens the page you are on from the toolbar. It sends the address to the review agent, copies a live link to your clipboard, and puts a risky one in front of you with Approve and Reject buttons, so nothing risky reaches the clipboard without your yes. See [its README](apps/chrome-extension/README.md) to load it unpacked.
 - **Evals.** Ten labeled cases, including two prompt-injection pages, run by a separate command that prints a pass rate.
 - **The web app.** Home, Overview, API explorer (every endpoint read from the live OpenAPI document, with a form, the real response and the matching curl command), Agent trace (send a link to the agent, replay its run step by step, approve or reject it), Security demos (try the SSRF guard, a rate limit burst, a prompt-injection page and the human gate against the live API), Evals (what an eval is, the ten cases, the latest committed run and the agent's daily budget) the Architecture metro map and the presentation (Present slides: 15 slides with arrow keys, presenter notes and print to PDF) are built; the other tabs say what they will show and arrive in later slices.
@@ -174,6 +175,36 @@ SHORTLINK_CREATOR_TOKEN=<creatorToken> node skills/shortlink/scripts/shortlink.m
 
 The API reference is in [skills/shortlink/reference/api.md](skills/shortlink/reference/api.md), and calling it from your own app (TypeScript and C#) is in [skills/shortlink/reference/in-your-app.md](skills/shortlink/reference/in-your-app.md). The script's tests run with the rest under Nx (`npx nx test shortlink-skill`).
 
+## Use the MCP server
+
+Build it once (you need the .NET 10 SDK):
+
+```
+dotnet build src/ShortlinkAgent.Mcp -c Release
+```
+
+Add it to Claude Code:
+
+```
+claude mcp add shortlink -- dotnet /path/to/shortlink-agent/src/ShortlinkAgent.Mcp/bin/Release/net10.0/ShortlinkAgent.Mcp.dll
+```
+
+Or to Claude Desktop, in `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "shortlink": {
+      "command": "dotnet",
+      "args": ["/path/to/shortlink-agent/src/ShortlinkAgent.Mcp/bin/Release/net10.0/ShortlinkAgent.Mcp.dll"],
+      "env": { "SHORTLINK_API_URL": "https://lnk.jamey.co" }
+    }
+  }
+}
+```
+
+It calls https://lnk.jamey.co unless `SHORTLINK_API_URL` says otherwise; use `http://localhost:8080` for a local `docker compose up`. Only https, or http on your own machine, is accepted. The tools are `shorten_link`, `get_link`, `get_link_stats` and `get_review`. When a link is pending, the tool tells the model to explain the agent's verdict and let you decide; you approve or reject with your creator token on the Agent trace page or with the skill. Why it works this way is in [ADR 0007](docs/adr/0007-mcp-server.md).
+
 ## Work on it
 
 `make` lists the common tasks: `make check` runs what CI runs, `make up` and `make web` run it locally, `make evals` runs the evals, and `make release VERSION=vX.Y.Z` tags main to deploy.
@@ -204,4 +235,6 @@ What the AI got wrong, and how it was caught:
 - The Chrome extension keeps a pending link's creator token only while its popup is open. Close the popup before you decide and that link stays pending until it expires.
 - The review limit and daily cap are counted in memory on each replica.
 - The skill's rule against approving without the person is an instruction to the agent, not code. The API's creator token is the hard check: only whoever made the link can approve it, so a skill-driven agent can only approve links it made for its own user.
+- The MCP server has no approve tool, but `shorten_link` returns the creator token so the person can decide later. A model that also has a shell could use that token with the API itself. The server's instructions tell it not to, and that is an instruction, not code.
+- The MCP server has been run over stdio and in the scenarios against the in-memory API, not yet from Claude Desktop against lnk.jamey.co. It speaks stdio only; hosting it over HTTP is in the backlog.
 - The x402 facilitator is simulated. It does not check signatures or touch a chain, so anyone can "pay" with made-up bytes. That is fine for a demo where a link is free anyway, and it is why the network is locked to a testnet. Spent nonces are kept in memory on each replica.
