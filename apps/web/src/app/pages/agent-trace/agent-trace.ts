@@ -29,6 +29,7 @@ import {
   Verdict,
 } from '../../api/link-api';
 import { problemMessage } from '../../api/problem-message';
+import { IsoArt } from '../iso-art/iso-art';
 
 /** How a SKY status indicator or label should look for a state. */
 type Tone = 'success' | 'warning' | 'danger';
@@ -70,6 +71,7 @@ const FLAG_TEXT: Readonly<Record<string, string>> = {
 @Component({
   selector: 'sla-agent-trace',
   imports: [
+    IsoArt,
     ReactiveFormsModule,
     SkyAlertModule,
     SkyBoxModule,

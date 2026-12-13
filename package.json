@@ -4,7 +4,8 @@
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
-    "icons:render": "node tools/iso-icons/render-icons.mjs"
+    "icons:render": "node tools/iso-icons/render-icons.mjs",
+    "icons:render-pages": "node tools/iso-icons/render-page-art.mjs"
   },
   "devDependencies": {
     "@angular-devkit/core": "~22.2.0",

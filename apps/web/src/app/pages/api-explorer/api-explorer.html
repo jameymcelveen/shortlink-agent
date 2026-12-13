@@ -8,6 +8,7 @@
   <div class="sla-explorer-split">
     <sky-box headingLevel="2" headingText="Endpoints" class="sla-explorer-box">
       <sky-box-content>
+        <sla-iso-art name="apiEndpoints" />
         <p class="sla-explorer-source">
           Read live from <code>/openapi/v1.json</code>.
         </p>
@@ -39,6 +40,7 @@
 
     <sky-box headingLevel="2" headingText="Request" class="sla-explorer-box">
       <sky-box-content>
+        <sla-iso-art name="apiRequest" />
         @if (selected(); as operation) {
           <p>
             <strong>{{ operation.id }}</strong>

@@ -1,0 +1,475 @@
+// A full-screen deck on SKY UX tokens, so light and dark both work. Each
+// slide takes its accent from its icon color (--sla-slide-accent); accents
+// are used for shapes and borders only, and text stays on SKY text tokens
+// for contrast. Only the current slide shows on screen; print shows all.
+:host {
+  --sla-deck-surface: var(--sky-color-background-container-base, #fff);
+  --sla-deck-line: var(--sky-color-border-separator, #d2d2d2);
+  --sla-deck-glow: rgb(47 123 246 / 6%);
+
+  display: block;
+}
+
+:host-context(.sky-theme-mode-dark) {
+  --sla-deck-glow: rgb(143 180 255 / 8%);
+}
+
+.sla-deck {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--sky-color-text-default, #212327);
+  background:
+    radial-gradient(ellipse at 85% 20%, var(--sla-deck-glow), transparent 60%),
+    var(--sla-deck-surface);
+}
+
+.sla-deck-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sky-space-inline-xl, 20px);
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--sla-deck-line);
+}
+
+.sla-deck-brand {
+  color: var(--sky-color-text-heading, inherit);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sla-deck-count {
+  color: var(--sky-color-text-deemphasized, #686c73);
+  font-variant-numeric: tabular-nums;
+}
+
+.sla-deck-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sky-space-gap-action, 8px);
+  margin-left: auto;
+}
+
+.sla-deck-actions [aria-pressed='true'] {
+  border-color: var(--sky-color-border-selected, #1870b8);
+  box-shadow: inset 0 0 0 1px var(--sky-color-border-selected, #1870b8);
+}
+
+.sla-deck-stage {
+  display: grid;
+  min-height: 0;
+  padding: clamp(16px, 4vw, 56px) clamp(16px, 6vw, 96px);
+}
+
+.sla-slide {
+  display: none;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 24px 48px;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.sla-slide-current {
+  display: grid;
+  animation: sla-slide-in 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes sla-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sla-slide-current {
+    animation: none;
+  }
+}
+
+.sla-slide-body {
+  min-width: 0;
+}
+
+.sla-slide-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: var(--sky-color-text-deemphasized, #686c73);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sla-slide-kicker::before {
+  content: '';
+  width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--sla-slide-accent);
+}
+
+.sla-slide-title {
+  margin: 0 0 12px;
+  color: var(--sky-color-text-heading, inherit);
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.sla-slide-lead {
+  max-width: 44rem;
+  margin: 0 0 28px;
+  font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+  line-height: 1.45;
+  color: var(--sky-color-text-deemphasized, #686c73);
+}
+
+.sla-slide-art {
+  width: clamp(160px, 24vw, 300px);
+  height: auto;
+  filter: drop-shadow(0 18px 30px rgb(0 0 0 / 10%));
+}
+
+// Title slides: huge heading, promises as accent pills.
+.sla-slide[data-layout='title'] .sla-slide-title {
+  font-size: clamp(2.75rem, 7vw, 5.5rem);
+}
+
+.sla-slide-promises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sla-slide-promises li {
+  padding: 10px 18px;
+  border: 2px solid var(--sla-slide-accent);
+  border-radius: 999px;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  font-weight: 600;
+}
+
+// Points: a big, airy list with accent markers.
+.sla-slide-points {
+  display: grid;
+  gap: 14px;
+  max-width: 52rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1rem, 1.5vw, 1.3125rem);
+  line-height: 1.4;
+}
+
+.sla-slide-points li {
+  position: relative;
+  padding-left: 30px;
+}
+
+.sla-slide-points li::before {
+  content: '';
+  position: absolute;
+  top: 0.45em;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--sla-slide-accent);
+  transform: rotate(45deg);
+}
+
+// Pairs: what the role asks for, and where the repo shows it.
+.sla-slide-pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
+  margin: 0;
+}
+
+.sla-slide-pair {
+  padding: 14px 18px;
+  border-left: 4px solid var(--sla-slide-accent);
+  border-radius: 4px;
+  background: var(--sla-deck-glow);
+}
+
+.sla-slide-pair dt {
+  margin-bottom: 4px;
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.sla-slide-pair dd {
+  margin: 0;
+  color: var(--sky-color-text-deemphasized, #686c73);
+  line-height: 1.4;
+}
+
+// Steps: a numbered track with art on some stops.
+.sla-slide[data-layout='steps'],
+.sla-slide[data-layout='cards'],
+.sla-slide[data-layout='map'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sla-slide-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 20px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.sla-slide-step {
+  position: relative;
+  padding-top: 8px;
+  border-top: 4px solid var(--sla-slide-accent);
+}
+
+.sla-slide-step-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 112px;
+}
+
+.sla-slide-step-art img {
+  width: 112px;
+  height: 112px;
+}
+
+.sla-slide-step-number {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--sla-slide-accent);
+  border-radius: 50%;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.sla-slide-step h3,
+.sla-slide-card h3 {
+  margin: 8px 0 4px;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.sla-slide-step p,
+.sla-slide-card p {
+  margin: 0;
+  color: var(--sky-color-text-deemphasized, #686c73);
+  line-height: 1.4;
+}
+
+// Cards: one per guard, with its icon.
+.sla-slide-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sla-slide-card {
+  padding: 16px;
+  border: 1px solid var(--sla-deck-line);
+  border-top: 4px solid var(--sla-slide-accent);
+  border-radius: 12px;
+  background: var(--sla-deck-surface);
+  text-align: center;
+}
+
+.sla-slide-card img {
+  width: 128px;
+  height: 128px;
+}
+
+// The map's height follows its width, so the map slide puts the heading
+// beside the map and caps the map's width to keep it all on screen.
+.sla-slide[data-layout='map'] .sla-slide-body {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+  grid-template-areas:
+    'head map'
+    'link map';
+  align-items: center;
+  gap: 0 40px;
+}
+
+.sla-slide[data-layout='map'] .sla-slide-head {
+  grid-area: head;
+  align-self: end;
+}
+
+.sla-slide[data-layout='map'] .sla-slide-link {
+  grid-area: link;
+  align-self: start;
+}
+
+.sla-slide-map {
+  grid-area: map;
+  width: min(100%, 92vh);
+  justify-self: center;
+}
+
+.sla-slide-link {
+  margin: 24px 0 0;
+  font-weight: 600;
+}
+
+// Presenter notes: a strip under the slide, only when turned on.
+.sla-slide-notes {
+  display: none;
+  grid-column: 1 / -1;
+  padding: 12px 16px;
+  border: 1px dashed var(--sla-deck-line);
+  border-radius: 8px;
+  color: var(--sky-color-text-deemphasized, #686c73);
+}
+
+.sla-slide-notes p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.sla-deck-notes .sla-slide-notes {
+  display: block;
+}
+
+// Bottom bar: previous, a dot per slide, next.
+.sla-deck-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--sla-deck-line);
+}
+
+.sla-deck-progress {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sla-deck-progress li {
+  flex: 1;
+}
+
+.sla-deck-dot {
+  display: block;
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sla-deck-dot::after {
+  content: '';
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(127 127 127 / 35%);
+  transition: background-color 200ms ease;
+}
+
+.sla-deck-dot-done::after {
+  background: var(--sky-color-background-action-primary-base, #1870b8);
+  opacity: 0.55;
+}
+
+.sla-deck-dot-current::after {
+  background: var(--sky-color-background-action-primary-base, #1870b8);
+}
+
+.sla-deck-dot:focus-visible {
+  outline: 2px solid var(--sky-color-border-input-focus, #1870b8);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .sla-slide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sla-slide-art {
+    grid-row: 1;
+    width: 140px;
+  }
+
+  .sla-slide-pairs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sla-slide[data-layout='map'] .sla-slide-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'map' 'link';
+  }
+
+  .sla-deck-count,
+  .sla-deck-actions .sky-btn:not(:last-child) {
+    display: none;
+  }
+
+  .sla-deck-step {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+@media print {
+  .sla-deck-bar,
+  .sla-deck-nav {
+    display: none;
+  }
+
+  .sla-deck {
+    display: block;
+    min-height: 0;
+    background: none;
+  }
+
+  .sla-deck-stage {
+    display: block;
+    padding: 0;
+  }
+
+  .sla-slide {
+    display: grid;
+    min-height: 0;
+    padding: 24px;
+    animation: none;
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  .sla-slide-notes {
+    display: block;
+  }
+}
+
+@page {
+  size: landscape;
+  margin: 12mm;
+}

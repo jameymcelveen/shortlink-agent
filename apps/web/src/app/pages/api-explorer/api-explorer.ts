@@ -33,6 +33,7 @@ import {
   operationsOf,
 } from '../../api/openapi';
 import { problemMessage } from '../../api/problem-message';
+import { IsoArt } from '../iso-art/iso-art';
 import {
   decodeHeader,
   demoPayment,
@@ -108,6 +109,7 @@ function headerList(
 @Component({
   selector: 'sla-api-explorer',
   imports: [
+    IsoArt,
     SkyBoxModule,
     SkyCheckboxModule,
     SkyInputBoxModule,
