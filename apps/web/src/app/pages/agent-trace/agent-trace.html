@@ -4,6 +4,7 @@
   class="sla-trace-box"
 >
   <sky-box-content>
+    <sla-iso-art name="traceAsk" />
     <p>
       The agent reads the page through one tool, answers allow, review or block,
       and only allow goes live. Anything else waits for you.
@@ -86,6 +87,7 @@
 
     <sky-box headingLevel="2" headingText="Replay" class="sla-trace-box">
       <sky-box-content>
+        <sla-iso-art name="traceReplay" />
         @if (selected(); as link) {
           <p>
             <a [href]="link.shortUrl" target="_blank" rel="noopener">{{

@@ -10,6 +10,7 @@ import { RouterLink } from '@angular/router';
 import { SkyActionButtonModule, SkyBoxModule } from '@skyux/layout';
 import { CreatedLinks } from '../../api/created-links';
 import { LinkApi } from '../../api/link-api';
+import { IsoArt } from '../iso-art/iso-art';
 
 /** A common action on Overview, shown as a SKY UX action button. */
 interface OverviewAction {
@@ -26,6 +27,7 @@ interface OverviewAction {
 @Component({
   selector: 'sla-overview',
   imports: [
+    IsoArt,
     RouterLink,
     SkyActionButtonModule,
     SkyBoxModule,
