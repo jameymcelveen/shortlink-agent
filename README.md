@@ -8,9 +8,9 @@ A small C# short-link service with one human-gated LLM agent, and an Angular web
 - **The review agent.** With `"review": true`, an agent on Azure OpenAI reads the page through one tool and answers `allow`, `review` or `block` in a strict JSON schema. Only `allow` goes live. Anything else waits for the person who created the link.
 - **Guardrails.** Every URL, and every page the agent fetches, goes through an SSRF guard. A page that tries to instruct the agent cannot be allowed. Rate limits per address, a tighter one for agent reviews, and a daily cap on model calls.
 - **Evals.** Ten labeled cases, including two prompt-injection pages, run by a separate command that prints a pass rate.
-- **The web app.** Home, Overview, Agent trace (send a link to the agent, replay its run step by step, approve or reject it), Security demos (try the SSRF guard, a rate limit burst, a prompt-injection page and the human gate against the live API), Evals (what an eval is, the ten cases, the latest committed run and the agent's daily budget) and the Architecture metro map are built; the other tabs say what they will show and arrive in later slices.
+- **The web app.** Home, Overview, API explorer (every endpoint read from the live OpenAPI document, with a form, the real response and the matching curl command), Agent trace (send a link to the agent, replay its run step by step, approve or reject it), Security demos (try the SSRF guard, a rate limit burst, a prompt-injection page and the human gate against the live API), Evals (what an eval is, the ten cases, the latest committed run and the agent's daily budget) and the Architecture metro map are built; the other tabs say what they will show and arrive in later slices.
 
-Not yet: the API explorer page, eval history and charts, a live stream of runs, telemetry to Application Insights, and Open Graph cards for live links. The plan for each is in [tasks/BACKLOG.md](tasks/BACKLOG.md).
+Not yet: eval history and charts, a live stream of runs, telemetry to Application Insights, and Open Graph cards for live links. The plan for each is in [tasks/BACKLOG.md](tasks/BACKLOG.md).
 
 ## How it fits together
 

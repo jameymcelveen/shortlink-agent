@@ -13,6 +13,8 @@ const title = (page: ShowcasePage): string => `${page.title} | ShortLink Agent`;
 const BUILT_PAGES: Record<string, Route['loadComponent']> = {
   [HOME_PATH]: () => import('./pages/home/home').then((m) => m.Home),
   overview: () => import('./pages/overview/overview').then((m) => m.Overview),
+  'api-explorer': () =>
+    import('./pages/api-explorer/api-explorer').then((m) => m.ApiExplorer),
   'agent-trace': () =>
     import('./pages/agent-trace/agent-trace').then((m) => m.AgentTrace),
   evals: () => import('./pages/evals/evals').then((m) => m.Evals),
