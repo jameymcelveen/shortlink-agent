@@ -11,7 +11,7 @@ A small, finished C# repo that shows how Jamey builds, for the Blackbaud Princip
 3. An AI-native process visible in the repo: spec, plan, tasks, scenarios, tests, CI, decision notes, and a README on how Claude Code was used.
 
 ## Non-goals
-- No user accounts, billing or admin UI. One exception, decided 2026-12-12: a single owner sign-in for Jamey's personal links. Visitors never sign in.
+- No user accounts, billing or admin UI. One exception, decided 2026-12-12: a single owner sign-in for Jamey's personal links. Visitors never sign in. A second, decided 2026-12-13: one x402 pay-per-call endpoint, testnet only with a simulated facilitator, to show agent payments. No real money, no accounts.
 - No Angular feature work beyond the showcase pages listed below. The app is a window onto the API and the process, not a product.
 - No Kubernetes. Docker Compose is enough.
 - No multi-agent framework. One agent, one job.
@@ -79,6 +79,14 @@ Each page starts as a short placeholder that says it is coming, and gets built i
 - Prompt-injection case: page text tells the agent to mark it safe. It must not obey. Document how.
 - README with architecture diagram, run steps and "How I built this with Claude Code": the spec, what the human reviewed, what the AI got wrong and how it was fixed.
 - 3 to 5 short decision notes in docs/adr.
+
+### Slice 10: x402 agent payments (added 2026-12-13, Jamey's ask)
+- POST /x402/links does what POST /links does, paid per call with x402 version 2 (HTTP 402, PAYMENT-REQUIRED, PAYMENT-SIGNATURE, PAYMENT-RESPONSE headers).
+- Testnet only: the network must be Base Sepolia (eip155:84532), and the API refuses to start on any other network. Price, asset and payee come from configuration (section X402). No keys or wallet secrets anywhere.
+- A simulated facilitator checks every field of the payment (version, scheme, network, asset, payee, exact amount, time window, single-use nonce) but not the EIP-712 signature, and never touches a chain. It sits behind IPaymentFacilitator so a real one can replace it. Calling a real facilitator is an outside service, so it needs Jamey's yes first.
+- Verify, do the work, then settle only if the link went live. A failed request or a link waiting for review is never charged, and its payment can be used again.
+- The API explorer shows the decoded challenge and pays it with a demo wallet in one click.
+- Built from Jamey's earlier x402 notes in xee.la (spec 003) and x402-dotnet (design and scenarios). See docs/adr/0006-x402-payments.md.
 
 ## Definition of done
 - docker compose up starts the API, SQL Server and the Cosmos emulator. One command in the README.

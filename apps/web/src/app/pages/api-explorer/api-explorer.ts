@@ -34,12 +34,25 @@ import {
 } from '../../api/openapi';
 import { problemMessage } from '../../api/problem-message';
 import { IsoArt } from '../iso-art/iso-art';
+import {
+  decodeHeader,
+  demoPayment,
+  describePrice,
+  PAYMENT_REQUIRED,
+  PAYMENT_RESPONSE,
+  PAYMENT_SIGNATURE,
+  PaymentRequired,
+  SettlementResponse,
+} from '../../api/x402';
 
 /** The example the empty state and a fresh POST /links start with. */
 export const EXAMPLE_URL = 'https://example.com/docs/getting-started';
 
 /** The operation the empty state points to. */
 export const FIRST_OPERATION = 'POST /links';
+
+/** Operations whose answer is a new link this browser should remember. */
+const REMEMBERED = [FIRST_OPERATION, 'POST /x402/links'];
 
 /** The redirect cannot be read by a page on another origin, so it opens in a tab. */
 const REDIRECT_PATH = '/{code}';
@@ -51,6 +64,10 @@ interface ExplorerResponse {
   readonly elapsedMs: number;
   readonly headers: readonly (readonly [string, string])[];
   readonly body: string;
+  /** The x402 challenge, when the call answered 402 with one. */
+  readonly payment: PaymentRequired | null;
+  /** The x402 settlement, when the call was paid. */
+  readonly settlement: SettlementResponse | null;
 }
 
 /** Pretty-prints JSON and leaves anything else as it is. */
@@ -63,6 +80,16 @@ function formatBody(text: string | null): string {
   } catch {
     return text;
   }
+}
+
+/** Reads the x402 headers a response may carry. */
+function paymentParts(
+  headers: HttpHeaders,
+): Pick<ExplorerResponse, 'payment' | 'settlement'> {
+  return {
+    payment: decodeHeader<PaymentRequired>(headers.get(PAYMENT_REQUIRED)),
+    settlement: decodeHeader<SettlementResponse>(headers.get(PAYMENT_RESPONSE)),
+  };
 }
 
 function headerList(
@@ -215,7 +242,26 @@ export class ApiExplorer implements OnInit {
     return typeof value === 'string' ? value : '';
   }
 
-  protected async send(): Promise<void> {
+  /** A plain sentence for the first way to pay in a challenge. */
+  protected price(payment: PaymentRequired): string {
+    const accepted = payment.accepts[0];
+    return accepted ? describePrice(accepted) : 'an unknown price';
+  }
+
+  /** Pays the last 402 with the demo wallet and sends the request again. */
+  protected async payAndRetry(): Promise<void> {
+    const payment = this.response()?.payment;
+    if (!payment) {
+      return;
+    }
+    await this.send({
+      [PAYMENT_SIGNATURE]: demoPayment(payment, Math.floor(Date.now() / 1000)),
+    });
+  }
+
+  protected async send(
+    extraHeaders: Readonly<Record<string, string>> = {},
+  ): Promise<void> {
     const operation = this.selected();
     const request = this.request();
     if (!operation || !request || this.sending()) {
@@ -229,7 +275,7 @@ export class ApiExplorer implements OnInit {
       const reply: HttpResponse<string> = await firstValueFrom(
         this.#http.request(operation.method, request.url, {
           body: request.body,
-          headers: request.headers,
+          headers: { ...request.headers, ...extraHeaders },
           observe: 'response',
           responseType: 'text',
         }),
@@ -246,6 +292,7 @@ export class ApiExplorer implements OnInit {
           body: formatBody(
             typeof error.error === 'string' ? error.error : null,
           ),
+          ...paymentParts(error.headers),
         });
       } else {
         this.sendError.set(problemMessage(error));
@@ -271,12 +318,13 @@ export class ApiExplorer implements OnInit {
       elapsedMs: Math.round(performance.now() - started),
       headers: headerList(reply.headers),
       body: formatBody(reply.body),
+      ...paymentParts(reply.headers),
     });
   }
 
   /** A link made here joins this browser's links, so other tabs can use it. */
   #remember(operation: ApiOperation, body: string | null): void {
-    if (operation.id !== FIRST_OPERATION || !body) {
+    if (!REMEMBERED.includes(operation.id) || !body) {
       return;
     }
     try {

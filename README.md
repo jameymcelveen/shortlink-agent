@@ -35,6 +35,7 @@ A small C# short-link service with one human-gated LLM agent, and an Angular web
 - **Short links.** `POST /links` makes a 7-character code from a consonant-only alphabet (so a code can never spell a word), `GET /{code}` redirects and records a click in Cosmos DB, and `GET /links/{code}/stats` counts them. Links live in SQL Server. Visitor links expire after 7 days.
 - **The review agent.** With `"review": true`, an agent on Azure OpenAI reads the page through one tool and answers `allow`, `review` or `block` in a strict JSON schema. Only `allow` goes live. Anything else waits for the person who created the link.
 - **Guardrails.** Every URL, and every page the agent fetches, goes through an SSRF guard. A page that tries to instruct the agent cannot be allowed. Rate limits per address, a tighter one for agent reviews, and a daily cap on model calls.
+- **x402 payments.** `POST /x402/links` makes a link paid per call with x402, the HTTP 402 payment protocol for agents. Without a payment it answers 402 with a `PAYMENT-REQUIRED` challenge; with one it creates the link and settles only if the link goes live, so a failed or pending link is never charged. Testnet only (Base Sepolia), and the facilitator is simulated: it checks the payment's fields and single-use nonce but not its signature, and no money moves. The API explorer pays the challenge with a demo wallet.
 - **Evals.** Ten labeled cases, including two prompt-injection pages, run by a separate command that prints a pass rate.
 - **The web app.** Home, Overview, API explorer (every endpoint read from the live OpenAPI document, with a form, the real response and the matching curl command), Agent trace (send a link to the agent, replay its run step by step, approve or reject it), Security demos (try the SSRF guard, a rate limit burst, a prompt-injection page and the human gate against the live API), Evals (what an eval is, the ten cases, the latest committed run and the agent's daily budget) the Architecture metro map and the presentation (Present slides: 15 slides with arrow keys, presenter notes and print to PDF) are built; the other tabs say what they will show and arrive in later slices.
 
@@ -97,6 +98,7 @@ Without Azure OpenAI settings, a link with `"review": true` stays pending with t
 | `GET /links/{code}/review` | The agent's run, step by step |
 | `POST /links/{code}/approve` | Approves a pending link. Needs `X-Creator-Token` |
 | `POST /links/{code}/reject` | Rejects a pending link. Needs `X-Creator-Token` |
+| `POST /x402/links` | Like `POST /links`, paid per call with x402. Answers 402 with a `PAYMENT-REQUIRED` challenge until a `PAYMENT-SIGNATURE` header carries a payment. Testnet only, simulated settlement |
 | `GET /agent/status` | Whether the agent is set up, its prompt version and model calls left today |
 | `POST /demos/prompt-injection` | Runs the agent on a fixed page, kept in memory, that tries to instruct it. Nothing is stored |
 | `GET /health` | Checks both databases |
@@ -172,3 +174,4 @@ What the AI got wrong, and how it was caught:
 - The injection tripwire is a short list of patterns. It will miss clever attacks and flag some honest pages. Either mistake only sends a link to a person, which is the safe direction.
 - A visitor can approve their own link even after a `block` verdict, as the spec says. The gate protects the people who open links, not the people who make them.
 - The review limit and daily cap are counted in memory on each replica.
+- The x402 facilitator is simulated. It does not check signatures or touch a chain, so anyone can "pay" with made-up bytes. That is fine for a demo where a link is free anyway, and it is why the network is locked to a testnet. Spent nonces are kept in memory on each replica.

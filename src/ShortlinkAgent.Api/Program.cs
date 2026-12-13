@@ -2,6 +2,7 @@ using ShortlinkAgent.Agent;
 using ShortlinkAgent.Api;
 using ShortlinkAgent.Data;
 using ShortlinkAgent.Links;
+using ShortlinkAgent.Payments;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,7 @@ builder.Services.AddScoped<ILinkService, LinkService>();
 builder.Services.AddStorage(builder.Configuration);
 builder.Services.AddReviewAgent(builder.Configuration);
 builder.Services.AddSingleton<ReviewRateLimit>();
+builder.Services.AddX402Payments();
 
 builder.Services.AddClientAddressFromProxy();
 builder.Services.AddWebAppCors();
@@ -43,5 +45,6 @@ app.MapHealthChecks("/health").DisableRateLimiting();
 app.MapOpenApi();
 app.MapLinkEndpoints();
 app.MapAgentEndpoints();
+app.MapPaymentEndpoints();
 
 app.Run();
