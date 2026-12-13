@@ -1,0 +1,13 @@
+{
+  "name": "brief-to-release",
+  "displayName": "Brief to release",
+  "version": "0.1.0",
+  "description": "Brief to release, one slice at a time: brief, spec, Gherkin, failing tests, build, review and an automatic release, with human gates. Works on any stack through stack adapters.",
+  "author": {
+    "name": "Jamey McElveen",
+    "url": "https://github.com/jameymcelveen"
+  },
+  "homepage": "https://github.com/jameymcelveen/shortlink-agent/tree/main/plugins/brief-to-release",
+  "repository": "https://github.com/jameymcelveen/shortlink-agent",
+  "keywords": ["bdd", "gherkin", "spec-driven", "workflow", "release", "human-in-the-loop"]
+}

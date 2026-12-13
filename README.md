@@ -250,6 +250,16 @@ What the AI got wrong, and how it was caught:
 - **Model quota.** The setup assumed the newest small model; the subscription had no quota for it. The script now falls back through a list, and `gpt-4.1-mini` is what runs.
 - **A small one the tests caught in slice 2:** the page title leaked into the page text sent to the model, counted twice. A fetcher test failed and the HTML cleaner was fixed.
 
+## Use this workflow in another project
+
+The way this repo is built is packaged as a Claude Code plugin in [plugins/brief-to-release](plugins/brief-to-release/README.md): the method as a skill, `/brief-to-release:setup`, `brief`, `slice`, `review`, `save` and `publish` commands, a reviewer agent, a guard hook for main, and templates for CLAUDE.md, the human gates, CI and the auto-release workflow. The method is the same on every stack; the build and test commands, Gherkin runner and CI come from a stack adapter (.NET and Angular, TypeScript on Node, or Python, or one setup proposes from the repository).
+
+```text
+/plugin marketplace add jameymcelveen/shortlink-agent
+/plugin install brief-to-release@jamey-workflows
+/brief-to-release:setup
+```
+
 ## Honest limits
 
 - A demo, not a production system. Ten eval cases show the method; they do not prove the agent is right in general.

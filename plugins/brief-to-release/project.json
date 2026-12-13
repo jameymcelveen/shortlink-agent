@@ -1,0 +1,22 @@
+{
+  "name": "brief-to-release-plugin",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "tags": [
+    "scope:plugins"
+  ],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "{workspaceRoot}/.claude-plugin/marketplace.json"
+      ],
+      "options": {
+        "command": "node --test tests/plugin.test.mjs",
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}

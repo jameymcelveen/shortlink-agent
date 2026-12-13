@@ -1,0 +1,35 @@
+{
+  "stack": "python",
+  "description": "Python with pytest for unit tests, pytest-bdd for Gherkin scenarios and ruff for lint and format.",
+  "commands": {
+    "build": "",
+    "test": "pytest",
+    "lint": "ruff check .",
+    "format": "ruff format --check ."
+  },
+  "bdd": {
+    "runner": "pytest-bdd",
+    "features": "features/",
+    "steps": "tests/steps/"
+  },
+  "unitTests": "tests/, one test_*.py per module",
+  "packages": [
+    {
+      "name": "pytest",
+      "reason": "unit tests"
+    },
+    {
+      "name": "pytest-bdd",
+      "reason": "runs the Gherkin scenarios in features/"
+    },
+    {
+      "name": "ruff",
+      "reason": "lint and format check"
+    }
+  ],
+  "scaffold": [
+    ".python-version",
+    "pyproject.toml with a dev extra for pytest, pytest-bdd and ruff",
+    "one passing smoke test in tests/ (pytest fails a run that finds no tests)"
+  ]
+}

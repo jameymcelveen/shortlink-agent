@@ -1,0 +1,73 @@
+name: Branch cleanup
+
+# Deletes a pull request's branch once it merges, and once a day sweeps up any
+# branch whose merged pull request was missed. A branch is only deleted when
+# its tip is still the merged pull request's head, so new work pushed after
+# the merge is never lost. The default branch is never touched.
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  merged:
+    name: Delete the merged branch
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      DEFAULT: ${{ github.event.repository.default_branch }}
+    steps:
+      - name: Delete it if nothing new was pushed
+        run: |
+          [ "$BRANCH" != "$DEFAULT" ] || { echo "Not deleting the default branch."; exit 0; }
+          tip=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${BRANCH}" --jq .object.sha 2>/dev/null || true)
+          if [ -z "$tip" ]; then
+            echo "$BRANCH is already gone."
+          elif [ "$tip" != "$HEAD_SHA" ]; then
+            echo "Keeping $BRANCH: it has commits after the merge."
+          else
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/${BRANCH}"
+            echo "Deleted $BRANCH."
+          fi
+
+  sweep:
+    name: Sweep merged branches
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DEFAULT: ${{ github.event.repository.default_branch }}
+    steps:
+      - name: Delete branches whose pull request merged
+        run: |
+          owner=${GITHUB_REPOSITORY%%/*}
+          gh api "repos/${GITHUB_REPOSITORY}/branches?per_page=100" --jq '.[] | "\(.name) \(.commit.sha)"' |
+            while read -r branch tip; do
+              [ "$branch" != "$DEFAULT" ] || continue
+              merged=$(gh api -X GET "repos/${GITHUB_REPOSITORY}/pulls" -f state=closed -f head="${owner}:${branch}" -f per_page=100 \
+                --jq "[.[] | select(.merged_at != null and .head.sha == \"$tip\")] | length")
+              if [ "$merged" -gt 0 ]; then
+                gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/${branch}"
+                echo "Deleted $branch."
+              else
+                echo "Keeping $branch."
+              fi
+            done

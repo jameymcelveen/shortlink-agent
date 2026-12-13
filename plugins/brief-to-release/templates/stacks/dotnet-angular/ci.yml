@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NX_NO_CLOUD: "true"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: npm ci
+      # The same four commands as .claude/brief-to-release.json. Once the
+      # workspace grows, switch to `npx nx affected` with nrwl/nx-set-shas.
+      - name: Check .NET formatting
+        run: dotnet format --verify-no-changes
+      - run: npx nx run-many -t build
+      - run: npx nx run-many -t lint
+      - run: npx nx run-many -t test

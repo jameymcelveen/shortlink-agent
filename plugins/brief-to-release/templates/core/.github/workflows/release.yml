@@ -1,0 +1,145 @@
+name: Release
+
+# Ships main without anyone at a terminal. When CI passes on a push to main,
+# this job picks the next version, creates the tag and GitHub release, and
+# starts the Deploy workflow on that tag when the repository has one
+# (.github/workflows/deploy.yml with a workflow_dispatch trigger).
+#
+# The version bump comes from the labels on the pull requests merged since the
+# last release: release:major, release:minor, or patch when neither is there.
+# A release is skipped when every one of those pull requests has release:skip.
+#
+# Tags made with the workflow token do not start other workflows, so the tag
+# push alone would not deploy. Starting Deploy by workflow_dispatch on the tag
+# is the one event that token may trigger, and it runs exactly as a pushed tag
+# would: same verify job, same production environment, same Azure sign-in.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Releases the tip of main by hand, for example after a skipped release.
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to raise
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag, release and deploy
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # creates the tag and the release
+      actions: write # starts the Deploy workflow
+      pull-requests: read # reads the release labels
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      MANUAL_BUMP: ${{ inputs.bump }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pick the next version
+        id: version
+        run: |
+          git fetch --quiet --tags origin main
+
+          # A newer push to main will release itself once its own CI passes.
+          tip=$(git rev-parse origin/main)
+          if [ "$SHA" != "$tip" ]; then
+            echo "Skipping: $SHA is no longer the tip of main ($tip)."
+            exit 0
+          fi
+          if git tag --points-at "$SHA" | grep -q '^v'; then
+            echo "Skipping: $SHA is already released as $(git tag --points-at "$SHA" | grep '^v' | head -1)."
+            exit 0
+          fi
+
+          last=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
+          if [ -z "$last" ]; then
+            last=v0.0.0
+            range="$SHA"
+          else
+            range="$last..$SHA"
+          fi
+
+          # Pull request numbers from merge commits ("Merge pull request #12")
+          # and squash merges ("Some change (#12)").
+          prs=$(git log --first-parent --format=%s "$range" \
+            | grep -oE '^Merge pull request #[0-9]+|\(#[0-9]+\)$' \
+            | grep -oE '[0-9]+' | sort -un || true)
+
+          bump=${MANUAL_BUMP:-patch}
+          total=0
+          skipped=0
+          for pr in $prs; do
+            # Fail rather than guess: an unread release:skip must not ship.
+            labels=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${pr}/labels" --jq '.[].name')
+            total=$((total + 1))
+            if printf '%s\n' "$labels" | grep -qx 'release:skip'; then
+              skipped=$((skipped + 1))
+              continue
+            fi
+            if printf '%s\n' "$labels" | grep -qx 'release:major'; then
+              bump=major
+            elif printf '%s\n' "$labels" | grep -qx 'release:minor' && [ "$bump" = patch ]; then
+              bump=minor
+            fi
+          done
+
+          if [ -z "$MANUAL_BUMP" ] && [ "$total" -gt 0 ] && [ "$skipped" -eq "$total" ]; then
+            echo "Skipping: every pull request since $last has release:skip."
+            exit 0
+          fi
+
+          IFS=. read -r major minor patch <<< "${last#v}"
+          case "$bump" in
+            major) next="v$((major + 1)).0.0" ;;
+            minor) next="v${major}.$((minor + 1)).0" ;;
+            *) next="v${major}.${minor}.$((patch + 1))" ;;
+          esac
+          echo "Releasing $next ($bump after $last) at $SHA."
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+
+      - name: Create the tag and release
+        if: steps.version.outputs.next != ''
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          gh release create "$NEXT" --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+            --title "$NEXT" --generate-notes
+
+      - name: Start the deploy
+        if: steps.version.outputs.next != ''
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          if [ ! -f .github/workflows/deploy.yml ]; then
+            echo "### Released $NEXT" >> "$GITHUB_STEP_SUMMARY"
+            echo "No deploy workflow in this repository, so nothing was deployed."
+            exit 0
+          fi
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref "$NEXT"
+          {
+            echo "### Released $NEXT"
+            echo
+            echo "Deploy started on the tag: https://github.com/${GITHUB_REPOSITORY}/actions/workflows/deploy.yml"
+          } >> "$GITHUB_STEP_SUMMARY"
