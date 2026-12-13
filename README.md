@@ -256,7 +256,7 @@ The way this repo is built is packaged as a Claude Code plugin in [plugins/brief
 
 ```text
 /plugin marketplace add jameymcelveen/shortlink-agent
-/plugin install brief-to-release@jamey-workflows
+/plugin install brief-to-release@agents-for-good
 /brief-to-release:setup
 ```
 

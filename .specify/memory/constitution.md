@@ -19,7 +19,7 @@ describe in plain words gets a Gherkin scenario in `features/`. Smaller rules ge
 
 ### III. A Person Decides
 
-The AI proposes and Jamey decides. The gates in `docs/process/HUMAN-GATES.md` MUST be honored. In the
+The AI proposes and the owner decides. The gates in `docs/process/HUMAN-GATES.md` MUST be honored. In the
 product, the agent MUST NOT publish a risky link on its own.
 
 ### IV. Safe by Default
@@ -34,18 +34,18 @@ A rule that a tool can check SHOULD be enforced by that tool instead of by memor
 
 ## Technology Constraints
 
-The stack is the one listed in `SPEC.md`. A new package MUST have a one-line reason and Jamey's yes
+The stack is the one listed in `SPEC.md`. A new package MUST have a one-line reason and the owner's yes
 before it is added.
 
 ## Development Workflow
 
 The order is specify, plan, tasks, tests, build, review, release. Once the solution exists,
 `dotnet build`, `dotnet test` and `dotnet format --verify-no-changes` MUST pass before a slice is
-called done. Commits are made per slice, and only when Jamey says so.
+called done. Commits are made per slice, and only when the owner says so.
 
 ## Governance
 
-Changes to this file need Jamey's yes. Versions follow semantic versioning: major for removing or
+Changes to this file need the owner's yes. Versions follow semantic versioning: major for removing or
 redefining a principle, minor for adding one, patch for wording. Each slice review checks the diff
 against these principles.
 

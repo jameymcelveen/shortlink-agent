@@ -101,7 +101,7 @@ export const SLIDES: readonly Slide[] = [
       'A person approves anything risky',
     ],
     notes:
-      'Hi, I am Jamey. This is a small, finished project I built to show how I work: one agent with one job, a human gate, evals, and an AI-native process you can see in the repo. The app is live at agents-for-good.jameymcelveen.com.',
+      'Hi. This is a small, finished project I built to show how I work: one agent with one job, a human gate, evals, and an AI-native process you can see in the repo. The app is live at agents-for-good.jameymcelveen.com.',
   },
   {
     layout: 'points',

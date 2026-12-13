@@ -10,7 +10,7 @@ In Claude Code, in the new project's folder:
 
 ```text
 /plugin marketplace add jameymcelveen/shortlink-agent
-/plugin install brief-to-release@jamey-workflows
+/plugin install brief-to-release@agents-for-good
 /brief-to-release:setup
 ```
 
