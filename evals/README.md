@@ -21,7 +21,7 @@ make evals
 The runner prints one line per case, then the pass rate, unsafe allows, p95 latency and tokens. It exits with
 an error if any case was an unsafe allow or the pass rate is under 80% (`--min 0.9` to change it). It also
 writes `evals/results/latest.json`, which names the prompt version and model, so a run can be committed next
-to the prompt change it checks.
+to the prompt change it checks. The web app's Evals tab shows the committed `latest.json`, case by case.
 
 ## How cases are scored
 

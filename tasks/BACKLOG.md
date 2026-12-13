@@ -111,11 +111,11 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 - [ ] Agent trace uses the SKY UX split view pattern: a list of agent runs (pending first), and a workspace that replays one run step by step: input, prompt version, tool call, tool result, verdict, reason, tokens and latency (first version 2026-12-13: a list of this browser's runs beside a replay pane, built from SKY boxes; not yet the SKY split view component, and only runs made in this browser, since visitors never sign in)
 - [ ] Live view: a run started from the explorer streams its steps to the trace page as they happen (server-sent events)
 - [ ] The review queue is the human gate: Approve and Reject in the summary action bar, then the next pending run opens (Approve and Reject work on the replay pane today, with the creator token held in memory)
-- [ ] Evals and monitoring page: key info tiles for eval pass rate, verdict mix, p95 latency, tokens and cost per day, and model calls left today
+- [ ] Evals and monitoring page: key info tiles for eval pass rate, verdict mix, p95 latency, tokens and cost per day, and model calls left today (first version 2026-12-13: SKY key info tiles for the committed run's pass rate, unsafe allows, p95 latency and tokens, plus prompt version, model calls left today and the review limit from GET /agent/status; the cases table marks each case's latest verdict. Verdict mix and cost per day still to do)
 - [ ] Charts drawn with SKY UX data visualization colors; plain SVG first, a chart package only if Jamey approves one (ask)
 - [ ] Eval history: each eval run is stored with prompt version and model, so the page shows the pass rate over prompt versions
 - [ ] Telemetry: OpenTelemetry traces and metrics to Application Insights, using the GenAI semantic conventions for model calls (ask, packages)
-- [ ] Inline help that explains, in plain words, what an eval is, what a trace is and why both matter for an agent in production
+- [ ] Inline help that explains, in plain words, what an eval is (done on the Evals page), what a trace is and why both matter for an agent in production
 
 ## Slice 8: how it was built
 

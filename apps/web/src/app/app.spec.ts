@@ -40,7 +40,7 @@ describe('App shell', () => {
     await tabset.clickTabButton('Evals');
     await settle(fixture);
     expect(router.url).toBe('/evals');
-    expect(text()).toContain('pass rate');
+    expect(text()).toContain('What an eval is');
   });
 
   it('follows a route change made outside the tabs, such as Back', async () => {
@@ -49,7 +49,7 @@ describe('App shell', () => {
     await settle(fixture);
     // The tabset must not bounce the URL back to the old tab.
     expect(router.url).toBe('/evals');
-    expect(text()).toContain('pass rate');
+    expect(text()).toContain('What an eval is');
   });
 
   it('sends unknown paths to Home', async () => {
