@@ -16,7 +16,7 @@
     {"id": "cf", "label": "Cloudflare", "x": 4, "y": 1, "line": "req", "icon": "security-46"},
     {"id": "api", "label": "ShortLink API", "x": 7, "y": 1, "line": "req", "icon": "programming-15"},
     {"id": "sql", "label": "SQL Server", "x": 10, "y": 6, "line": "hum", "icon": "programming-17"},
-    {"id": "agent", "label": "Review agent", "x": 4, "y": 6, "line": "agt", "icon": "security-26"},
+    {"id": "agent", "label": "Review agent", "x": 4, "y": 6, "line": "agt", "icon": "ml-ai-chip"},
     {"id": "openai", "label": "Azure OpenAI", "x": 1, "y": 9, "line": "agt", "icon": "tech-23"},
     {"id": "guard", "label": "SSRF guard", "x": 7, "y": 9, "line": "fet", "icon": "security-50"},
     {"id": "web", "label": "Target page", "x": 10, "y": 9, "line": "fet", "icon": "startup-48"},
