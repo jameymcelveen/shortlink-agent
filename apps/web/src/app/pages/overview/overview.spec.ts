@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { SkyActionButtonHarness } from '@skyux/layout/testing';
 import { SkyStatusIndicatorHarness } from '@skyux/indicators/testing';
 import { CreatedLinks } from '../../api/created-links';
 import { renderApp, settle, TEST_API } from '../../testing/render';
@@ -51,10 +50,21 @@ describe('Overview', () => {
     expect(app.text()).not.toContain('Nothing waits for you');
   });
 
-  it('offers the common actions', async () => {
+  it('offers the common actions, each with its art and a link', async () => {
     const app = await renderApp('/overview');
-    const actions = await app.loader.getAllHarnesses(SkyActionButtonHarness);
-    const headers = await Promise.all(actions.map((a) => a.getHeaderText()));
+    const actions = Array.from(
+      app.element.querySelectorAll<HTMLAnchorElement>('a.sla-action'),
+    );
+    expect(actions.every((a) => a.querySelector('sla-iso-art img'))).toBe(true);
+    expect(actions.map((a) => a.getAttribute('href'))).toEqual([
+      '/home',
+      '/agent-trace',
+      '/security',
+      '/architecture',
+    ]);
+    const headers = actions.map((a) =>
+      a.querySelector('.sla-action-title')?.textContent?.trim(),
+    );
     expect(headers).toEqual([
       'Shorten a link',
       'Ask the agent',

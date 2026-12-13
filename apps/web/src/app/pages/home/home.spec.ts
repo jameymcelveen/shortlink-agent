@@ -1,5 +1,5 @@
 import { SkyStatusIndicatorHarness } from '@skyux/indicators/testing';
-import { HOME_PATH, SHOWCASE_PAGES } from '../showcase-pages';
+import { HOME_PATH, SHOWCASE_PAGES, SOURCE_URL } from '../showcase-pages';
 import { renderApp, settle, TEST_API } from '../../testing/render';
 
 describe('Home', () => {
@@ -82,5 +82,15 @@ describe('Home', () => {
     const app = await shorten('');
     app.http.expectNone(`${TEST_API}/links`);
     expect(app.router.url).toBe('/home');
+  });
+
+  it('links to the source from a Home card and from the header', async () => {
+    const { element } = await renderApp('/home');
+    const banner = element.querySelector<HTMLAnchorElement>('a.sla-source');
+    expect(banner?.href).toBe(SOURCE_URL);
+    expect(banner?.rel).toBe('noopener');
+    const header = element.querySelector<HTMLAnchorElement>('a.sla-source-link');
+    expect(header?.href).toBe(SOURCE_URL);
+    expect(header?.getAttribute('aria-label')).toBe('View the source on GitHub');
   });
 });

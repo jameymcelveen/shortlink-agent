@@ -24,8 +24,7 @@ import { PAGE_ART, PageArtName } from './page-art';
       float: right;
       width: 104px;
       height: 104px;
-      margin: -64px -8px 0 12px;
-      shape-outside: circle(40% at 50% 45%);
+      margin: -64px -8px 8px 16px;
       pointer-events: none;
     }
 
@@ -39,7 +38,7 @@ import { PAGE_ART, PageArtName } from './page-art';
       :host {
         width: 80px;
         height: 80px;
-        margin: -56px -8px 0 8px;
+        margin: -56px -8px 8px 12px;
       }
     }
   `,
@@ -50,9 +49,14 @@ export class IsoArt {
   /** Which entry of PAGE_ART to show. */
   public readonly name = input.required<PageArtName>();
 
+  /** Force one look, for art that sits on a surface that is always dark. */
+  public readonly look = input<'auto' | 'day' | 'night'>('auto');
+
   protected readonly src = computed(() => {
     const art = PAGE_ART[this.name()];
-    const theme = this.#colorMode.mode() === 'dark' ? 'night' : 'day';
+    const look = this.look();
+    const theme =
+      look !== 'auto' ? look : this.#colorMode.mode() === 'dark' ? 'night' : 'day';
     return `page-art/${iconPngName(art.icon, art.color, theme)}`;
   });
 }

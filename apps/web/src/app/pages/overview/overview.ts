@@ -7,15 +7,16 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SkyStatusIndicatorModule } from '@skyux/indicators';
 import { RouterLink } from '@angular/router';
-import { SkyActionButtonModule, SkyBoxModule } from '@skyux/layout';
+import { SkyBoxModule } from '@skyux/layout';
 import { CreatedLinks } from '../../api/created-links';
 import { LinkApi } from '../../api/link-api';
 import { IsoArt } from '../iso-art/iso-art';
+import { PageArtName } from '../iso-art/page-art';
 
-/** A common action on Overview, shown as a SKY UX action button. */
+/** A common action on Overview, shown as a card with its isometric art. */
 interface OverviewAction {
   readonly path: string;
-  readonly icon: string;
+  readonly art: PageArtName;
   readonly title: string;
   readonly details: string;
 }
@@ -29,7 +30,6 @@ interface OverviewAction {
   imports: [
     IsoArt,
     RouterLink,
-    SkyActionButtonModule,
     SkyBoxModule,
     SkyStatusIndicatorModule,
   ],
@@ -47,28 +47,28 @@ export class Overview {
   protected readonly actions: readonly OverviewAction[] = [
     {
       path: 'home',
-      icon: 'link',
+      art: 'actionShorten',
       title: 'Shorten a link',
       details:
         'Paste an address on Home and get a short code from the live API.',
     },
     {
       path: 'agent-trace',
-      icon: 'bot',
+      art: 'actionAgent',
       title: 'Ask the agent',
       details:
         'Send a link to the review agent, replay its run step by step, and approve or reject what it holds back.',
     },
     {
       path: 'security',
-      icon: 'shield-keyhole',
+      art: 'actionSecurity',
       title: 'Run a security demo',
       details:
-        'See the SSRF guard and rate limits refuse bad requests. Arrives in a later slice.',
+        'Watch the SSRF guard, rate limits and prompt-injection tripwire refuse bad requests.',
     },
     {
       path: 'architecture',
-      icon: 'vehicle-subway',
+      art: 'actionTour',
       title: 'Start the tour',
       details: 'Ride the metro map from the browser to the model and back.',
     },
