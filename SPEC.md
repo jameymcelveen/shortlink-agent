@@ -20,7 +20,7 @@ A small, finished C# repo that shows how Jamey builds, for the Blackbaud Princip
 - .NET (current LTS), C#, ASP.NET Core minimal APIs, OpenAPI.
 - SQL Server in Docker with EF Core for links and approvals.
 - Cosmos DB (local emulator) for click events.
-- Azure OpenAI for the agent (Jamey's decision, 2026-12-12, to match the role's Azure stack). Deployment name, endpoint and key from configuration, never hard-coded. Official SDK if it fits, otherwise a thin HttpClient wrapper behind an interface.
+- Azure OpenAI for the agent (Jamey's decision, 2026-12-12, to match the role's Azure stack). Deployment name and endpoint from configuration, never hard-coded. In Azure the API signs in with its managed identity, so no key exists; a key is accepted only for local runs. Official SDK if it fits, otherwise a thin HttpClient wrapper behind an interface.
 - xUnit for unit tests. Gherkin scenarios in features/ with a .NET runner (Reqnroll is the expected choice; verify it is current first).
 - Angular with Blackbaud SKY UX (modern theme) for the web app in apps/web.
 - Nx monorepo: one workspace holds the .NET projects (through @nx/dotnet) and the Angular app. CI runs only what a change affects.

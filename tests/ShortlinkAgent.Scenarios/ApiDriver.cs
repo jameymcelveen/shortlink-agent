@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
+using ShortlinkAgent.Agent;
 using ShortlinkAgent.Clicks;
 using ShortlinkAgent.Links;
 
@@ -26,7 +27,19 @@ public sealed class ApiDriver : IDisposable
     /// <summary>Set to read the visitor's address from a proxy header, as behind Cloudflare.</summary>
     public string? ClientAddressHeader { get; set; }
 
+    /// <summary>Agent reviews one address may ask for in a minute.</summary>
+    public int ReviewsPerMinute { get; set; } = 1000;
+
     public InMemoryLinkStore Links { get; } = new();
+
+    public ScriptedChatModel Model { get; } = new();
+
+    public CannedPageFetcher Pages { get; } = new();
+
+    public ManualTimeProvider Clock { get; } = new();
+
+    /// <summary>The running API's services, for steps that use a part of it directly.</summary>
+    public IServiceProvider Services => (_factory ?? throw new InvalidOperationException("The API has not started.")).Services;
 
     public HttpClient Client => _client ??= Start();
 
@@ -44,6 +57,8 @@ public sealed class ApiDriver : IDisposable
             host.UseSetting("ShortLinks:WebOrigins:0", WebOrigin);
             host.UseSetting("ShortLinks:ClientAddressHeader", ClientAddressHeader);
             host.UseSetting("ShortLinks:RequestsPerMinute", RequestsPerMinute.ToString(CultureInfo.InvariantCulture));
+            host.UseSetting("AzureOpenAI:Endpoint", "https://model.example/");
+            host.UseSetting("AzureOpenAI:ReviewsPerMinute", ReviewsPerMinute.ToString(CultureInfo.InvariantCulture));
             host.ConfigureTestServices(services =>
             {
                 services.RemoveAll<IHostedService>();
@@ -51,6 +66,12 @@ public sealed class ApiDriver : IDisposable
                 services.RemoveAll<IClickStore>();
                 services.AddSingleton<ILinkStore>(Links);
                 services.AddSingleton<IClickStore, InMemoryClickStore>();
+                services.RemoveAll<IChatModel>();
+                services.RemoveAll<IPageFetcher>();
+                services.RemoveAll<TimeProvider>();
+                services.AddSingleton<IChatModel>(Model);
+                services.AddSingleton<IPageFetcher>(Pages);
+                services.AddSingleton<TimeProvider>(Clock);
                 services.Configure<HealthCheckServiceOptions>(health => health.Registrations.Clear());
             });
         });

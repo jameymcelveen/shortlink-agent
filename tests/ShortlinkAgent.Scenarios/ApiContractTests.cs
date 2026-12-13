@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using ShortlinkAgent.Agent;
+using ShortlinkAgent.Links;
 
 namespace ShortlinkAgent.Scenarios;
 
@@ -13,13 +15,71 @@ public sealed class ApiContractTests : IDisposable
     public void Dispose() => _api.Dispose();
 
     [Fact]
-    public async Task Asking_for_a_review_is_refused_until_reviews_exist()
+    public async Task A_misspelled_review_field_is_refused_rather_than_ignored()
     {
-        var response = await _api.Client.PostAsJsonAsync("/links", new { url = "https://example.com/", review = true }, Token);
+        var response = await _api.Client.PostAsJsonAsync("/links", new { url = "https://example.com/", reveiw = true }, Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal(0, _api.Links.Count);
+    }
+
+    [Fact]
+    public async Task The_creator_token_is_shown_once_and_only_its_hash_is_stored()
+    {
+        var response = await _api.Client.PostAsJsonAsync("/links", new { url = "https://example.com/" }, Token);
+        var created = await response.Content.ReadFromJsonAsync<CreateLinkResult>(Token);
+
+        Assert.NotNull(created);
+        Assert.False(string.IsNullOrWhiteSpace(created.CreatorToken));
+        var stored = await _api.Links.FindAsync(created.Code, Token);
+        Assert.NotNull(stored);
+        Assert.NotEqual(created.CreatorToken, stored.CreatorTokenHash);
+        Assert.Equal(CreatorTokens.Hash(created.CreatorToken), stored.CreatorTokenHash);
+    }
+
+    [Fact]
+    public async Task The_review_trace_lists_each_step_with_tokens_and_prompt_version()
+    {
+        var response = await _api.Client.PostAsJsonAsync("/links", new { url = "https://example.com/docs", review = true }, Token);
+        var created = await response.Content.ReadFromJsonAsync<CreateLinkResult>(Token);
+
+        var review = await _api.Client.GetFromJsonAsync<AgentReview>($"/links/{created!.Code}/review", Token);
+
+        Assert.NotNull(review);
+        Assert.Equal(ReviewPrompt.Version, review.PromptVersion);
+        Assert.Equal(Verdict.Allow, review.Verdict);
+        Assert.Equal(["model", "tool", "model", "verdict"], review.Steps.Select(step => step.Kind));
+        Assert.Equal(200, review.InputTokens);
+    }
+
+    [Fact]
+    public async Task Approving_without_the_creator_token_is_forbidden()
+    {
+        _api.Model.Verdicts["https://example.test/login"] = Verdict.Review;
+        var response = await _api.Client.PostAsJsonAsync("/links", new { url = "https://example.test/login", review = true }, Token);
+        var created = await response.Content.ReadFromJsonAsync<CreateLinkResult>(Token);
+
+        var approve = await _api.Client.PostAsync(new Uri($"/links/{created!.Code}/approve", UriKind.Relative), null, Token);
+
+        Assert.Equal(HttpStatusCode.Forbidden, approve.StatusCode);
+        Assert.Equal("application/problem+json", approve.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task The_browser_may_send_the_creator_token()
+    {
+        using var preflight = Preflight(ApiDriver.WebOrigin);
+        preflight.Headers.Remove("Access-Control-Request-Headers");
+        preflight.Headers.Add("Access-Control-Request-Headers", "content-type,x-creator-token");
+
+        var response = await _api.Client.SendAsync(preflight, Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Contains(
+            "x-creator-token",
+            string.Join(",", response.Headers.GetValues("Access-Control-Allow-Headers")),
+            StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -116,5 +176,8 @@ public sealed class ApiContractTests : IDisposable
         Assert.Contains("\"/links\"", document, StringComparison.Ordinal);
         Assert.Contains("\"/{code}\"", document, StringComparison.Ordinal);
         Assert.Contains("\"/links/{code}/stats\"", document, StringComparison.Ordinal);
+        Assert.Contains("\"/links/{code}/review\"", document, StringComparison.Ordinal);
+        Assert.Contains("\"/links/{code}/approve\"", document, StringComparison.Ordinal);
+        Assert.Contains("\"/links/{code}/reject\"", document, StringComparison.Ordinal);
     }
 }
