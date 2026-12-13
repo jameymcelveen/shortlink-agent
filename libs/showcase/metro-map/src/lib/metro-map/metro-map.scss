@@ -1,4 +1,4 @@
-:host{display:block}
+:host{display:block;isolation:isolate}
 .mm-stage{position:relative;overflow:hidden;border-radius:10px;border:1px solid #c9c3b9;background:#f1eee8;--gnd:#faf8f4;--grd:#e6e1d8;--top:#fff;--sx:rgb(205 197 184/.55);--sy:rgb(186 177 162/.55);--ink:#141312;--glass:rgb(255 255 255/.42);--glassedge:rgb(255 255 255/.75)}
 .mm-night{--gnd:#0a111c;--grd:#18263a;--top:#12202f;--sx:rgb(20 36 56/.5);--sy:rgb(14 27 43/.5);--ink:#eef6ff;--glass:rgb(14 26 42/.38);--glassedge:rgb(160 200 255/.28);border-color:#05090f;background:radial-gradient(ellipse at 50% 40%,#0f1a2b,#05090f 75%)}
 .mm-plane{position:absolute;left:50%;top:0;transform-style:preserve-3d}

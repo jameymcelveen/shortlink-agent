@@ -261,16 +261,22 @@
   --sla-page-accent: #8fb4ff;
 }
 
+// The header lays itself out by its own width, not the window's, so it
+// still fits when a side panel pushes the page over.
+.sla-header {
+  container: sla-header / inline-size;
+}
+
 // On wide screens keep one row. If the links run a few pixels long, as can
 // happen with another font, they scroll instead of pushing the buttons down.
-@media (width >= 1280px) {
+@container sla-header (width >= 1280px) {
   .sla-header-inner {
     flex-wrap: nowrap;
   }
 }
 
 // On narrow screens the links get their own scrolling row under the brand.
-@media (width <= 1100px) {
+@container sla-header (width <= 1100px) {
   .sla-nav {
     order: 3;
     flex-basis: 100%;
@@ -282,7 +288,7 @@
 }
 
 // On phones, keep the brand and actions on one row with tighter spacing.
-@media (width <= 600px) {
+@container sla-header (width <= 600px) {
   .sla-header-inner {
     column-gap: 8px;
     padding: 8px var(--sky-space-inline-m, 16px) 0;
@@ -291,7 +297,9 @@
   .sla-brand {
     font-size: 16px;
   }
+}
 
+@media (width <= 600px) {
   .sla-main {
     padding-inline: var(--sky-space-inline-m, 16px);
   }
@@ -300,7 +308,7 @@
 // On the smallest phones the brand shows only its mark, so the source link,
 // color mode button and Present slides still fit on one row. The name stays
 // for screen readers.
-@media (width <= 440px) {
+@container sla-header (width <= 440px) {
   .sla-brand-text {
     position: absolute;
     width: 1px;
@@ -308,5 +316,13 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+// An open side panel pushes the page over instead of covering it. On
+// narrow screens the panel takes the whole width, so it covers the page.
+@media (width > 800px) {
+  :host(.sla-has-panel) {
+    padding-right: 400px;
   }
 }

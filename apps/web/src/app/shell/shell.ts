@@ -43,7 +43,8 @@ import { SidePanel } from './side-panel';
  * note under the header points to it, and to the X-ray button beside it,
  * until the visitor dismisses it. The X-ray button outlines the components
  * on the page and opens a Built with panel that counts them. Only one panel
- * is open at a time.
+ * is open at a time, and on wider screens it pushes the page over rather
+ * than covering it.
  */
 @Component({
   selector: 'sla-shell',
@@ -62,6 +63,9 @@ import { SidePanel } from './side-panel';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
+  host: {
+    '[class.sla-has-panel]': 'tour.isOpen() || xray.isOpen()',
+  },
 })
 export class Shell {
   readonly #router = inject(Router);
