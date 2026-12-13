@@ -29,17 +29,20 @@ See [metro-map.schema.json](metro-map.schema.json), and
 
 ## Icons
 
-The icons are licensed Envato isometric packs. **Never commit the SVG files.** The repo holds only icon
-ids and their measured anchors ([iso-icon-anchors.ts](src/lib/iso-icon-anchors.ts)).
+The icons are licensed Envato isometric packs. **Never commit the SVG files.** The repo holds icon ids,
+measured anchors ([iso-icon-anchors.ts](src/lib/iso-icon-anchors.ts)) and small rendered PNGs of only
+the icons the maps use, which count as part of the finished site rather than reusable source art.
 
-- The component loads `<baseUrl>/<pack>/shadow/<id>.svg` at run time. `baseUrl` defaults to `iso-icons`;
-  change it with `provideMetroIcons({ baseUrl })`.
-- Local: `npm run icons:sync` copies the icons the map files use from `~/dev/assets/images/iso`
-  (or `ISO_ICON_DIR`) into `apps/web/public/iso-icons/`, which git ignores.
-- A missing icon is not an error. The station shows its tile and ring without art, so a clean clone and
-  CI still render every map.
-- The yellow highlight `#f6d84c` in each icon is swapped for the home line color. Icons with no yellow
-  get their lightest grey tinted instead. The night look remaps the greys to dark blues.
+- `npm run icons:render` reads every `*.map.json`, takes each icon from `~/dev/assets/images/iso`
+  (or `ISO_ICON_DIR`), recolors it for its home line, and writes
+  `apps/web/public/metro-icons/<id>.<rrggbb>.<night|day>.png` at 128 px. It prints an anchor for any
+  icon that has none yet. It needs Node 24 and Playwright with Chromium (not a repo dependency).
+- Commit the PNGs. Run the script again after adding an icon or changing a line color.
+- The component loads those PNGs; change the folder with `provideMetroIcons({ baseUrl })`. A missing
+  PNG is not an error: the station shows its tile and ring without art.
+- Recoloring (in [icon-art.ts](src/lib/icon-art.ts), shared with the script): the yellow highlight
+  `#f6d84c` becomes the home line color, icons with no yellow get their lightest grey tinted instead,
+  and the night look remaps the greys to dark blues.
 
 ## How it renders
 

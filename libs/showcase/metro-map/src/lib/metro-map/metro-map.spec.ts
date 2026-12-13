@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MetroIconRegistry } from '../icon-registry';
-import { DEFAULT_ANCHOR } from '../icons';
+import { provideMetroIcons } from '../icon-registry';
 import { MetroMap } from '../metro-map.model';
 import { MetroMapComponent } from './metro-map';
 
@@ -19,12 +18,6 @@ const map: MetroMap = {
   ],
 };
 
-class FakeRegistry {
-  public anchor = () => DEFAULT_ANCHOR;
-  public load = (id: string) =>
-    Promise.resolve(id === 'education-laptop-front' ? '<svg><path fill="#f6d84c"/></svg>' : null);
-}
-
 describe('MetroMapComponent', () => {
   let fixture: ComponentFixture<MetroMapComponent>;
   let element: HTMLElement;
@@ -32,7 +25,7 @@ describe('MetroMapComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MetroMapComponent],
-      providers: [{ provide: MetroIconRegistry, useClass: FakeRegistry }],
+      providers: [provideMetroIcons({ baseUrl: '/art/' })],
     }).compileComponents();
     fixture = TestBed.createComponent(MetroMapComponent);
     fixture.componentRef.setInput('map', map);
@@ -72,11 +65,29 @@ describe('MetroMapComponent', () => {
     expect(api?.querySelectorAll('b')).toHaveLength(2);
   });
 
-  it('paints loaded icons in the home line color and skips missing ones', () => {
-    const images = element.querySelectorAll<HTMLImageElement>('.mm-pin img');
-    expect(images).toHaveLength(1);
-    expect(decodeURIComponent(images[0].src)).toContain('#2f7bf6');
-    expect(images[0].alt).toBe('');
+  it('shows the PNG rendered for each icon, line color and look', () => {
+    const sources = [...element.querySelectorAll<HTMLImageElement>('.mm-pin img')].map((img) =>
+      img.getAttribute('src'),
+    );
+    expect(sources).toEqual([
+      '/art/education-laptop-front.2f7bf6.night.png',
+      '/art/missing-1.2f7bf6.night.png',
+    ]);
+  });
+
+  it('drops an icon that fails to load and keeps the station', async () => {
+    const missing = element.querySelectorAll<HTMLImageElement>('.mm-pin img')[1];
+    missing.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+    expect(element.querySelectorAll('.mm-pin img')).toHaveLength(1);
+    expect(element.querySelectorAll('.mm-tile')).toHaveLength(3);
+  });
+
+  it('switches to the day PNGs in the day look', async () => {
+    fixture.componentRef.setInput('theme', 'day');
+    await fixture.whenStable();
+    const first = element.querySelector('.mm-pin img')?.getAttribute('src');
+    expect(first).toBe('/art/education-laptop-front.2f7bf6.day.png');
   });
 
   it('lets people pause and play the motion', async () => {
