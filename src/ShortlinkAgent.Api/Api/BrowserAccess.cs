@@ -8,7 +8,7 @@ public static class BrowserAccess
 {
     /// <summary>
     /// Lets the showcase web app call the API from the browser. Only the origins in ShortLinks:WebOrigins are allowed,
-    /// only for the methods and header the web app uses, and never with cookies.
+    /// only for the methods and headers the web app uses, and never with cookies.
     /// </summary>
     public static IServiceCollection AddWebAppCors(this IServiceCollection services)
     {
@@ -22,7 +22,7 @@ public static class BrowserAccess
             .Configure<IOptions<ShortLinkOptions>>((cors, links) => cors.AddDefaultPolicy(policy => policy
                 .WithOrigins([.. links.Value.WebOrigins])
                 .WithMethods(HttpMethods.Get, HttpMethods.Post)
-                .WithHeaders("Content-Type")));
+                .WithHeaders("Content-Type", CreatorTokens.HeaderName)));
         return services;
     }
 

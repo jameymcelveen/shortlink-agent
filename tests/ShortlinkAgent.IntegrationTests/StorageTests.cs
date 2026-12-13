@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using ShortlinkAgent.Agent;
 using ShortlinkAgent.Clicks;
 using ShortlinkAgent.Links;
 
@@ -25,6 +26,46 @@ public sealed class StorageTests(LiveApi api) : IClassFixture<LiveApi>
         Assert.True(await links.TryAddAsync(first with { Code = "BCDFGHK" }, Token));
 
         Assert.Equal(first, await links.FindAsync("BCDFGHJ", Token));
+    }
+
+    [Fact]
+    public async Task A_pending_link_changes_status_once_and_keeps_its_review()
+    {
+        await using var scope = api.Factory.Services.CreateAsyncScope();
+        var links = scope.ServiceProvider.GetRequiredService<ILinkStore>();
+        var pending = new Link("GGGGGGG", "https://example.com/pending", _start)
+        {
+            Status = LinkStatus.Pending,
+            ExpiresAt = _start.AddDays(7),
+            CreatorTokenHash = CreatorTokens.Hash("token"),
+        };
+        var review = new AgentReview(
+            "GGGGGGG",
+            Verdict.Review,
+            "A person should look.",
+            "example-pending",
+            ReviewPrompt.Version,
+            "gpt-4.1-mini",
+            1234,
+            500,
+            60,
+            [AgentFlags.PromptInjection],
+            [new AgentStep(1, "model", "Model answers", "{}", 1200, 500, 60)],
+            _start);
+
+        Assert.True(await links.TryAddAsync(pending, Token));
+        await links.AddReviewAsync(review, Token);
+
+        Assert.True(await links.TryChangeStatusAsync("GGGGGGG", LinkStatus.Pending, LinkStatus.Live, _start.AddHours(1), Token));
+        Assert.False(await links.TryChangeStatusAsync("GGGGGGG", LinkStatus.Pending, LinkStatus.Rejected, _start.AddHours(2), Token));
+
+        var saved = await links.FindAsync("GGGGGGG", Token);
+        Assert.Equal(pending with { Status = LinkStatus.Live, DecidedAt = _start.AddHours(1) }, saved);
+        var savedReview = await links.FindReviewAsync("GGGGGGG", Token);
+        Assert.NotNull(savedReview);
+        Assert.Equal(review.Reason, savedReview.Reason);
+        Assert.Equal(review.Flags, savedReview.Flags);
+        Assert.Equal(review.Steps, savedReview.Steps);
     }
 
     [Fact]

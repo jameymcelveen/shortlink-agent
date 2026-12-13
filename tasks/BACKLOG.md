@@ -18,7 +18,7 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 - [x] SQL Server (Docker) with EF Core and a unique index on the code
 - [x] First EF Core migration (links table and unique index), committed and applied when the API starts
 - [x] Cosmos DB emulator for click events
-- [ ] docker-compose.yml, GitHub Actions workflow (build, test, format check)
+- [x] docker-compose.yml, GitHub Actions workflow (build, test, format check)
 - [x] features/links.feature passing
 
 ## Monorepo and web shell (before slice 1 merges)
@@ -30,15 +30,15 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 
 ## Slice 2: the agent
 
-- [ ] Agent interface and Azure OpenAI implementation (deployment name, endpoint and key from config; decided 2026-12-12)
-- [ ] Record every step of a run (prompt version, tool call, tool result, verdict, tokens, latency) so the Agent trace page can replay it
-- [ ] fetch_page_summary tool behind the SSRF guard (timeout, size cap)
-- [ ] Structured verdict: allow, review, block
-- [ ] Pending state, approve and reject endpoints
-- [ ] Visitor ownership: an anonymous creator token on each link; a visitor can approve or reject only their own links; visitor links expire after 7 days (decided 2026-12-12, see features/sharing.feature)
-- [ ] Store each decision with prompt version, model, latency
-- [ ] EF Core migration for link state and agent decisions
-- [ ] features/agent-review.feature passing
+- [x] Agent interface and Azure OpenAI implementation (deployment name and endpoint from config, keyless through managed identity; official OpenAI client on the Azure v1 endpoint, see ADR 0003)
+- [x] Record every step of a run (prompt version, tool call, tool result, verdict, tokens, latency) so the Agent trace page can replay it (GET /links/{code}/review)
+- [x] fetch_page_summary tool behind the SSRF guard (timeout, size cap, every redirect rechecked, connection pinned to the checked address)
+- [x] Structured verdict: allow, review, block (JSON schema output, plus guardrails in code: injection tripwire, no allow without reading the page, failures go to a person)
+- [x] Pending state, approve and reject endpoints
+- [x] Visitor ownership: an anonymous creator token on each link; a visitor can approve or reject only their own links; visitor links expire after 7 days (decided 2026-12-12, see features/sharing.feature)
+- [x] Store each decision with prompt version, model, latency
+- [x] EF Core migration for link state and agent decisions
+- [x] features/agent-review.feature passing (and the sharing.feature scenarios for ownership, expiry, the review limit and the daily cap)
 
 ## Slice 3: evals and polish
 
@@ -86,7 +86,7 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 - [ ] Origin lock: the Container App accepts only Cloudflare traffic (a secret header or Cloudflare IP ranges), so nobody can bypass the US-only rule through the *.azurecontainerapps.io address
 - [ ] Vercel DNS (jameymcelveen.com): CNAME for agents-for-good to Static Web Apps. The static UI is not geo-blocked; the API it calls is
 - [x] CORS on the API allows only the two web hosts
-- [ ] Cost guards for open access: per-IP limits on link creation, a tighter per-IP limit on agent reviews, a daily cap on model calls, and an Azure budget alert at $30 a month
+- [ ] Cost guards for open access: per-IP limits on link creation, a tighter per-IP limit on agent reviews, a daily cap on model calls, and an Azure budget alert at $30 a month (the review limit and the daily model call cap shipped with slice 2; the budget alert is in setup.sh; the caps count per replica, so they need a shared store if the API ever runs more than one)
 - [ ] Open Graph: short links unfurl well in SMS and Slack (see features/sharing.feature); link-preview bots are not counted as clicks
 - [ ] Open Graph and Twitter card tags, plus a share image, on the showcase site itself
 - [x] Health check and a status line on Overview that shows API up or down

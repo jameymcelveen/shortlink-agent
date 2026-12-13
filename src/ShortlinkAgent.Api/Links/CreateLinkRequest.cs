@@ -2,7 +2,6 @@ using System.Text.Json.Serialization;
 
 namespace ShortlinkAgent.Links;
 
-// Unknown fields are refused so a caller who asks for a review before slice 2 exists
-// gets an error, not an unreviewed live link.
+// Unknown fields are refused, so a misspelled "review" is an error instead of an unreviewed live link.
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record CreateLinkRequest(string? Url);
+public sealed record CreateLinkRequest(string? Url, bool Review = false);

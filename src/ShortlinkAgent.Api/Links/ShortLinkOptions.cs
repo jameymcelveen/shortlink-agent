@@ -26,6 +26,10 @@ public sealed class ShortLinkOptions
     [Range(1, int.MaxValue)]
     public int RequestsPerMinute { get; set; } = 60;
 
+    /// <summary>How long a visitor's link redirects before it expires.</summary>
+    [Range(typeof(TimeSpan), "00:01:00", "365.00:00:00")]
+    public TimeSpan VisitorLinkLifetime { get; set; } = TimeSpan.FromDays(7);
+
     [Range(1, 100)]
     public int RecentClicks { get; set; } = 10;
 

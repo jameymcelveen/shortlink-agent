@@ -1,6 +1,8 @@
 Feature: Sharing short links
   Short links live at lnk.jamey.co and look right when pasted into a text message or Slack.
 
+  # Not built yet: telling preview bots apart from people comes with Open Graph in slice 5.
+  @ignore
   Scenario: A link preview bot follows a live link
     Given a live link exists for "https://example.com/page"
     When a link preview bot opens its short URL
@@ -43,6 +45,8 @@ Feature: Sharing short links
     Then they see a page that says the link has expired
     And they are not redirected
 
+  # Not built yet: the owner sign-in is a stretch goal.
+  @ignore
   Scenario: Jamey's personal links need his sign-in
     Given I am not signed in as the owner
     When I try to create a personal link

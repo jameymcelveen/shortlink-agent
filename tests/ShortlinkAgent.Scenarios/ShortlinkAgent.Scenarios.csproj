@@ -16,6 +16,8 @@
 
   <ItemGroup>
     <ReqnrollFeatureFile Include="../../features/links.feature" Link="Features/links.feature" />
+    <ReqnrollFeatureFile Include="../../features/agent-review.feature" Link="Features/agent-review.feature" />
+    <ReqnrollFeatureFile Include="../../features/sharing.feature" Link="Features/sharing.feature" />
   </ItemGroup>
 
   <ItemGroup>
