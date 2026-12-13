@@ -42,5 +42,5 @@ which turns a skip into a failure.
 
 ## Constitution check
 
-No scope beyond `SPEC.md`. Packages were approved by Jamey on 2026-12-11. Tests come before code. No secrets:
+No scope beyond `SPEC.md`. I approved the packages on 2026-12-11. Tests come before code. No secrets:
 Compose carries a local-only database password and the emulator's published key.

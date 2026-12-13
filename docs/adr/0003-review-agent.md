@@ -1,18 +1,18 @@
 # ADR 0003: How the review agent is built
 
 Date: 2026-12-13
-Status: accepted (decided while Jamey was away; open to change on review)
+Status: accepted (decided while I was away; open to change on my review)
 
 ## Context
 Slice 2 adds one agent that decides whether a new short link goes live. It calls Azure OpenAI, may read the
-page through one tool, and must never publish a risky link on its own. Jamey asked for the slice to be built
-without him, and said to accept what could be accepted.
+page through one tool, and must never publish a risky link on its own. I asked for the slice to be built
+without me, and said to accept what could be accepted.
 
 ## Decision
 - **Client.** The official `OpenAI` .NET package (2.15.0) against the Azure OpenAI v1 endpoint
   (`{endpoint}/openai/v1/`), signed in with `Azure.Identity` (1.21.0). This is what Microsoft's current Azure
   OpenAI docs show for .NET. The older `Azure.AI.OpenAI` package's newest stable release is 2.1.0; everything
-  newer is beta. Both packages were added under Jamey's "auto accept" instruction for this run.
+  newer is beta. Both packages were added under my "auto accept" instruction for this run.
 - **Sign-in.** In Azure the API uses its user-assigned managed identity (client id in `AZURE_CLIENT_ID`).
   Elsewhere it uses the Azure CLI login, so evals run on a laptop after `az login`. No key is stored. A key in
   `AzureOpenAI:ApiKey` is accepted for local runs only.

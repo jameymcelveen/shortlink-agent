@@ -1,9 +1,9 @@
 # Short-link service with a human-gated agent: spec
 
-Working name: shortlink-agent. Written by Homer for Jamey, Fri 2026-12-11.
+Working name: shortlink-agent. Written by Homer for me, Fri 2026-12-11.
 
 ## Why this exists
-A small, finished C# repo that shows how Jamey builds, for the Blackbaud Principal Software Engineer, Agents for Good tech discussion. Easy to walk through in 15 minutes. Real and small. Never claim anything it does not do.
+A small, finished C# repo that shows how I build, for the Blackbaud Principal Software Engineer, Agents for Good tech discussion. Easy to walk through in 15 minutes. Real and small. Never claim anything it does not do.
 
 ## Goals
 1. Clean .NET API work in Blackbaud's stack: .NET, SQL Server, Cosmos DB, REST, and an Angular front end built with Blackbaud's SKY UX.
@@ -11,7 +11,7 @@ A small, finished C# repo that shows how Jamey builds, for the Blackbaud Princip
 3. An AI-native process visible in the repo: spec, plan, tasks, scenarios, tests, CI, decision notes, and a README on how Claude Code was used.
 
 ## Non-goals
-- No user accounts, billing or admin UI. One exception, decided 2026-12-12: a single owner sign-in for Jamey's personal links. Visitors never sign in. A second, decided 2026-12-13: one x402 pay-per-call endpoint, testnet only with a simulated facilitator, to show agent payments. No real money, no accounts.
+- No user accounts, billing or admin UI. One exception, decided 2026-12-12: a single owner sign-in for my personal links. Visitors never sign in. A second, decided 2026-12-13: one x402 pay-per-call endpoint, testnet only with a simulated facilitator, to show agent payments. No real money, no accounts.
 - No Angular feature work beyond the showcase pages listed below. The app is a window onto the API and the process, not a product.
 - No Kubernetes. Docker Compose is enough.
 - No multi-agent framework. One agent, one job.
@@ -20,7 +20,7 @@ A small, finished C# repo that shows how Jamey builds, for the Blackbaud Princip
 - .NET (current LTS), C#, ASP.NET Core minimal APIs, OpenAPI.
 - SQL Server in Docker with EF Core for links and approvals.
 - Cosmos DB (local emulator) for click events.
-- Azure OpenAI for the agent (Jamey's decision, 2026-12-12, to match the role's Azure stack). Deployment name and endpoint from configuration, never hard-coded. In Azure the API signs in with its managed identity, so no key exists; a key is accepted only for local runs. Official SDK if it fits, otherwise a thin HttpClient wrapper behind an interface.
+- Azure OpenAI for the agent (my decision, 2026-12-12, to match the role's Azure stack). Deployment name and endpoint from configuration, never hard-coded. In Azure the API signs in with its managed identity, so no key exists; a key is accepted only for local runs. Official SDK if it fits, otherwise a thin HttpClient wrapper behind an interface.
 - xUnit for unit tests. Gherkin scenarios in features/ with a .NET runner (Reqnroll is the expected choice; verify it is current first).
 - Angular with Blackbaud SKY UX (modern theme) for the web app in apps/web.
 - Nx monorepo: one workspace holds the .NET projects (through @nx/dotnet) and the Angular app. CI runs only what a change affects.
@@ -47,7 +47,7 @@ Each page starts as a short placeholder that says it is coming, and gets built i
 
 ## Link ownership (decided 2026-12-12)
 - A visitor can approve or reject only the links they created, tracked with an anonymous creator token. Visitor links expire after 7 days.
-- Jamey's personal links need his sign-in, never expire on their own, and are kept apart from demo links.
+- My personal links need my sign-in, never expire on their own, and are kept apart from demo links.
 
 ## Artwork license
 - The isometric icons are licensed Envato art. Raw SVGs never go in this public repo. The repo stores icon ids only, and the deploy pulls the art from private storage. Finished diagrams may be committed as PNG.
@@ -80,15 +80,15 @@ Each page starts as a short placeholder that says it is coming, and gets built i
 - README with architecture diagram, run steps and "How I built this with Claude Code": the spec, what the human reviewed, what the AI got wrong and how it was fixed.
 - 3 to 5 short decision notes in docs/adr.
 
-### Slice 10: x402 agent payments (added 2026-12-13, Jamey's ask)
+### Slice 10: x402 agent payments (added 2026-12-13, my ask)
 - POST /x402/links does what POST /links does, paid per call with x402 version 2 (HTTP 402, PAYMENT-REQUIRED, PAYMENT-SIGNATURE, PAYMENT-RESPONSE headers).
 - Testnet only: the network must be Base Sepolia (eip155:84532), and the API refuses to start on any other network. Price, asset and payee come from configuration (section X402). No keys or wallet secrets anywhere.
-- A simulated facilitator checks every field of the payment (version, scheme, network, asset, payee, exact amount, time window, single-use nonce) but not the EIP-712 signature, and never touches a chain. It sits behind IPaymentFacilitator so a real one can replace it. Calling a real facilitator is an outside service, so it needs Jamey's yes first.
+- A simulated facilitator checks every field of the payment (version, scheme, network, asset, payee, exact amount, time window, single-use nonce) but not the EIP-712 signature, and never touches a chain. It sits behind IPaymentFacilitator so a real one can replace it. Calling a real facilitator is an outside service, so it needs my yes first.
 - Verify, do the work, then settle only if the link went live. A failed request or a link waiting for review is never charged, and its payment can be used again.
 - The API explorer shows the decoded challenge and pays it with a demo wallet in one click.
-- Built from Jamey's earlier x402 notes in xee.la (spec 003) and x402-dotnet (design and scenarios). See docs/adr/0006-x402-payments.md.
+- Built from my earlier x402 notes in xee.la (spec 003) and x402-dotnet (design and scenarios). See docs/adr/0006-x402-payments.md.
 
-### Slice 12: MCP server (added 2026-12-13, Jamey's ask)
+### Slice 12: MCP server (added 2026-12-13, my ask)
 - src/ShortlinkAgent.Mcp: an MCP server over stdio on the official C# SDK. It calls the public HTTP API (address from configuration), so the same guards and limits apply to every tool call.
 - Tools: shorten_link, get_link, get_link_stats, get_review. No approve or reject tool: a person decides on a pending link, outside the model.
 - Scenarios in features/mcp.feature run the real server and the SDK client in memory, including a page that tells the calling model to approve its own link. See docs/adr/0007-mcp-server.md.

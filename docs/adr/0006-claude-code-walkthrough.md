@@ -6,8 +6,8 @@ Status: superseded in part by ADR 0008 (the step list is now the real SKY UX wat
 ## Context
 The plan for the Claude Code page was a click-through walkthrough on the SKY UX waterfall progress
 indicator, where each step's action opens the real file in a SKY modal. Neither `@skyux/progress-indicator`
-nor `@skyux/modals` is a direct dependency, and new packages need Jamey's yes. He asked for the remaining
-pages to be finished without him.
+nor `@skyux/modals` is a direct dependency, and new packages need my yes. I asked for the remaining
+pages to be finished without me.
 
 ## Decision
 - The walkthrough is a numbered step list beside one step at a time, styled like the waterfall indicator:
@@ -19,6 +19,6 @@ pages to be finished without him.
   stages and the stages where a person decides marked.
 
 ## Why
-No new packages, and the excerpt is visible without a click, which suits a page people skim. If Jamey wants
+No new packages, and the excerpt is visible without a click, which suits a page people skim. If I want
 the real SKY waterfall and modals, adding `@skyux/progress-indicator` and `@skyux/modals` swaps the step
 list and adds a "View the whole file" modal without changing the step data.

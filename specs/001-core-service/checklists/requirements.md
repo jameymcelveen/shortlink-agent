@@ -17,7 +17,7 @@
 - [x] Success criteria are measurable
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
-- [x] Assumptions confirmed by Jamey
+- [x] Assumptions confirmed by me
 
 ## Feature Readiness
 

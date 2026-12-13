@@ -1,11 +1,11 @@
 # ADR 0005: The Dev workflow page is an animated pipeline
 
 Date: 2026-12-13
-Status: accepted (Jamey asked for it; open to change on review)
+Status: accepted (I asked for it; open to change on review)
 
 ## Context
 The plan was a click-through walkthrough on the SKY UX waterfall progress indicator. SKY meant that
-component for setup tasks a person finishes over several sittings, not for watching a process. Jamey then
+component for setup tasks a person finishes over several sittings, not for watching a process. I then
 shared an animation of a pipeline (stops on pads, a moving light, a repair loop, tool cards whose status
 changes) and asked for the dev workflow told that way with the iso icons.
 

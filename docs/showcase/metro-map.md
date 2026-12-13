@@ -1,11 +1,11 @@
 # Metro map component
 
-Status: Jamey approved the spike on 2026-12-13. It is ready to become a real component in the app.
+Status: I approved the spike on 2026-12-13. It is ready to become a real component in the app.
 The spike itself is a private design canvas, because it embeds the licensed icons. Its source, minus the icons, is [metro-map/spike.html](metro-map/spike.html).
 
 ## Decision
 
-Build it as a JSON-driven **Angular standalone component** in an Nx library. Add an **Angular Elements** export (`<metro-map>`) later, only once a non-Angular surface such as the slides or the Chrome extension needs it. Jamey picked this option on a decision card.
+Build it as a JSON-driven **Angular standalone component** in an Nx library. Add an **Angular Elements** export (`<metro-map>`) later, only once a non-Angular surface such as the slides or the Chrome extension needs it. I picked this option on a decision card.
 
 The architecture tour is the first page to use it, and several more demo pages will follow. Design the component so it knows nothing about any one page.
 
@@ -51,11 +51,11 @@ The spike already has a screen reader list of lines and stations, a play/pause t
 
 ## Icon license (must follow)
 
-The icons are licensed Envato iso packs. **Never commit raw SVGs to this public repo.** Commit only icon ids and anchors. Only small PNGs of the icons the maps use, rendered per line color and look, are committed (Jamey's choice, 2026-12-13); see the library README. Finished static diagrams may be committed as PNG.
+The icons are licensed Envato iso packs. **Never commit raw SVGs to this public repo.** Commit only icon ids and anchors. Only small PNGs of the icons the maps use, rendered per line color and look, are committed (my choice, 2026-12-13); see the library README. Finished static diagrams may be committed as PNG.
 
 The packs are named `<pack>-NN.svg` in `<pack>/shadow` and `<pack>/flat` folders. The shadow pattern ids vary per file (`New_Pattern_Swatch_N`), so strip `url(#New_Pattern_Swatch_\d+)` before measuring anchors.
 
 ## Repo rules that apply
 
 - Tests come first.
-- Ask Jamey before adding any package. `@angular/elements` counts, when that step comes.
+- Ask me before adding any package. `@angular/elements` counts, when that step comes.

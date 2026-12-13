@@ -4,7 +4,7 @@ Date: 2026-12-13
 Status: accepted
 
 ## Context
-Jamey asked for an x402 endpoint: HTTP 402 payments, so an AI agent with a wallet can pay per call without an account. The demo is public, CLAUDE.md allows no outside services other than the model API, and no secrets may live in the repo. Jamey's earlier work in xee.la (spec 003, a Hono gate on the official @x402 packages) and x402-dotnet (a design and scenarios for a .NET gate) gave the shape.
+I wanted to demo an x402 endpoint: HTTP 402 payments, so an AI agent with a wallet can pay per call without an account. The demo is public, CLAUDE.md allows no outside services other than the model API, and no secrets may live in the repo. My earlier work in xee.la (spec 003, a Hono gate on the official @x402 packages) and x402-dotnet (a design and scenarios for a .NET gate) gave the shape.
 
 ## Decision
 - One paid endpoint, `POST /x402/links`, that wraps the normal create. It speaks x402 version 2 over HTTP: `PAYMENT-REQUIRED` on the 402, `PAYMENT-SIGNATURE` from the client, `PAYMENT-RESPONSE` on success, all base64 JSON, with the spec's error codes.
@@ -14,4 +14,4 @@ Jamey asked for an x402 endpoint: HTTP 402 payments, so an AI agent with a walle
 - Price, asset and payee are configuration. The default payee is a placeholder address that holds nothing.
 
 ## Why
-A real facilitator means an outside call, and checking EIP-712 signatures in .NET means a crypto package. Both need Jamey's yes, and neither is needed to show the protocol, the gate and the "never charge for failed work" rule. The interface keeps the swap to a real facilitator small. The cost: the demo proves the flow, not the cryptography, and the README says so.
+A real facilitator means an outside call, and checking EIP-712 signatures in .NET means a crypto package. Both need my yes, and neither is needed to show the protocol, the gate and the "never charge for failed work" rule. The interface keeps the swap to a real facilitator small. The cost: the demo proves the flow, not the cryptography, and the README says so.
