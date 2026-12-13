@@ -30,9 +30,10 @@ const PREVIOUS_KEYS = new Set(['ArrowLeft', 'ArrowUp', 'PageUp']);
 /**
  * The full-screen presentation, outside the tab shell. The deck lives in
  * slides.deck.ts. Arrow keys, Page Up and Down, Space, Home and End move
- * through it, N shows presenter notes, and the slide number is kept in the
- * address (?slide=3) so a reload or a shared link lands on the same slide.
- * Printing shows every slide, one per page, with its notes.
+ * through it, N shows speaker notes, Escape or Exit leaves, and the slide
+ * number is kept in the address (?slide=3) so a reload or a shared link
+ * lands on the same slide. Printing shows every slide, one per page, with
+ * its notes.
  */
 @Component({
   selector: 'sla-slides',
@@ -52,7 +53,14 @@ export class Slides {
   readonly #router = inject(Router);
   readonly #route = inject(ActivatedRoute);
   readonly #colorMode = inject(ColorModeService);
-  readonly #window = inject(DOCUMENT).defaultView;
+  readonly #document = inject(DOCUMENT);
+  readonly #window = this.#document.defaultView;
+
+  /**
+   * Where Exit goes: the page the deck was opened from, or Home when the
+   * deck was opened directly. Read while the deck's own navigation runs.
+   */
+  readonly #returnUrl = returnUrl(this.#router);
 
   /** The slide index, from 0, read from ?slide= (which counts from 1). */
   protected readonly index = toSignal(
@@ -127,6 +135,14 @@ export class Slides {
     this.showNotes.update((shown) => !shown);
   }
 
+  /** Leaves the deck, and full screen if the browser is in it. */
+  protected exit(): void {
+    if (this.#document.fullscreenElement) {
+      void this.#document.exitFullscreen().catch(() => undefined);
+    }
+    void this.#router.navigateByUrl(this.#returnUrl);
+  }
+
   protected print(): void {
     this.#window?.print();
   }
@@ -153,6 +169,8 @@ export class Slides {
       this.go(this.slides.length - 1);
     } else if (event.key === 'n' || event.key === 'N') {
       this.toggleNotes();
+    } else if (event.key === 'Escape') {
+      this.exit();
     } else {
       handled = false;
     }
@@ -160,6 +178,12 @@ export class Slides {
       event.preventDefault();
     }
   }
+}
+
+function returnUrl(router: Router): string {
+  const from = router.currentNavigation()?.previousNavigation?.finalUrl;
+  const url = from ? router.serializeUrl(from) : '';
+  return url && !url.startsWith('/slides') ? url : '/home';
 }
 
 function clampSlide(index: number): number {

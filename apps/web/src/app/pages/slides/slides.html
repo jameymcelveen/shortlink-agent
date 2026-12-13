@@ -4,21 +4,23 @@
     <span class="sla-deck-count" aria-hidden="true"
       >{{ index() + 1 }} / {{ slides.length }}</span
     >
+    <p class="sla-deck-keys">
+      <kbd>&larr;</kbd> <kbd>&rarr;</kbd> move, <kbd>N</kbd> speaker notes,
+      <kbd>Esc</kbd> exit
+    </p>
     <div class="sla-deck-actions">
-      <button
-        class="sky-btn sky-btn-default"
-        type="button"
-        [attr.aria-pressed]="showNotes()"
-        title="Presenter notes (N)"
-        (click)="toggleNotes()"
-      >
-        Notes
-      </button>
       <button class="sky-btn sky-btn-default" type="button" (click)="print()">
         Print or PDF
       </button>
       <sla-color-mode-toggle />
-      <a class="sky-btn sky-btn-default" routerLink="/home">Exit</a>
+      <button
+        class="sky-btn sky-btn-default"
+        type="button"
+        title="Leave the slides (Esc)"
+        (click)="exit()"
+      >
+        Exit
+      </button>
     </div>
   </header>
 
@@ -132,8 +134,8 @@
           />
         }
 
-        <aside class="sla-slide-notes" aria-label="Presenter notes">
-          <h2 class="sky-screen-reader-only">Presenter notes</h2>
+        <aside class="sla-slide-notes" aria-label="Speaker notes">
+          <h2 class="sky-screen-reader-only">Speaker notes</h2>
           <p>{{ slide.notes }}</p>
         </aside>
       </section>

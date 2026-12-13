@@ -72,20 +72,41 @@ describe('Slides', () => {
     }
   });
 
-  it('shows presenter notes with N or the Notes button', async () => {
+  it('toggles speaker notes with N and has no Notes button', async () => {
     const { fixture, element } = await renderApp('/slides');
     const deck = element.querySelector('.sla-deck');
     expect(deck?.classList).not.toContain('sla-deck-notes');
     key('n');
     await settle(fixture);
     expect(deck?.classList).toContain('sla-deck-notes');
-    const button = [...element.querySelectorAll('button')].find(
-      (b) => b.textContent?.trim() === 'Notes',
-    );
-    expect(button?.getAttribute('aria-pressed')).toBe('true');
-    button?.click();
+    key('N');
     await settle(fixture);
     expect(deck?.classList).not.toContain('sla-deck-notes');
+    const buttons = [...element.querySelectorAll('button')].map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(buttons).not.toContain('Notes');
+  });
+
+  it('goes back to the page it was opened from on Exit', async () => {
+    const { fixture, router, element } = await renderApp('/overview');
+    await router.navigateByUrl('/slides');
+    await settle(fixture);
+    key('ArrowRight');
+    await settle(fixture);
+    const exit = [...element.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Exit',
+    );
+    exit?.click();
+    await settle(fixture);
+    expect(router.url).toBe('/overview');
+  });
+
+  it('goes Home on Escape when opened directly', async () => {
+    const { fixture, router } = await renderApp('/slides?slide=3');
+    key('Escape');
+    await settle(fixture);
+    expect(router.url).toBe('/home');
   });
 
   it('shows the live metro map on the architecture slide', async () => {
