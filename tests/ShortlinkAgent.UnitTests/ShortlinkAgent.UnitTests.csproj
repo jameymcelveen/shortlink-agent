@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/ShortlinkAgent.Api/ShortlinkAgent.Api.csproj" />
+    <ProjectReference Include="../../src/ShortlinkAgent.Evals/ShortlinkAgent.Evals.csproj" />
   </ItemGroup>
 
 </Project>

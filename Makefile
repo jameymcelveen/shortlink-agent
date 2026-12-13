@@ -6,7 +6,7 @@ SHELL := /bin/bash
 
 SETUP := infra/azure/setup.sh
 
-.PHONY: help install build lint test format check up down web \
+.PHONY: help install build lint test format check evals up down web \
 	azure-core azure-oidc azure-dns azure-domains azure-lockdown azure-outputs release
 
 help: ## List the tasks
@@ -32,6 +32,11 @@ format: ## Fix .NET formatting
 check: ## What CI checks: .NET format, then build, lint and test
 	dotnet format --verify-no-changes
 	npx nx run-many -t build lint test
+
+evals: ## Run the agent evals against the real model (needs az login; finds the endpoint in rg-shortlink)
+	@endpoint="$${AzureOpenAI__Endpoint:-$$(az cognitiveservices account list -g $${RG:-rg-shortlink} --query "[?kind=='OpenAI'] | [0].properties.endpoint" -o tsv)}"; \
+	test -n "$$endpoint" || { echo "No Azure OpenAI endpoint found. Set AzureOpenAI__Endpoint."; exit 2; }; \
+	AzureOpenAI__Endpoint="$$endpoint" dotnet run --project src/ShortlinkAgent.Evals -- --cases evals/cases.json --out evals/results/latest.json
 
 # --- Run locally ----------------------------------------------------------
 
