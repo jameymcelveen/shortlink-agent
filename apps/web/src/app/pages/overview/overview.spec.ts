@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { SkyStatusIndicatorHarness } from '@skyux/indicators/testing';
+import { validateMap } from '@shortlink-agent/metro-map';
 import { CreatedLinks } from '../../api/created-links';
 import { renderApp, settle, TEST_API } from '../../testing/render';
+import { HOW_IT_FITS_MAP } from './overview';
 
 describe('Overview', () => {
   it('says when the API is up', async () => {
@@ -71,5 +73,25 @@ describe('Overview', () => {
       'Run a security demo',
       'Start the tour',
     ]);
+  });
+
+  it('ships a How it fits together map file with no mistakes', () => {
+    expect(validateMap(HOW_IT_FITS_MAP)).toEqual([]);
+  });
+
+  it('shows How it fits together as a metro map in its own box', async () => {
+    const app = await renderApp('/overview');
+    await settle(app.fixture);
+    const map = app.element.querySelector('sla-metro-map.sla-overview-map');
+    expect(map?.closest('sky-box')?.textContent).toContain(
+      'How it fits together',
+    );
+    const labels = [...(map?.querySelectorAll('.mm-label') ?? [])].map((l) =>
+      l.textContent?.trim(),
+    );
+    expect(labels).toHaveLength(HOW_IT_FITS_MAP.stations.length);
+    expect(labels).toEqual(
+      expect.arrayContaining(['URL guard', 'Cosmos DB', 'Human gate']),
+    );
   });
 });
