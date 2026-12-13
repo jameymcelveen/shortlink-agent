@@ -1,0 +1,177 @@
+<div class="sla-deck" [class.sla-deck-notes]="showNotes()">
+  <header class="sla-deck-bar">
+    <a class="sla-deck-brand" routerLink="/home">ShortLink Agent</a>
+    <span class="sla-deck-count" aria-hidden="true"
+      >{{ index() + 1 }} / {{ slides.length }}</span
+    >
+    <div class="sla-deck-actions">
+      <button
+        class="sky-btn sky-btn-default"
+        type="button"
+        [attr.aria-pressed]="showNotes()"
+        title="Presenter notes (N)"
+        (click)="toggleNotes()"
+      >
+        Notes
+      </button>
+      <button class="sky-btn sky-btn-default" type="button" (click)="print()">
+        Print or PDF
+      </button>
+      <sla-color-mode-toggle />
+      <a class="sky-btn sky-btn-default" routerLink="/home">Exit</a>
+    </div>
+  </header>
+
+  <main class="sla-deck-stage">
+    <p class="sky-screen-reader-only" aria-live="polite">
+      {{ announcement() }}
+    </p>
+    @for (slide of slides; track $index; let i = $index) {
+      <section
+        class="sla-slide"
+        [class.sla-slide-current]="i === index()"
+        [attr.data-layout]="slide.layout"
+        [attr.aria-label]="'Slide ' + (i + 1) + ': ' + slide.title"
+        [style.--sla-slide-accent]="accent(slide)"
+      >
+        <div class="sla-slide-body">
+          <div class="sla-slide-head">
+            <p class="sla-slide-kicker">{{ slide.kicker }}</p>
+            @if (i === index()) {
+              <h1 class="sla-slide-title">{{ slide.title }}</h1>
+            } @else {
+              <h2 class="sla-slide-title">{{ slide.title }}</h2>
+            }
+            @if (slide.lead) {
+              <p class="sla-slide-lead">{{ slide.lead }}</p>
+            }
+          </div>
+
+          @switch (slide.layout) {
+            @case ("title") {
+              <ul class="sla-slide-promises">
+                @for (point of slide.points; track point) {
+                  <li>{{ point }}</li>
+                }
+              </ul>
+            }
+            @case ("points") {
+              <ul class="sla-slide-points">
+                @for (point of slide.points; track point) {
+                  <li>{{ point }}</li>
+                }
+              </ul>
+            }
+            @case ("pairs") {
+              <dl class="sla-slide-pairs">
+                @for (pair of slide.pairs; track pair.title) {
+                  <div class="sla-slide-pair">
+                    <dt>{{ pair.title }}</dt>
+                    <dd>{{ pair.text }}</dd>
+                  </div>
+                }
+              </dl>
+            }
+            @case ("steps") {
+              <ol class="sla-slide-steps">
+                @for (step of slide.steps; track step.title; let n = $index) {
+                  <li class="sla-slide-step">
+                    <div class="sla-slide-step-art">
+                      @if (step.art; as stepArt) {
+                        <img [src]="artSrc(stepArt)" alt="" />
+                      } @else {
+                        <span
+                          class="sla-slide-step-number"
+                          aria-hidden="true"
+                          >{{ n + 1 }}</span
+                        >
+                      }
+                    </div>
+                    <h3>{{ step.title }}</h3>
+                    <p>{{ step.text }}</p>
+                  </li>
+                }
+              </ol>
+            }
+            @case ("cards") {
+              <ul class="sla-slide-cards">
+                @for (card of slide.cards; track card.title) {
+                  <li class="sla-slide-card">
+                    @if (card.art; as cardArt) {
+                      <img [src]="artSrc(cardArt)" alt="" />
+                    }
+                    <h3>{{ card.title }}</h3>
+                    <p>{{ card.text }}</p>
+                  </li>
+                }
+              </ul>
+            }
+            @case ("map") {
+              <div class="sla-slide-map">
+                @if (i === index()) {
+                  <sla-metro-map [map]="map" [theme]="mapTheme()" />
+                }
+              </div>
+            }
+          }
+
+          @if (slide.link; as link) {
+            <p class="sla-slide-link">
+              <a [routerLink]="link.path">{{ link.label }}</a>
+            </p>
+          }
+        </div>
+
+        @if (slide.art; as slideArt) {
+          <img
+            class="sla-slide-art"
+            [src]="artSrc(slideArt)"
+            alt=""
+            width="256"
+            height="256"
+          />
+        }
+
+        <aside class="sla-slide-notes" aria-label="Presenter notes">
+          <h2 class="sky-screen-reader-only">Presenter notes</h2>
+          <p>{{ slide.notes }}</p>
+        </aside>
+      </section>
+    }
+  </main>
+
+  <nav class="sla-deck-nav" aria-label="Slides">
+    <button
+      class="sky-btn sky-btn-default sla-deck-step"
+      type="button"
+      [disabled]="isFirst()"
+      (click)="previous()"
+    >
+      <span aria-hidden="true">&#8592;</span> Previous
+    </button>
+    <ol class="sla-deck-progress">
+      @for (slide of slides; track $index; let i = $index) {
+        <li>
+          <button
+            type="button"
+            class="sla-deck-dot"
+            [class.sla-deck-dot-done]="i < index()"
+            [class.sla-deck-dot-current]="i === index()"
+            [attr.aria-current]="i === index() ? 'step' : null"
+            [attr.aria-label]="'Slide ' + (i + 1) + ': ' + slide.title"
+            [title]="slide.title"
+            (click)="go(i)"
+          ></button>
+        </li>
+      }
+    </ol>
+    <button
+      class="sky-btn sky-btn-primary sla-deck-step"
+      type="button"
+      [disabled]="isLast()"
+      (click)="next()"
+    >
+      Next <span aria-hidden="true">&#8594;</span>
+    </button>
+  </nav>
+</div>

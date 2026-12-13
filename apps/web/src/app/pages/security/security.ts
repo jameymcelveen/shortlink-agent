@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -21,6 +22,8 @@ import {
   LinkDetails,
 } from '../../api/link-api';
 import { problemMessage } from '../../api/problem-message';
+import { ColorModeService } from '../../shell/color-mode';
+import securityArt from './security.art.json';
 
 /** The addresses the SSRF demo tries. Fixed here, never typed by a visitor. */
 export const SSRF_TARGETS: readonly string[] = [
@@ -34,6 +37,29 @@ export const GATE_TARGET = 'https://example.test/secure-login-verify-account';
 
 /** The most requests one burst sends before it gives up waiting for a 429. */
 export const BURST_LIMIT = 80;
+
+/** The demos, in page order, each with its isometric icon. */
+export type SecurityDemo = 'ssrf' | 'burst' | 'injection' | 'gate' | 'geo';
+const DEMOS: readonly SecurityDemo[] = [
+  'ssrf',
+  'burst',
+  'injection',
+  'gate',
+  'geo',
+];
+
+/**
+ * The icon for each demo, rendered to PNG by `npm run icons:art` from
+ * security.art.json (same order as DEMOS). The licensed SVGs stay out of
+ * the repo.
+ */
+export function securityArtSrc(
+  demo: SecurityDemo,
+  theme: 'day' | 'night',
+): string {
+  const art = securityArt[DEMOS.indexOf(demo)];
+  return `iso-art/${art.id}.${art.color.slice(1)}.${theme}.png`;
+}
 
 /** What happened when the SSRF demo tried one address. */
 interface SsrfResult {
@@ -77,6 +103,15 @@ interface GateResult {
 export class Security {
   readonly #api = inject(LinkApi);
   readonly #created = inject(CreatedLinks);
+  readonly #colorMode = inject(ColorModeService);
+
+  readonly #artTheme = computed(() =>
+    this.#colorMode.mode() === 'dark' ? 'night' : 'day',
+  );
+
+  protected art(demo: SecurityDemo): string {
+    return securityArtSrc(demo, this.#artTheme());
+  }
 
   protected readonly ssrfTargets = SSRF_TARGETS;
   protected readonly gateTarget = GATE_TARGET;

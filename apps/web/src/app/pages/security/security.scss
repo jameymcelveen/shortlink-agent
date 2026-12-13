@@ -63,3 +63,17 @@
   );
   font-size: 0.8125rem;
 }
+
+// Each demo's isometric icon sits top right and the text wraps around it.
+.sla-security-art {
+  float: right;
+  width: 120px;
+  height: 120px;
+  margin: -8px -4px 8px 12px;
+}
+
+.sla-security-box sky-box-content::after {
+  content: '';
+  display: block;
+  clear: both;
+}
