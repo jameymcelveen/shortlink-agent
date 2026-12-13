@@ -2,6 +2,7 @@ import { renderApp, settle } from '../../../testing/render';
 import { DEV_WORKFLOW } from './dev-workflow';
 import {
   BEATS,
+  beatFor,
   FINISHED,
   stopStates,
   toolState,
@@ -59,6 +60,19 @@ describe('Dev workflow timeline', () => {
     expect(tool && toolState(tool, stations, stopStates(stations, build))).toBe(
       'live',
     );
+  });
+
+  it('jumps to the first visit of a stop, or stays when already there', () => {
+    const failedReview = BEATS.findIndex(
+      (b) => b.station === 'review' && b.kind === 'failed',
+    );
+    const passedReview = BEATS.findIndex(
+      (b) => b.station === 'review' && b.kind === 'live',
+    );
+    expect(beatFor('review', 0)).toBe(failedReview);
+    expect(beatFor('review', passedReview)).toBe(passedReview);
+    expect(beatFor('brief', FINISHED)).toBe(0);
+    expect(beatFor('nowhere', 0)).toBe(-1);
   });
 
   it('refuses a tool that names a stop that does not exist', () => {
@@ -150,11 +164,65 @@ describe('Dev workflow page', () => {
     expect(el.querySelector('.wf-file-name')?.textContent).toContain(
       'features/links.feature',
     );
-    expect(el.querySelector('.wf-file-body')?.textContent).toContain(
+    expect(el.querySelector('.wf-file-body:not(.wf-file-sizer)')?.textContent).toContain(
       'When I create 1000 links',
     );
     const live = el.querySelector('.wf-tool[data-state="live"] .wf-tool-name');
     expect(live?.textContent).toBe('Gherkin');
+  });
+
+  it('makes every stop a labeled button', async () => {
+    const { el } = await open();
+    const stops = Array.from(el.querySelectorAll('.wf-stop'));
+    expect(stops.map((s) => s.getAttribute('aria-label'))).toEqual(
+      stations.map((s) => `Jump to ${s.label}`),
+    );
+    for (const stop of stops) {
+      expect(stop.getAttribute('role')).toBe('button');
+      expect(stop.getAttribute('tabindex')).toBe('0');
+    }
+    expect(stops[0].getAttribute('aria-current')).toBe('step');
+  });
+
+  it('jumps forward when a stop is clicked, and pauses there', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const { el, button, fixture } = await open();
+    const stops = el.querySelectorAll('.wf-stop');
+    stops[5].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await settle(fixture);
+    expect(button('Play')).toBeTruthy();
+    expect(stops[5].getAttribute('data-state')).toBe('failed');
+    expect(stops[5].getAttribute('aria-current')).toBe('step');
+    expect(stops[0].getAttribute('aria-current')).toBeNull();
+    expect(el.querySelector('.wf-caption')?.textContent).toContain('Review');
+  });
+
+  it('jumps back with the keyboard', async () => {
+    const { el, button, fixture } = await open();
+    for (let i = 0; i < 4; i++) {
+      button('Next').click();
+    }
+    await settle(fixture);
+    const spec = el.querySelectorAll('.wf-stop')[1];
+    spec.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle(fixture);
+    expect(spec.getAttribute('data-state')).toBe('live');
+    expect(el.querySelector('.wf-caption')?.textContent).toContain('Spec Kit');
+    const ship = el.querySelectorAll('.wf-stop')[6];
+    ship.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    await settle(fixture);
+    expect(ship.getAttribute('data-state')).toBe('live');
+  });
+
+  it('keeps the file box as tall as the longest file, hidden from readers', async () => {
+    const { el } = await open();
+    const sizers = el.querySelectorAll('.wf-file-sizer');
+    expect(sizers.length).toBe(stations.length);
+    for (const sizer of Array.from(sizers)) {
+      expect(sizer.getAttribute('aria-hidden')).toBe('true');
+    }
+    const build = stations.findIndex((s) => s.id === 'build');
+    expect(sizers[build].textContent).toBe(stations[build].artifact.lines.join('\n'));
   });
 
   it('lights the outputs when the slice ships', async () => {

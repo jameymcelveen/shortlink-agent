@@ -144,6 +144,46 @@
   }
 }
 
+// Each stop is a button: select it to jump the light there.
+.wf-stop {
+  cursor: pointer;
+  outline: none;
+}
+
+.wf-hit {
+  fill: transparent;
+}
+
+.wf-focus {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+  transition: stroke 150ms;
+}
+
+.wf-stop:hover .wf-focus {
+  stroke: var(--wf-muted);
+}
+
+.wf-stop:hover .wf-label {
+  text-decoration: underline;
+}
+
+.wf-stop:focus-visible .wf-focus {
+  stroke: var(--sky-color-border-input-focus, #1f5fd6);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.wf-stop:focus-visible .wf-label {
+  fill: var(--sky-color-border-input-focus, #1f5fd6);
+}
+
+.wf-stop:active .wf-icon {
+  transform: translateY(2px);
+}
+
 .wf-pad {
   fill: var(--wf-pad);
   stroke: var(--wf-pad-edge);
@@ -285,16 +325,33 @@
 }
 
 .wf-file-name {
+  min-width: 0;
+  overflow: hidden;
   color: var(--wf-muted);
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wf-file-link {
   white-space: nowrap;
 }
 
+// The visible file and a hidden copy of every stop's file share one grid
+// cell, so the box is always as tall as the longest file at this width.
+.wf-file-frame {
+  display: grid;
+}
+
+.wf-file-frame > .wf-file-body {
+  grid-area: 1 / 1;
+}
+
+.wf-file-sizer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .wf-file-body {
-  min-height: 9.5em;
   margin: 0;
   padding: 12px 14px;
   color: var(--wf-ink);
@@ -471,6 +528,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wf-token,
+  .wf-focus,
   .wf-cable-done,
   .wf-icon,
   .wf-output,
