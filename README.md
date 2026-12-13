@@ -8,9 +8,9 @@ A small C# short-link service with one human-gated LLM agent, and an Angular web
 - **The review agent.** With `"review": true`, an agent on Azure OpenAI reads the page through one tool and answers `allow`, `review` or `block` in a strict JSON schema. Only `allow` goes live. Anything else waits for the person who created the link.
 - **Guardrails.** Every URL, and every page the agent fetches, goes through an SSRF guard. A page that tries to instruct the agent cannot be allowed. Rate limits per address, a tighter one for agent reviews, and a daily cap on model calls.
 - **Evals.** Ten labeled cases, including two prompt-injection pages, run by a separate command that prints a pass rate.
-- **The web app.** Home and Overview are built; the other tabs say what they will show and arrive in later slices.
+- **The web app.** Home, Overview, Agent trace (send a link to the agent, replay its run step by step, approve or reject it) and the Architecture metro map are built; the other tabs say what they will show and arrive in later slices.
 
-Not yet: the web pages for the agent trace, the evals dashboard and the security demos, telemetry to Application Insights, and Open Graph cards for live links. The plan for each is in [tasks/BACKLOG.md](tasks/BACKLOG.md).
+Not yet: the web pages for the API explorer, the evals dashboard and the security demos, a live stream of runs, telemetry to Application Insights, and Open Graph cards for live links. The plan for each is in [tasks/BACKLOG.md](tasks/BACKLOG.md).
 
 ## How it fits together
 

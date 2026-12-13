@@ -56,7 +56,7 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
     summary:
       'Watch the review agent work step by step: the prompt, the tool call, the verdict and the human approval.',
     icon: 'bot',
-    built: false,
+    built: true,
   },
   {
     path: 'evals',
