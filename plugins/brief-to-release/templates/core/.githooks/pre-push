@@ -1,0 +1,39 @@
+#!/bin/sh
+# Refuse any push made while on main, and any push from any branch that would update main.
+# Two exceptions on main: new release tags (v*), so a release can be tagged by hand, and deleting
+# a remote branch other than main, so merged branches can be cleaned up.
+# Deleting a tag, or pushing anything else, is still refused there.
+blocked() {
+  echo "BLOCKED: $1 Push a branch and open a pull request." >&2
+  exit 1
+}
+
+refs=0
+other=0
+while read -r _local_ref local_sha remote_ref remote_sha; do
+  refs=$((refs + 1))
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    blocked "this push would change main."
+  fi
+  # All zeros means "does not exist": a local one is a delete, and a remote one is a new ref.
+  local_gone=0
+  remote_gone=0
+  case "$local_sha" in *[!0]*) ;; *) local_gone=1 ;; esac
+  case "$remote_sha" in *[!0]*) ;; *) remote_gone=1 ;; esac
+  case "$remote_ref" in
+    refs/tags/v[0-9]*)
+      # Only a brand new release tag is allowed.
+      if [ "$local_gone" -eq 1 ] || [ "$remote_gone" -eq 0 ]; then other=1; fi
+      ;;
+    refs/heads/*)
+      # Only a branch delete is allowed.
+      if [ "$local_gone" -eq 0 ]; then other=1; fi
+      ;;
+    *) other=1 ;;
+  esac
+done
+
+if [ "$(git symbolic-ref --quiet --short HEAD)" = "main" ] && { [ "$refs" -eq 0 ] || [ "$other" -eq 1 ]; }; then
+  blocked "you are on main."
+fi
+exit 0

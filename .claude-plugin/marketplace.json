@@ -1,0 +1,16 @@
+{
+  "name": "jamey-workflows",
+  "description": "Jamey McElveen's Claude Code plugins for AI-native delivery.",
+  "owner": {
+    "name": "Jamey McElveen",
+    "url": "https://github.com/jameymcelveen"
+  },
+  "plugins": [
+    {
+      "name": "brief-to-release",
+      "source": "./plugins/brief-to-release",
+      "description": "Brief to release, one slice at a time, on any stack.",
+      "category": "workflow"
+    }
+  ]
+}

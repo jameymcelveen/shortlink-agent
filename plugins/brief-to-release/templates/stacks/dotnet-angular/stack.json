@@ -1,0 +1,37 @@
+{
+  "stack": "dotnet-angular",
+  "description": ".NET API with xUnit and Reqnroll, Angular front end, one Nx workspace (@nx/dotnet builds the .NET projects). The stack shortlink-agent uses.",
+  "commands": {
+    "build": "npx nx run-many -t build",
+    "test": "npx nx run-many -t test",
+    "lint": "npx nx run-many -t lint",
+    "format": "dotnet format --verify-no-changes"
+  },
+  "bdd": {
+    "runner": "Reqnroll",
+    "features": "features/",
+    "steps": "tests/<Project>.AcceptanceTests/Steps/"
+  },
+  "unitTests": "xUnit projects under tests/, Angular specs next to the code",
+  "packages": [
+    {
+      "name": "xunit.v3",
+      "reason": "unit tests"
+    },
+    {
+      "name": "Reqnroll.xUnit",
+      "reason": "runs the Gherkin scenarios in features/"
+    },
+    {
+      "name": "nx and @nx/dotnet",
+      "reason": "one workspace for .NET and Angular, and affected-only CI"
+    }
+  ],
+  "scaffold": [
+    "global.json (pins the .NET SDK)",
+    ".nvmrc (pins Node)",
+    "package.json and package-lock.json with nx and @nx/dotnet",
+    "nx.json",
+    "a solution file and one xUnit test project with a passing smoke test"
+  ]
+}

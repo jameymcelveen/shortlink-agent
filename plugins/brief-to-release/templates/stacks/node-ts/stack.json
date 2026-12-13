@@ -1,0 +1,45 @@
+{
+  "stack": "node-ts",
+  "description": "TypeScript on Node with Vitest for unit tests and Cucumber.js for Gherkin scenarios.",
+  "commands": {
+    "build": "npm run build",
+    "test": "npm test",
+    "lint": "npm run lint",
+    "format": "npx prettier --check ."
+  },
+  "bdd": {
+    "runner": "Cucumber.js",
+    "features": "features/",
+    "steps": "features/steps/"
+  },
+  "unitTests": "*.test.ts next to the code, run by Vitest",
+  "packages": [
+    {
+      "name": "typescript",
+      "reason": "type checking and build"
+    },
+    {
+      "name": "vitest",
+      "reason": "unit tests"
+    },
+    {
+      "name": "@cucumber/cucumber",
+      "reason": "runs the Gherkin scenarios in features/"
+    },
+    {
+      "name": "eslint and typescript-eslint",
+      "reason": "lint"
+    },
+    {
+      "name": "prettier",
+      "reason": "format check"
+    }
+  ],
+  "scaffold": [
+    ".nvmrc (pins Node)",
+    "package.json with build, lint and test scripts (test runs `vitest run && cucumber-js`)",
+    "package-lock.json",
+    "tsconfig.json with strict on",
+    "one passing smoke test"
+  ]
+}
