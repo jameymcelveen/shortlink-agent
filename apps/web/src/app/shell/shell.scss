@@ -1,11 +1,123 @@
-.sla-shell-actions {
+// The header follows the approved Home sketch: one white bar with the brand
+// on the left, the page links in the middle and the actions on the right.
+// Colors come from SKY UX tokens, so light and dark modes both work.
+:host {
+  display: block;
+}
+
+.sla-header {
+  border-bottom: 1px solid var(--sky-color-border-container-base, #dfe3ea);
+  background-color: var(--sky-color-background-container-base, #fff);
+}
+
+.sla-header-inner {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sky-space-gap-section-m, 16px) 24px;
+  box-sizing: border-box;
+  max-width: 1344px;
+  margin: 0 auto;
+  padding: 10px var(--sky-space-inline-xl, 32px);
+}
+
+.sla-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sky-color-text-heading, #1b1f27);
+  font-size: 18px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sla-brand-mark rect {
+  fill: var(--sky-color-background-action-primary-base, #1f5fd6);
+}
+
+.sla-brand-mark path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.sla-nav {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sla-nav-link {
+  padding: 10px 12px 7px;
+  border-bottom: 3px solid transparent;
+  color: var(--sky-color-text-deemphasized, #4a505c);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--sky-color-text-default, #1b1f27);
+    border-bottom-color: var(--sky-color-border-input-base, #b9c0cc);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sky-color-border-input-focus, #1f5fd6);
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+}
+
+.sla-nav-link-active,
+.sla-nav-link-active:hover {
+  color: var(--sky-color-text-default, #1b1f27);
+  border-bottom-color: var(--sky-color-background-action-primary-base, #1f5fd6);
+}
+
+.sla-header-actions {
+  display: flex;
   align-items: center;
   gap: var(--sky-space-gap-action_group-m, 8px);
 }
 
-// Line page content up with the page header above the tabs.
-.sla-tab-content {
-  padding: var(--sky-space-stacked-l, 20px) var(--sky-space-inline-xl, 24px);
+// Line page content up with the header above it.
+.sla-main {
+  display: block;
+  box-sizing: border-box;
+  max-width: 1344px;
+  margin: 0 auto;
+  padding: var(--sky-space-stacked-l, 20px) var(--sky-space-inline-xl, 32px);
+}
+
+// On narrow screens the links get their own scrolling row under the brand.
+@media (width <= 1100px) {
+  .sla-nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .sla-header-actions {
+    margin-left: auto;
+  }
+}
+
+// On phones, keep the brand and actions on one row with tighter spacing.
+@media (width <= 600px) {
+  .sla-header-inner {
+    column-gap: 8px;
+    padding: 8px var(--sky-space-inline-m, 16px) 0;
+  }
+
+  .sla-brand {
+    font-size: 16px;
+  }
+
+  .sla-main {
+    padding-inline: var(--sky-space-inline-m, 16px);
+  }
 }

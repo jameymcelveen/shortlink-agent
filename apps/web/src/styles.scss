@@ -1,1 +1,17 @@
 /* You can add global styles to this file, and also import other style files */
+
+// Results and messages that answer an action button, such as Try it. SKY UX
+// separates stacked content with its stacked spacing tokens, so a status
+// message never sits against the button that produced it. Empty regions
+// (nothing to say yet) take no space.
+.sla-action-status:not(:empty) {
+  margin-top: var(--sky-space-stacked-m, 12px);
+}
+
+.sla-action-status > sky-status-indicator,
+.sla-action-status > sky-alert,
+.sla-action-status > p {
+  display: block;
+  margin-top: 0;
+  margin-bottom: var(--sky-space-stacked-s, 8px);
+}

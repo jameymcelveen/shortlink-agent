@@ -33,7 +33,7 @@
         </button>
       }
     </p>
-    <div aria-live="polite">
+    <div class="sla-action-status" aria-live="polite">
       @if (busy()) {
         <sky-wait
           [isWaiting]="true"
@@ -119,12 +119,14 @@
             </div>
           }
           @if (runError(); as message) {
-            <sky-status-indicator
-              descriptionType="danger"
-              indicatorType="danger"
-            >
-              {{ message }}
-            </sky-status-indicator>
+            <div class="sla-action-status">
+              <sky-status-indicator
+                descriptionType="danger"
+                indicatorType="danger"
+              >
+                {{ message }}
+              </sky-status-indicator>
+            </div>
           }
           @if (run(); as review) {
             <dl class="sla-trace-facts">
