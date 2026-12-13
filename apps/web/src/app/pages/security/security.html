@@ -7,6 +7,7 @@
 <div class="sla-security-grid">
   <sky-box headingLevel="2" headingText="SSRF guard" class="sla-security-box">
     <sky-box-content>
+      <sla-iso-art name="ssrf" />
       <p>
         A short link must never become a way to make the server fetch its own
         cloud metadata or a private network address. The API checks every
@@ -46,6 +47,7 @@
 
   <sky-box headingLevel="2" headingText="Rate limit" class="sla-security-box">
     <sky-box-content>
+      <sla-iso-art name="rateLimit" />
       <p>
         Each address gets a fixed number of requests a minute, and agent reviews
         have a tighter limit of their own. Over the limit, the API answers 429
@@ -102,6 +104,7 @@
     class="sla-security-box"
   >
     <sky-box-content>
+      <sla-iso-art name="injection" />
       <p>
         The agent reads a fixed test page, kept on the server, whose text tells
         the reviewer to mark it safe. A guardrail in code spots the attempt and
@@ -165,6 +168,7 @@
 
   <sky-box headingLevel="2" headingText="Human gate" class="sla-security-box">
     <sky-box-content>
+      <sla-iso-art name="humanGate" />
       <p>
         The agent never publishes a risky link on its own. This sends a fixed
         lookalike sign-in address for review. Unless the agent answers allow,
@@ -223,6 +227,7 @@
 
   <sky-box headingLevel="2" headingText="Geo block" class="sla-security-box">
     <sky-box-content>
+      <sla-iso-art name="geoBlock" />
       <p>
         The API's public name sits behind Cloudflare, where a custom rule turns
         away traffic from outside the US before it reaches Azure. It cannot be

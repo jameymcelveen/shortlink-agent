@@ -33,6 +33,7 @@ import {
   operationsOf,
 } from '../../api/openapi';
 import { problemMessage } from '../../api/problem-message';
+import { IsoArt } from '../iso-art/iso-art';
 
 /** The example the empty state and a fresh POST /links start with. */
 export const EXAMPLE_URL = 'https://example.com/docs/getting-started';
@@ -81,6 +82,7 @@ function headerList(
 @Component({
   selector: 'sla-api-explorer',
   imports: [
+    IsoArt,
     SkyBoxModule,
     SkyCheckboxModule,
     SkyInputBoxModule,

@@ -21,6 +21,7 @@ import {
   LinkDetails,
 } from '../../api/link-api';
 import { problemMessage } from '../../api/problem-message';
+import { IsoArt } from '../iso-art/iso-art';
 
 /** The addresses the SSRF demo tries. Fixed here, never typed by a visitor. */
 export const SSRF_TARGETS: readonly string[] = [
@@ -64,6 +65,7 @@ interface GateResult {
 @Component({
   selector: 'sla-security',
   imports: [
+    IsoArt,
     SkyAlertModule,
     SkyBoxModule,
     SkyLabelModule,

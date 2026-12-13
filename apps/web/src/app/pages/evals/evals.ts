@@ -22,6 +22,7 @@ import {
 } from '../../api/eval-data';
 import { AgentStatus, LinkApi } from '../../api/link-api';
 import { problemMessage } from '../../api/problem-message';
+import { IsoArt } from '../iso-art/iso-art';
 
 /** A case with its outcome in the published run, when there is one. */
 interface CaseRow {
@@ -37,6 +38,7 @@ interface CaseRow {
 @Component({
   selector: 'sla-evals',
   imports: [
+    IsoArt,
     SkyBoxModule,
     SkyKeyInfoModule,
     SkyLabelModule,

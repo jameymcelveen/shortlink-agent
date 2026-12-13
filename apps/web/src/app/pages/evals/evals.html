@@ -1,5 +1,6 @@
 <sky-box headingLevel="2" headingText="What an eval is" class="sla-evals-box">
   <sky-box-content>
+    <sla-iso-art name="evalIdea" />
     <p>
       An eval is a test for an agent. Each case gives the agent a link and the
       page text it will see, along with the verdict a careful person would give.
@@ -16,6 +17,7 @@
 
 <sky-box headingLevel="2" headingText="The agent today" class="sla-evals-box">
   <sky-box-content>
+    <sla-iso-art name="evalAgent" />
     @if (status(); as agent) {
       <div class="sla-evals-tiles">
         <sky-key-info>
@@ -53,6 +55,7 @@
 
 <sky-box headingLevel="2" headingText="Latest run" class="sla-evals-box">
   <sky-box-content>
+    <sla-iso-art name="evalRun" />
     @if (latest(); as run) {
       <div class="sla-evals-tiles">
         <sky-key-info>
@@ -93,6 +96,7 @@
 
 <sky-box headingLevel="2" headingText="The cases" class="sla-evals-box">
   <sky-box-content>
+    <sla-iso-art name="evalCases" />
     @if (casesError(); as message) {
       <sky-status-indicator descriptionType="danger" indicatorType="danger">
         {{ message }}
