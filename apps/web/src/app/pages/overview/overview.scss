@@ -28,3 +28,75 @@
   gap: var(--sky-space-gap-text_action-m, 12px);
   padding: var(--sky-space-stacked-xs, 5px) 0;
 }
+
+// Common actions: one card each, as wide as the boxes around them, with the
+// same isometric art the rest of the site uses.
+.sla-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sky-space-gap-section-l, 24px);
+  margin: 0 0 var(--sky-space-stacked-xl, 30px);
+  padding: 0;
+  list-style: none;
+}
+
+.sla-action {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 20px 24px 24px;
+  border: 1px solid var(--sky-color-border-container-base, #d2d2d2);
+  border-radius: 6px;
+  background-color: var(--sky-color-background-container-base);
+  color: var(--sky-color-text-default);
+  text-decoration: none;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.sla-action:hover {
+  box-shadow: 0 8px 24px rgb(20 30 60 / 14%);
+  transform: translateY(-2px);
+}
+
+.sla-action:focus-visible {
+  outline: 3px solid var(--sky-color-border-action-primary-focus, #1870b8);
+  outline-offset: 2px;
+}
+
+.sla-action-art.sla-action-art {
+  float: none;
+  margin: 0 0 4px;
+}
+
+.sla-action-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.sla-action-details {
+  color: var(--sky-color-text-deemphasized);
+}
+
+@media (max-width: 1100px) {
+  .sla-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .sla-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sla-action,
+  .sla-action:hover {
+    transition: none;
+    transform: none;
+  }
+}

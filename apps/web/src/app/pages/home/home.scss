@@ -325,17 +325,96 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sla-card,
-  .sla-banner {
+  .sla-banner,
+  .sla-source {
     transition: none;
   }
 
   .sla-card:hover,
-  .sla-banner:hover {
+  .sla-banner:hover,
+  .sla-source:hover {
     transform: none;
   }
 }
 
 // Two columns on tablets, one on phones.
+// The source code banner: full width, dark in both modes so it stands out.
+.sla-source {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 24px 32px;
+  border-radius: var(--sla-card-radius);
+  background: linear-gradient(120deg, #0d1b2e 0%, #16304f 100%);
+  box-shadow: var(--sla-card-shadow);
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.sla-source:hover {
+  box-shadow: var(--sla-card-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.sla-source:focus-visible {
+  outline: 3px solid var(--sla-accent-blue);
+  outline-offset: 3px;
+}
+
+.sla-source-art.sla-source-art {
+  flex: 0 0 auto;
+  float: none;
+  width: 120px;
+  height: 120px;
+  margin: -8px 0;
+}
+
+.sla-source-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sla-source-kicker {
+  color: #8fb4ff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sla-source-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.sla-source-summary {
+  color: #c9d6e8;
+  line-height: 1.5;
+}
+
+.sla-source-cta {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background-color: #fff;
+  color: #0d1b2e;
+  font-weight: 700;
+  white-space: nowrap;
+
+  svg {
+    fill: currentColor;
+  }
+}
+
 @media (max-width: 1100px) {
   .sla-home-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -349,6 +428,13 @@
 @media (max-width: 640px) {
   .sla-home-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sla-source {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 24px;
   }
 
   .sla-hero,

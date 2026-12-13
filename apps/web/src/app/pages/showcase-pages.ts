@@ -126,3 +126,6 @@ export const HOW_ITS_BUILT_SECTIONS: readonly ShowcasePage[] = [
     built: true,
   },
 ];
+
+/** Where the code for this whole demo lives. */
+export const SOURCE_URL = 'https://github.com/jameymcelveen/shortlink-agent';
