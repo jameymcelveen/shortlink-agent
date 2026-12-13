@@ -84,20 +84,10 @@
   align-items: center;
 }
 
+// Headers can be long tokens, so let them break anywhere.
 .sla-explorer-headers {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 2px 16px;
-  font-size: 0.8125rem;
-}
-
-.sla-explorer-headers dt {
-  font-weight: 600;
-}
-
-.sla-explorer-headers dd {
-  margin: 0;
-  word-break: break-all;
+  display: block;
+  overflow-wrap: anywhere;
 }
 
 .sla-explorer-note {

@@ -29,18 +29,8 @@
 }
 
 .sla-security-facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 4px 16px;
+  display: block;
   margin: 0 0 var(--sky-space-stacked-m, 12px);
-}
-
-.sla-security-facts dt {
-  font-weight: 600;
-}
-
-.sla-security-facts dd {
-  margin: 0;
 }
 
 .sla-security-quote {

@@ -10,32 +10,23 @@
     </p>
   </header>
 
+  @let current = step();
   <div class="cc-body">
-    <nav class="cc-steps" aria-label="Walkthrough steps">
-      <ol>
-        @for (s of steps; track s.id; let i = $index) {
-          <li [attr.data-state]="stateOf(i)">
-            <button
-              type="button"
-              class="cc-step"
-              [attr.aria-current]="i === index() ? 'step' : null"
-              (click)="goTo(i)"
-            >
-              <span class="cc-step-marker" aria-hidden="true">
-                @if (stateOf(i) === "done") {
-                  ✓
-                } @else {
-                  {{ i + 1 }}
-                }
-              </span>
-              <span class="cc-step-label">{{ s.label }}</span>
-            </button>
-          </li>
-        }
-      </ol>
-    </nav>
+    <sky-progress-indicator
+      #walkthrough
+      class="cc-steps"
+      displayMode="vertical"
+      (progressChanges)="onProgress($event)"
+    >
+      @for (s of steps; track s.id; let i = $index) {
+        <sky-progress-indicator-item [title]="s.label">
+          @if (i === index()) {
+            <p class="cc-what">{{ s.what }}</p>
+          }
+        </sky-progress-indicator-item>
+      }
+    </sky-progress-indicator>
 
-    @let current = step();
     <sky-box
       class="cc-panel"
       headingLevel="3"
@@ -45,7 +36,6 @@
       <sky-box-content>
         <sla-iso-art [name]="current.art" />
         <p class="cc-count">Step {{ index() + 1 }} of {{ steps.length }}</p>
-        <p>{{ current.what }}</p>
         <p class="cc-why"><strong>Why it matters:</strong> {{ current.why }}</p>
 
         <figure class="cc-file">
@@ -81,23 +71,21 @@
           </ul>
         }
 
-        <div class="cc-actions">
-          <button
-            type="button"
-            class="sky-btn sky-btn-default"
-            [disabled]="isFirst()"
-            (click)="back()"
+        <div class="cc-actions" role="group" aria-label="Walkthrough">
+          <sky-progress-indicator-nav-button
+            buttonType="previous"
+            buttonText="Back"
+            [progressIndicator]="walkthrough"
+          />
+          <sky-progress-indicator-nav-button
+            buttonType="next"
+            [progressIndicator]="walkthrough"
+          />
+          <sky-progress-indicator-reset-button
+            [disabled]="index() === 0"
+            [progressIndicator]="walkthrough"
+            >Start over</sky-progress-indicator-reset-button
           >
-            Back
-          </button>
-          <button
-            type="button"
-            class="sky-btn sky-btn-primary"
-            [disabled]="isLast()"
-            (click)="next()"
-          >
-            Next
-          </button>
         </div>
       </sky-box-content>
     </sky-box>

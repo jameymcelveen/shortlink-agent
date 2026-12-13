@@ -1,62 +1,29 @@
 /*
- * Colors and spacing follow the SKY UX modern theme, so the popup matches the showcase app without loading
- * the full SKY stylesheet into a 340 px window. Dark mode follows the browser setting.
+ * The popup loads the SKY UX modern theme stylesheets from @skyux/theme (copied in at build time), so the
+ * buttons are real sky-btn buttons and every color, space and font below is a SKY UX design token. The body
+ * classes pick light or dark; theme.ts keeps them in step with the browser. This file only lays out a
+ * 340 px window, puts the review in a container on the page background, and draws the status message the
+ * way a SKY UX alert looks.
  */
-:root {
-    color-scheme: light dark;
-    --text: #252b33;
-    --muted: #686c73;
-    --surface: #ffffff;
-    --border: #d2d2d2;
-    --primary: #1870b8;
-    --primary-hover: #0f5390;
-    --on-primary: #ffffff;
-    --success: #72bf44;
-    --warning: #fbb034;
-    --danger: #ef4044;
-    --info: #00b4f1;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --text: #f1f1f1;
-        --muted: #b3b6ba;
-        --surface: #1d2023;
-        --border: #4a4f55;
-        --primary: #5ea9e4;
-        --primary-hover: #8cc3ee;
-        --on-primary: #1d2023;
-    }
-}
-
-* {
-    box-sizing: border-box;
-}
-
 body {
     width: 340px;
     margin: 0;
-    padding: 16px;
-    font:
-        14px/1.4 'Blackbaud Sans',
-        'Helvetica Neue',
-        Arial,
-        sans-serif;
-    color: var(--text);
-    background: var(--surface);
+    padding: var(--sky-space-inset-balanced-l, 16px);
+    font-family: var(--sky-font-family-primary);
+    font-size: var(--sky-font-size-body-m);
+    color: var(--sky-color-text-default);
+    background: var(--sky-color-background-page);
 }
 
 header {
     display: flex;
-    gap: 8px;
+    gap: var(--sky-space-gap-icon-m, 8px);
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: var(--sky-space-stacked-m, 12px);
 }
 
 h1 {
     margin: 0;
-    font-size: 16px;
-    font-weight: 600;
 }
 
 main {
@@ -64,55 +31,57 @@ main {
 }
 
 p {
-    margin: 0 0 10px;
+    margin: 0 0 var(--sky-space-stacked-s, 8px);
 }
 
+/* A SKY UX alert: a colored edge and a soft background in the matching tone. */
 .status {
-    padding: 8px 10px;
-    border-left: 4px solid var(--info);
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--info) 10%, transparent);
+    padding: var(--sky-space-inset-balanced-s, 8px) var(--sky-space-inset-balanced-m, 12px);
+    border-left: 4px solid var(--sky-color-border-info);
+    border-radius: var(--sky-border-radius-s, 4px);
+    background: var(--sky-color-background-container-info);
 }
 
 .status-success {
-    border-color: var(--success);
-    background: color-mix(in srgb, var(--success) 12%, transparent);
+    border-color: var(--sky-color-border-success);
+    background: var(--sky-color-background-container-success);
 }
 
 .status-warning {
-    border-color: var(--warning);
-    background: color-mix(in srgb, var(--warning) 14%, transparent);
+    border-color: var(--sky-color-border-warning);
+    background: var(--sky-color-background-container-warning);
 }
 
 .status-error {
-    border-color: var(--danger);
-    background: color-mix(in srgb, var(--danger) 10%, transparent);
+    border-color: var(--sky-color-border-danger);
+    background: var(--sky-color-background-container-danger);
 }
 
 .status-working {
-    border-color: var(--border);
+    border-color: var(--sky-color-border-divider);
     background: transparent;
-    color: var(--muted);
+    color: var(--sky-color-text-deemphasized);
 }
 
 .short-link {
     display: block;
-    margin: 0 0 10px;
-    font-size: 16px;
+    margin: 0 0 var(--sky-space-stacked-s, 8px);
+    font-size: var(--sky-font-size-body-l);
     font-weight: 600;
-    color: var(--primary);
+    color: var(--sky-color-text-action);
     word-break: break-all;
 }
 
 .review {
-    margin: 0 0 10px;
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    margin: 0 0 var(--sky-space-stacked-s, 8px);
+    padding: var(--sky-space-inset-balanced-s, 8px) var(--sky-space-inset-balanced-m, 12px);
+    border: 1px solid var(--sky-color-border-container-base);
+    border-radius: var(--sky-border-radius-s, 4px);
+    background: var(--sky-color-background-container-base);
 }
 
 .verdict {
-    margin-bottom: 4px;
+    margin-bottom: var(--sky-space-stacked-xs, 4px);
     font-weight: 600;
 }
 
@@ -122,49 +91,21 @@ p {
 
 .reason,
 .hint,
+.flags,
 footer {
-    color: var(--muted);
+    color: var(--sky-color-text-deemphasized);
 }
 
 .flags {
     margin: 0;
     padding-left: 18px;
-    color: var(--muted);
 }
 
 .actions {
     display: flex;
-    gap: 8px;
-}
-
-.btn {
-    padding: 6px 14px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font: inherit;
-    font-weight: 600;
-    color: var(--text);
-    background: transparent;
-    cursor: pointer;
-}
-
-.btn-primary {
-    border-color: var(--primary);
-    color: var(--on-primary);
-    background: var(--primary);
-}
-
-.btn-primary:hover {
-    background: var(--primary-hover);
-}
-
-.btn:focus-visible,
-.short-link:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
+    gap: var(--sky-space-gap-action, 8px);
 }
 
 footer {
-    margin-top: 12px;
-    font-size: 12px;
+    margin-top: var(--sky-space-stacked-m, 12px);
 }

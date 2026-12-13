@@ -1,4 +1,4 @@
-import { renderApp } from '../../../testing/render';
+import { renderApp, settle } from '../../../testing/render';
 import { CLAUDE_CODE_STEPS, REPO_URL } from './claude-code.steps';
 
 describe('Claude Code page', () => {
@@ -15,7 +15,14 @@ describe('Claude Code page', () => {
       return found;
     };
     const panel = () => el.querySelector('.cc-panel') as HTMLElement;
-    return { ...rendered, el, button, panel };
+    /** Presses a button, then lets the progress indicator report the change. */
+    const press = async (name: string, times = 1) => {
+      for (let i = 0; i < times; i++) {
+        button(name).click();
+        await settle(rendered.fixture);
+      }
+    };
+    return { ...rendered, el, button, panel, press };
   }
 
   it('walks CLAUDE.md, Spec Kit, commands, the reviewer, hooks, permissions, the skill, the MCP server and the gates', () => {
@@ -41,10 +48,23 @@ describe('Claude Code page', () => {
     );
   });
 
+  it('uses the SKY UX waterfall progress indicator, one item per step', async () => {
+    const { el } = await open();
+    const indicator = el.querySelector(
+      'sky-progress-indicator .sky-progress-indicator-mode-vertical',
+    );
+    expect(indicator).not.toBeNull();
+    const titles = Array.from(
+      el.querySelectorAll('.sky-progress-indicator-item-heading'),
+    ).map((h) => h.textContent?.trim());
+    expect(titles).toEqual(
+      CLAUDE_CODE_STEPS.map((s, i) => `${i + 1} - ${s.label}`),
+    );
+  });
+
   it('steps to the reviewer sub-agent, links the whole file and marks earlier steps done', async () => {
-    const { button, panel, fixture, el } = await open();
-    button('Reviewer sub-agent').click();
-    fixture.detectChanges();
+    const { press, panel, el } = await open();
+    await press('Next', 3);
     expect(panel().querySelector('.cc-file-name')?.textContent).toBe(
       '.claude/agents/reviewer.md',
     );
@@ -52,27 +72,34 @@ describe('Claude Code page', () => {
     expect(
       panel().querySelector<HTMLAnchorElement>('.cc-file-link')?.href,
     ).toBe(`${REPO_URL}.claude/agents/reviewer.md`);
-    const states = Array.from(el.querySelectorAll('.cc-steps li')).map((li) =>
-      li.getAttribute('data-state'),
+    const states = Array.from(
+      el.querySelectorAll('.sky-progress-indicator-item'),
+    ).map((item) =>
+      ['complete', 'active', 'incomplete'].find((s) =>
+        item.classList.contains(`sky-progress-indicator-item-status-${s}`),
+      ),
     );
-    expect(states.slice(0, 4)).toEqual(['done', 'done', 'done', 'current']);
-    expect(el.querySelector('[aria-current="step"]')?.textContent).toContain(
-      'Reviewer sub-agent',
-    );
+    expect(states.slice(0, 5)).toEqual([
+      'complete',
+      'complete',
+      'complete',
+      'active',
+      'incomplete',
+    ]);
   });
 
-  it('moves with Back and Next, and stops at each end', async () => {
-    const { button, panel, fixture } = await open();
+  it('moves with Back and Next, stops at each end, and starts over', async () => {
+    const { button, panel, press } = await open();
     expect(button('Back').disabled).toBe(true);
-    button('Next').click();
-    fixture.detectChanges();
+    await press('Next');
     expect(panel().dataset['step']).toBe('spec-kit');
-    for (let i = 0; i < CLAUDE_CODE_STEPS.length; i++) {
-      button('Next').click();
-    }
-    fixture.detectChanges();
+    await press('Back');
+    expect(panel().dataset['step']).toBe('claude-md');
+    await press('Next', CLAUDE_CODE_STEPS.length);
     expect(panel().dataset['step']).toBe('gates');
     expect(button('Next').disabled).toBe(true);
+    await press('Start over');
+    expect(panel().dataset['step']).toBe('claude-md');
   });
 
   it('shows an iso icon for every step', async () => {

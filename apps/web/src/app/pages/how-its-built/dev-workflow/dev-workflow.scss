@@ -19,7 +19,6 @@
   --wf-red: #d93a3f;
   --wf-red-tint: #fdecec;
   --wf-queued: #7b8798;
-  --wf-queued-tint: #eef1f5;
 
   display: block;
   padding: 0 0 24px 24px;
@@ -39,7 +38,6 @@
   --wf-red: #ff6b6f;
   --wf-red-tint: rgb(255 107 111 / 14%);
   --wf-queued: #9aa6b8;
-  --wf-queued-tint: rgb(154 166 184 / 12%);
 }
 
 .wf-head {
@@ -379,7 +377,7 @@
 
   position: relative;
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: start;
   gap: 8px;
   padding: 12px 14px;
@@ -432,7 +430,6 @@
 }
 
 .wf-tool-name {
-  padding-right: 72px;
   color: var(--wf-ink);
   font-size: 1.0625rem;
   font-weight: 700;
@@ -450,34 +447,11 @@
   overflow-wrap: break-word;
 }
 
+// The state badge is a SKY UX label in the card's last column, so a long tool
+// name wraps before it instead of running under it.
 .wf-tool-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 1px 8px;
-  border-radius: 6px;
-  background: var(--wf-queued-tint);
-  color: var(--wf-ink);
-  font-family: var(--sky-font-family-monospaced, ui-monospace, monospace);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-
-  [data-state='live'] > & {
-    background: var(--wf-live);
-    color: #1a2433;
-  }
-
-  [data-state='failed'] > & {
-    background: var(--wf-red);
-    color: #fff;
-  }
-
-  [data-state='done'] > & {
-    background: var(--wf-done-tint);
-    color: var(--wf-done);
-  }
+  line-height: 1.6;
+  white-space: nowrap;
 }
 
 // Pause stops the looping pulses too, not only the light.

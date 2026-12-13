@@ -15,8 +15,9 @@ changes) and asked for the dev workflow told that way with the iso icons.
 - Each stop shows a real excerpt from slice 1 with a link to the file, and tool cards change from Queued to
   Live, Red or Done. The data lives in `dev-workflow.workflow.json`.
 - Icons are the same committed PNGs as the metro map, rendered by `npm run icons:render`.
-- Play, Back and Next are SKY buttons. With reduced motion, or when the browser cannot say, it does not
-  play on its own, and transitions and pulses are off.
+- Play, Back and Next are SKY buttons, and each tool card's state (Queued, Live, Red, Done) is a SKY
+  label (ADR 0008). With reduced motion, or when the browser cannot say, it does not play on its own, and
+  transitions and pulses are off.
 - Claude Code keeps the waterfall walkthrough.
 
 ## Why

@@ -214,4 +214,16 @@ export const ADRS: readonly PracticeFile[] = [
     label: '0006 The Claude Code walkthrough links files instead of modals',
     path: 'docs/adr/0006-claude-code-walkthrough.md',
   },
+  {
+    label: '0006 x402 payments with a simulated facilitator',
+    path: 'docs/adr/0006-x402-payments.md',
+  },
+  {
+    label: '0007 An MCP server over the public API, with no approve tool',
+    path: 'docs/adr/0007-mcp-server.md',
+  },
+  {
+    label: '0008 Use official SKY UX components instead of look-alikes',
+    path: 'docs/adr/0008-official-sky-ux-components.md',
+  },
 ];

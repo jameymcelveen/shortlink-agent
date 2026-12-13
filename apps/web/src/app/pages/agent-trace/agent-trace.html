@@ -131,26 +131,46 @@
             </div>
           }
           @if (run(); as review) {
-            <dl class="sla-trace-facts">
-              <dt>Verdict</dt>
-              <dd>
-                <sky-label [labelType]="verdictTone(review.verdict)">{{
-                  review.verdict
-                }}</sky-label>
-              </dd>
-              <dt>Reason</dt>
-              <dd>{{ review.reason }}</dd>
-              <dt>Prompt</dt>
-              <dd>{{ review.promptVersion }}</dd>
-              <dt>Model</dt>
-              <dd>{{ review.model }}</dd>
-              <dt>Time</dt>
-              <dd>{{ review.latencyMs }} ms</dd>
-              <dt>Tokens</dt>
-              <dd>
-                {{ review.inputTokens }} in, {{ review.outputTokens }} out
-              </dd>
-            </dl>
+            <sky-description-list class="sla-trace-facts" mode="horizontal">
+              <sky-description-list-content>
+                <sky-description-list-term>Verdict</sky-description-list-term>
+                <sky-description-list-description>
+                  <sky-label [labelType]="verdictTone(review.verdict)">{{
+                    review.verdict
+                  }}</sky-label>
+                </sky-description-list-description>
+              </sky-description-list-content>
+              <sky-description-list-content>
+                <sky-description-list-term>Reason</sky-description-list-term>
+                <sky-description-list-description>
+                  {{ review.reason }}
+                </sky-description-list-description>
+              </sky-description-list-content>
+              <sky-description-list-content>
+                <sky-description-list-term>Prompt</sky-description-list-term>
+                <sky-description-list-description>
+                  {{ review.promptVersion }}
+                </sky-description-list-description>
+              </sky-description-list-content>
+              <sky-description-list-content>
+                <sky-description-list-term>Model</sky-description-list-term>
+                <sky-description-list-description>
+                  {{ review.model }}
+                </sky-description-list-description>
+              </sky-description-list-content>
+              <sky-description-list-content>
+                <sky-description-list-term>Time</sky-description-list-term>
+                <sky-description-list-description>
+                  {{ review.latencyMs }} ms
+                </sky-description-list-description>
+              </sky-description-list-content>
+              <sky-description-list-content>
+                <sky-description-list-term>Tokens</sky-description-list-term>
+                <sky-description-list-description>
+                  {{ review.inputTokens }} in, {{ review.outputTokens }} out
+                </sky-description-list-description>
+              </sky-description-list-content>
+            </sky-description-list>
             @if (review.flags.length > 0) {
               <sky-alert alertType="warning">
                 Guardrails stepped in:
@@ -164,7 +184,9 @@
               @for (step of review.steps; track step.number) {
                 <li class="sla-trace-step" [attr.data-kind]="step.kind">
                   <div class="sla-trace-step-head">
-                    <span class="sla-trace-step-kind">{{ step.kind }}</span>
+                    <sky-label class="sla-trace-step-kind" labelType="info">{{
+                      step.kind
+                    }}</sky-label>
                     <span class="sla-trace-step-title">{{ step.title }}</span>
                     <span class="sla-trace-step-time"
                       >{{ step.elapsedMs }} ms</span

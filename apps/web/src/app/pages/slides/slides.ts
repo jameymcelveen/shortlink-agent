@@ -10,6 +10,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MetroMapComponent, MetroTheme } from '@shortlink-agent/metro-map';
+import { SkyIconModule } from '@skyux/icon';
 import { map } from 'rxjs';
 import { ColorModeService } from '../../shell/color-mode';
 import { ColorModeToggle } from '../../shell/color-mode-toggle';
@@ -35,7 +36,7 @@ const PREVIOUS_KEYS = new Set(['ArrowLeft', 'ArrowUp', 'PageUp']);
  */
 @Component({
   selector: 'sla-slides',
-  imports: [RouterLink, MetroMapComponent, ColorModeToggle],
+  imports: [RouterLink, MetroMapComponent, ColorModeToggle, SkyIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './slides.html',
   styleUrl: './slides.scss',

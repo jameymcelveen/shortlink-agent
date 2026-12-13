@@ -7,6 +7,7 @@ import {
   shortenActiveTab,
 } from './popup-state.js';
 import { render } from './popup-view.js';
+import { followColorScheme } from './theme.js';
 
 /**
  * The popup does the whole job while it is open. Chrome lets an extension page call any origin listed in
@@ -21,6 +22,8 @@ const deps: PopupDeps = {
     (await chrome.tabs.query({ active: true, currentWindow: true }))[0]?.url,
   copy: (text) => navigator.clipboard.writeText(text),
 };
+
+followColorScheme(document.body, window);
 
 const root = document.getElementById('app');
 let state: PopupState = {

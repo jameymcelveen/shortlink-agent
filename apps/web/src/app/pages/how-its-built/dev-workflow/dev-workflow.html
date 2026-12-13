@@ -167,7 +167,9 @@
           <span class="wf-tool-does">{{ tool.does }}</span>
           <span class="wf-tool-where">{{ tool.where }}</span>
         </span>
-        <span class="wf-tool-badge">{{ stateLabel[tool.state] }}</span>
+        <sky-label class="wf-tool-badge" [labelType]="stateTone[tool.state]">{{
+          stateLabel[tool.state]
+        }}</sky-label>
       </li>
     }
   </ol>

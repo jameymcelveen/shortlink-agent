@@ -52,6 +52,7 @@
     "@skyux/layout": "^15.19.1",
     "@skyux/packages": "^15.19.1",
     "@skyux/pages": "^15.19.1",
+    "@skyux/progress-indicator": "^15.19.1",
     "@skyux/tabs": "^15.19.1",
     "@skyux/theme": "^15.19.1",
     "rxjs": "~7.8.0"

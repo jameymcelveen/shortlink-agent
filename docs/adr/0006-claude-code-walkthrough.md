@@ -1,7 +1,7 @@
 # ADR 0006: The Claude Code walkthrough links files instead of opening modals
 
 Date: 2026-12-13
-Status: accepted (decided while Jamey was away; open to change on review)
+Status: superseded in part by ADR 0008 (the step list is now the real SKY UX waterfall; the excerpts and GitHub links stay)
 
 ## Context
 The plan for the Claude Code page was a click-through walkthrough on the SKY UX waterfall progress
