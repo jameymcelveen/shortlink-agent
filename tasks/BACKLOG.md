@@ -94,10 +94,10 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 
 ## Slice 6: API explorer and security demos
 
-- [ ] API explorer reads the live OpenAPI document (/openapi/v1.json) and lists every endpoint, grouped by tag
-- [ ] Each endpoint expands to a SKY UX form built from its schema, a Send button, and the response: status, headers (rate-limit headers shown), body and timing
-- [ ] Show the matching curl command for every call, with a copy button
-- [ ] Empty-state help on first visit: "Start by shortening a link" with one click to prefill an example
+- [x] API explorer reads the live OpenAPI document (/openapi/v1.json) and lists every endpoint, grouped by tag
+- [x] Each endpoint expands to a SKY UX form built from its schema, a Send button, and the response: status, headers (rate-limit headers shown), body and timing (2026-12-13: pick an endpoint in a list beside a request pane; the browser shows only headers the API exposes through CORS, today Content-Type and Retry-After. GET /{code} opens in a new tab because a cross-site page cannot read a redirect)
+- [x] Show the matching curl command for every call, with a copy button
+- [x] Empty-state help on first visit: "Start by shortening a link" with one click to prefill an example
 - [x] Security demos page, one box per guardrail, each with a Try it button that calls the real API:
   - [x] SSRF guard: try the cloud metadata address and private ranges, see the problem-details refusal
   - [x] Rate limit: send a burst, watch the counter, see 429 and Retry-After

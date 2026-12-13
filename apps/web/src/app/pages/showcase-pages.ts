@@ -47,7 +47,7 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
     summary:
       'Call the live API: create a short link, follow it and read its click stats.',
     icon: 'code',
-    built: false,
+    built: true,
   },
   {
     path: 'agent-trace',

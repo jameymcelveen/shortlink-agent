@@ -1,0 +1,175 @@
+@if (loading()) {
+  <sky-wait [isWaiting]="true" ariaLabel="Reading the API description" />
+} @else if (loadError(); as message) {
+  <sky-status-indicator descriptionType="danger" indicatorType="danger">
+    The API description could not be read. {{ message }}
+  </sky-status-indicator>
+} @else {
+  <div class="sla-explorer-split">
+    <sky-box headingLevel="2" headingText="Endpoints" class="sla-explorer-box">
+      <sky-box-content>
+        <p class="sla-explorer-source">
+          Read live from <code>/openapi/v1.json</code>.
+        </p>
+        @for (group of groups(); track group.tag) {
+          <h3 class="sla-explorer-tag">{{ group.tag }}</h3>
+          <ul class="sla-explorer-list">
+            @for (operation of group.operations; track operation.id) {
+              <li>
+                <button
+                  type="button"
+                  class="sla-explorer-operation"
+                  [class.sla-explorer-operation-selected]="
+                    operation.id === selectedId()
+                  "
+                  [attr.aria-pressed]="operation.id === selectedId()"
+                  (click)="select(operation.id)"
+                >
+                  <sky-label [labelType]="methodTone(operation.method)">{{
+                    operation.method
+                  }}</sky-label>
+                  <span class="sla-explorer-path">{{ operation.path }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </sky-box-content>
+    </sky-box>
+
+    <sky-box headingLevel="2" headingText="Request" class="sla-explorer-box">
+      <sky-box-content>
+        @if (selected(); as operation) {
+          <p>
+            <strong>{{ operation.id }}</strong>
+            <br />
+            {{ operation.summary }}
+          </p>
+          @if (isRedirect(operation)) {
+            <p>
+              This one answers with a redirect, which a page on another site is
+              not allowed to read. Open it in a new tab instead.
+            </p>
+            @if (request(); as built) {
+              <a
+                class="sky-btn sky-btn-primary"
+                [href]="built.url"
+                target="_blank"
+                rel="noopener"
+                >Open {{ built.url }}</a
+              >
+            }
+          } @else {
+            <form
+              class="sla-explorer-form"
+              (submit)="$event.preventDefault(); send()"
+            >
+              @for (parameter of operation.parameters; track parameter.name) {
+                <sky-input-box
+                  [labelText]="parameter.name + ' (' + parameter.in + ')'"
+                >
+                  <input
+                    type="text"
+                    [value]="parameters()[parameter.name] ?? ''"
+                    (input)="setParameter(parameter.name, $event)"
+                  />
+                </sky-input-box>
+              }
+              @for (field of operation.body ?? []; track field.name) {
+                @if (field.type === "boolean") {
+                  <sky-checkbox
+                    [labelText]="field.name"
+                    [checked]="isChecked(field.name)"
+                    (checkedChange)="setFlag(field.name, $event)"
+                  />
+                } @else {
+                  <sky-input-box
+                    [labelText]="
+                      field.name + (field.required ? '' : ' (optional)')
+                    "
+                  >
+                    <input
+                      type="text"
+                      [value]="textValue(field.name)"
+                      (input)="setText(field.name, $event)"
+                    />
+                  </sky-input-box>
+                }
+              }
+              <div>
+                <button
+                  class="sky-btn sky-btn-primary"
+                  type="submit"
+                  [disabled]="sending()"
+                >
+                  Send
+                </button>
+              </div>
+            </form>
+          }
+
+          <h3 class="sla-explorer-heading">curl</h3>
+          <pre class="sla-explorer-code">{{ curl() }}</pre>
+          <button
+            class="sky-btn sky-btn-default"
+            type="button"
+            (click)="copyCurl()"
+          >
+            {{ copied() ? "Copied" : "Copy curl" }}
+          </button>
+
+          <div aria-live="polite">
+            @if (sending()) {
+              <sky-wait [isWaiting]="true" ariaLabel="Waiting for the API" />
+            }
+            @if (sendError(); as message) {
+              <sky-status-indicator
+                descriptionType="danger"
+                indicatorType="danger"
+              >
+                {{ message }}
+              </sky-status-indicator>
+            }
+            @if (response(); as reply) {
+              <h3 class="sla-explorer-heading">Response</h3>
+              <p class="sla-explorer-status">
+                <sky-label
+                  [labelType]="reply.status < 400 ? 'success' : 'danger'"
+                  >{{ reply.status }} {{ reply.statusText }}</sky-label
+                >
+                <span>{{ reply.elapsedMs }} ms</span>
+              </p>
+              @if (reply.headers.length > 0) {
+                <dl class="sla-explorer-headers">
+                  @for (header of reply.headers; track header[0]) {
+                    <dt>{{ header[0] }}</dt>
+                    <dd>{{ header[1] }}</dd>
+                  }
+                </dl>
+              }
+              <pre class="sla-explorer-code">{{ reply.body || "(empty)" }}</pre>
+              <p class="sla-explorer-note">
+                A browser shows a page only the headers the API lets it read,
+                such as Content-Type and Retry-After. curl shows them all.
+              </p>
+            }
+          </div>
+        } @else {
+          <div class="sla-explorer-empty">
+            <p>
+              Pick an endpoint on the left. New here? Start by shortening a
+              link.
+            </p>
+            <button
+              class="sky-btn sky-btn-primary"
+              type="button"
+              (click)="startHere()"
+            >
+              Start by shortening a link
+            </button>
+          </div>
+        }
+      </sky-box-content>
+    </sky-box>
+  </div>
+}
