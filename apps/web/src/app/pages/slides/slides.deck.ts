@@ -238,7 +238,7 @@ export const SLIDES: readonly Slide[] = [
     kicker: 'The human gate',
     title: 'A person decides',
     lead: 'The agent never publishes a risky link on its own.',
-    art: art('programming-32', 'purple'),
+    art: art('programming-26', 'purple'),
     points: [
       'Only allow goes live. Review and block wait as pending',
       'The creator gets a token once, and only that token can approve or reject',
@@ -290,7 +290,7 @@ export const SLIDES: readonly Slide[] = [
       {
         title: 'Human gate',
         text: 'A risky link waits for a person and does not redirect.',
-        art: art('programming-32', 'orange'),
+        art: art('programming-26', 'orange'),
       },
       {
         title: 'Geo block',
