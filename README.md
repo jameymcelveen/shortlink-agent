@@ -139,7 +139,7 @@ npm ci
 npx nx serve web
 ```
 
-Then open http://localhost:4200. It lands on Home, where the hero card shortens a link through the real API and hands you to Overview. To make that work locally, start the API first with `docker compose up -d --wait`; it allows calls from `http://localhost:4200`. A toggle in the header switches between light and dark.
+Then open http://localhost:4200. It lands on Home, where the hero card shortens a link through the real API and hands you to Overview. To make that work locally, start the API first with `docker compose up -d --wait`; it allows calls from `http://localhost:4200`. A toggle in the header switches between light and dark. The flag button beside it opens the guided tour, a SKY UX waterfall checklist of every stop worth seeing that checks each one off as you visit it and remembers your progress in the browser.
 
 ## Load the Chrome extension
 

@@ -11,6 +11,7 @@ import { environment } from '../environments/environment';
 import { API_BASE_URL } from './api/api-base-url';
 import { appRoutes } from './app.routes';
 import { ColorModeService } from './shell/color-mode';
+import { provideGuidedTour } from './tour/tour';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,6 +23,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       inject(ColorModeService);
     }),
+    provideGuidedTour(),
     { provide: API_BASE_URL, useValue: environment.apiBaseUrl },
   ],
 };

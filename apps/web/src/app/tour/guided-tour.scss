@@ -1,0 +1,61 @@
+// Text colors and spacing come from SKY UX tokens, so the panel works in
+// light and dark modes.
+:host {
+  display: block;
+}
+
+// SKY UX centers the body of a vertical step and pulls it left. Line it up
+// under the step label instead, as the Claude Code page does.
+.tour-steps
+  ::ng-deep
+  .sky-progress-indicator-mode-vertical
+  .sky-progress-indicator-item-body {
+  margin-left: 0;
+  text-align: start;
+}
+
+.tour-lede {
+  margin: 0 0 12px;
+  color: var(--sky-color-text-default, #1b1f27);
+  line-height: 1.5;
+}
+
+.tour-count {
+  margin: 0 0 var(--sky-space-stacked-l, 20px);
+  color: var(--sky-color-text-deemphasized, #4a505c);
+}
+
+.tour-done {
+  display: block;
+  margin-bottom: var(--sky-space-stacked-l, 20px);
+}
+
+.tour-why {
+  margin: 0 0 8px;
+  color: var(--sky-color-text-default, #1b1f27);
+  line-height: 1.5;
+}
+
+.tour-look {
+  margin: 0 0 12px;
+  color: var(--sky-color-text-deemphasized, #4a505c);
+  font-style: italic;
+}
+
+.tour-links {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  line-height: 1.8;
+}
+
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sky-space-gap-action_group-m, 8px);
+}
+
+.tour-footer {
+  padding-top: var(--sky-space-stacked-m, 12px);
+  border-top: 1px solid var(--sky-color-border-container-base, #dfe3ea);
+}

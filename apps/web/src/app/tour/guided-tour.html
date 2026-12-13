@@ -1,0 +1,83 @@
+<p class="tour-lede">
+  Jamey's sightseeing checklist, so you don't miss anything. Each stop is
+  checked off when you open it, and your progress is saved in this browser.
+</p>
+
+<p class="tour-count" aria-live="polite">
+  <strong>{{ tour.seenCount() }} of {{ tour.stops.length }}</strong> stops seen
+</p>
+
+@if (tour.isDone()) {
+  <sky-alert alertType="success" class="tour-done">
+    You saw it all. Thank you for taking the tour. The
+    <a [href]="sourceUrl" target="_blank" rel="noopener">source is on GitHub</a>
+    if you want to look closer.
+  </sky-alert>
+}
+
+<sky-progress-indicator
+  class="tour-steps"
+  displayMode="vertical"
+  [startingIndex]="startingIndex"
+  [messageStream]="messages"
+>
+  @for (stop of tour.stops; track stop.id; let i = $index) {
+    <sky-progress-indicator-item [title]="label(stop, i)">
+      @if (i === tour.nextIndex()) {
+        <div class="tour-stop" [attr.data-stop]="stop.id">
+          <p class="tour-why">{{ stop.why }}</p>
+          @if (stop.look) {
+            <p class="tour-look">{{ stop.look }}</p>
+          }
+          @if (stop.links) {
+            <ul class="tour-links">
+              @for (link of stop.links; track link.href) {
+                <li>
+                  <a
+                    [href]="link.href"
+                    target="_blank"
+                    rel="noopener"
+                    (click)="tour.markSeen(stop.id)"
+                    >{{ link.label }}</a
+                  >
+                </li>
+              }
+            </ul>
+          }
+          <div class="tour-actions">
+            @if (stop.route) {
+              <a
+                class="sky-btn sky-btn-primary"
+                [routerLink]="stop.route"
+                (click)="went()"
+                >Take me there</a
+              >
+            }
+            <button
+              class="sky-btn sky-btn-link"
+              type="button"
+              (click)="tour.markSeen(stop.id)"
+            >
+              Mark as seen
+            </button>
+          </div>
+        </div>
+      } @else if (i < tour.nextIndex() && stop.route) {
+        <a class="tour-again" [routerLink]="stop.route" (click)="went()"
+          >Visit again</a
+        >
+      }
+    </sky-progress-indicator-item>
+  }
+</sky-progress-indicator>
+
+<div class="tour-footer">
+  <button
+    class="sky-btn sky-btn-default"
+    type="button"
+    [disabled]="tour.seenCount() === 0"
+    (click)="tour.reset()"
+  >
+    Start over
+  </button>
+</div>

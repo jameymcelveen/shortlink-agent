@@ -58,7 +58,7 @@
 .sla-nav-link {
   --sky-comp-override-inline-link-color: var(--sky-color-text-default, #1b1f27);
 
-  padding: 10px 12px 7px;
+  padding: 10px 10px 7px;
   border-bottom: 3px solid transparent;
   color: var(--sky-color-text-deemphasized, #4a505c);
   font-size: 14px;
@@ -115,6 +115,66 @@
     outline: 2px solid var(--sky-color-border-input-focus, #1f5fd6);
     outline-offset: 2px;
   }
+}
+
+// The Guided tour button: a round button with a flag, sized like the source
+// link beside it. Its ring fills as stops are seen, so progress shows from
+// any page without taking room from the page links.
+.sla-tour-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--sky-color-text-default, #1b1f27);
+
+  svg {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &[aria-expanded='true'] {
+    background-color: var(--sky-color-background-selected-soft, #e8f0fd);
+  }
+}
+
+.sla-tour-ring-track {
+  stroke: var(--sky-color-border-input-base, #b9c0cc);
+  stroke-width: 1;
+}
+
+// Starts at 12 o'clock and fills clockwise.
+.sla-tour-ring {
+  stroke: var(--sky-color-background-action-primary-base, #1f5fd6);
+  stroke-width: 3;
+  stroke-linecap: butt;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dasharray 300ms ease-out;
+}
+
+.sla-tour-flag {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sla-tour-ring {
+    transition: none;
+  }
+}
+
+.sla-tour-intro {
+  display: block;
+  margin-bottom: var(--sky-space-stacked-m, 12px);
+}
+
+.sla-tour-intro-start {
+  margin-left: 4px;
+  padding: 0;
 }
 
 // Line page content up with the header above it.
