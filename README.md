@@ -15,20 +15,62 @@
 [![SQL Server 2022](https://img.shields.io/badge/SQL_Server-2022-CC2927)](docker-compose.yml)
 [![Cosmos DB emulator](https://img.shields.io/badge/Cosmos_DB-emulator-0078D4)](docker-compose.yml)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
+[![agent Azure OpenAI](https://img.shields.io/badge/agent-Azure_OpenAI-0078D4)](docs/adr/0003-review-agent.md)
+[![evals 10 cases](https://img.shields.io/badge/evals-10_cases-8250DF)](evals)
 [![deploy target Azure](https://img.shields.io/badge/deploy_target-Azure-0078D4)](docs/deploy/azure-setup.md)
 [![tests xUnit v3 + Gherkin](https://img.shields.io/badge/tests-xUnit_v3_+_Gherkin-5E1F87)](features)
 [![web tests Vitest](https://img.shields.io/badge/web_tests-Vitest-6E9F18?logo=vitest&logoColor=white)](apps/web)
 
-A small C# short-link service with a human-gated LLM agent, and an Angular web app built with Blackbaud SKY UX, in one Nx monorepo. A demo of how I build: spec first, tests as the contract, a human approving anything risky.
-
-Status: slice 1 of 3. The link service works. The agent, its approval step and its evals are not built yet. This README gets rewritten at the end of the build, and nothing in it may be untrue.
+A small C# short-link service with one human-gated LLM agent, and an Angular web app built with Blackbaud SKY UX, in one Nx monorepo. A demo of how I build: spec first, tests as the contract, evals for the prompt, and a person approving anything risky.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/link-shortener-dark.png">
-  <img src="docs/images/link-shortener-light.png" width="880" alt="Isometric illustration of the finished design: a visitor submits a long link through a firewall to the API, which returns a short code, stores links in SQL and clicks in Cosmos DB, and answers visits with a 302 redirect. A robot flags a risky link and a person approves it.">
+  <img src="docs/images/link-shortener-light.png" width="880" alt="Isometric illustration of the link shortener: a visitor submits a long link through a firewall to the API, which returns a short code, stores links in SQL and clicks in Cosmos DB, and answers visits with a 302 redirect. A robot flags a risky link and a person approves it.">
 </picture>
 
-*The finished design in one picture. The robot reviewer and the person who approves its calls are planned for slice 2, and the cloud hosting is still being set up.*
+*A long link goes in, a short one comes out. The robot flags the risky ones, and a person decides.*
+
+## What works today
+
+- **Short links.** `POST /links` makes a 7-character code from a consonant-only alphabet (so a code can never spell a word), `GET /{code}` redirects and records a click in Cosmos DB, and `GET /links/{code}/stats` counts them. Links live in SQL Server. Visitor links expire after 7 days.
+- **The review agent.** With `"review": true`, an agent on Azure OpenAI reads the page through one tool and answers `allow`, `review` or `block` in a strict JSON schema. Only `allow` goes live. Anything else waits for the person who created the link.
+- **Guardrails.** Every URL, and every page the agent fetches, goes through an SSRF guard. A page that tries to instruct the agent cannot be allowed. Rate limits per address, a tighter one for agent reviews, and a daily cap on model calls.
+- **Evals.** Ten labeled cases, including two prompt-injection pages, run by a separate command that prints a pass rate.
+- **The web app.** Home, Overview, API explorer (every endpoint read from the live OpenAPI document, with a form, the real response and the matching curl command), Agent trace (send a link to the agent, replay its run step by step, approve or reject it), Security demos (try the SSRF guard, a rate limit burst, a prompt-injection page and the human gate against the live API), Evals (what an eval is, the ten cases, the latest committed run and the agent's daily budget) and the Architecture metro map are built; the other tabs say what they will show and arrive in later slices.
+
+Not yet: eval history and charts, a live stream of runs, telemetry to Application Insights, and Open Graph cards for live links. The plan for each is in [tasks/BACKLOG.md](tasks/BACKLOG.md).
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    visitor([Visitor]) -->|POST /links| api[ASP.NET Core API]
+    visitor -->|GET /code| api
+    web[Angular + SKY UX web app] -->|CORS, two origins only| api
+    api --> guard{{URL guard}}
+    guard -->|links, approvals, agent runs| sql[(SQL Server)]
+    api -->|click events| cosmos[(Cosmos DB)]
+    api -->|review: true| agent[Review agent]
+    agent -->|chat, JSON schema| aoai[Azure OpenAI]
+    agent -->|fetch_page_summary| fetch[Page fetcher]
+    fetch -->|public addresses only| internet((The page))
+    agent -->|allow| live[Link goes live]
+    agent -->|review or block| gate[Pending: creator approves or rejects]
+```
+
+In Azure the API runs on Container Apps and uses its managed identity for Azure OpenAI, Key Vault and the container registry, so it holds no keys. The web app is on Static Web Apps. The setup puts Cloudflare in front of `lnk.jamey.co`. The setup is in [docs/deploy/azure-setup.md](docs/deploy/azure-setup.md).
+
+## How a review works
+
+1. The link is saved as **pending**, so it can never redirect before the agent answers.
+2. The model (prompt `review-v1`, in [ReviewPrompt.cs](src/ShortlinkAgent.Api/Agent/ReviewPrompt.cs)) is offered one tool, `fetch_page_summary`, which may fetch only the link under review, once.
+3. The fetcher checks the URL, resolves the host itself, refuses if any address is private or local, connects to an address it checked, rechecks every redirect, and stops after 5 seconds or 256 KB.
+4. The page text goes back to the model as escaped JSON marked as untrusted data. The model answers in a JSON schema.
+5. Code then has the last word: a page that talks to the reviewer cannot be allowed, a page the agent never read cannot be allowed, and any error ends as `review`.
+6. The run is stored with its prompt version, model, tokens, latency, flags and every step. `GET /links/{code}/review` replays it.
+7. `allow` goes live. Otherwise the creator, holding the token returned once at creation, calls `POST /links/{code}/approve` or `/reject` with an `X-Creator-Token` header.
+
+The reasons behind each choice are in [ADR 0003](docs/adr/0003-review-agent.md).
 
 ## Run it
 
@@ -44,11 +86,19 @@ Then, in another terminal:
 curl -i http://localhost:8080/links -H "Content-Type: application/json" -d '{"url":"https://example.com/page"}'
 ```
 
+Without Azure OpenAI settings, a link with `"review": true` stays pending with the reason "The review agent is not set up on this server". To use a model locally, set `AzureOpenAI__Endpoint` and sign in with `az login`.
+
 | Endpoint | What it does |
 |---|---|
-| `POST /links` | Takes `{"url": "..."}` and returns a code and a short URL |
-| `GET /{code}` | Redirects to the original address and records a click |
-| `GET /links/{code}/stats` | Returns the click count and the 10 newest clicks |
+| `POST /links` | Takes `{"url": "...", "review": false}` and returns a code, a short URL, a status and a creator token |
+| `GET /{code}` | Redirects a live link and records a click. Pending, rejected and expired links get a short page that never names the destination |
+| `GET /links/{code}` | The link, its status and the agent's verdict |
+| `GET /links/{code}/stats` | The click count and the 10 newest clicks |
+| `GET /links/{code}/review` | The agent's run, step by step |
+| `POST /links/{code}/approve` | Approves a pending link. Needs `X-Creator-Token` |
+| `POST /links/{code}/reject` | Rejects a pending link. Needs `X-Creator-Token` |
+| `GET /agent/status` | Whether the agent is set up, its prompt version and model calls left today |
+| `POST /demos/prompt-injection` | Runs the agent on a fixed page, kept in memory, that tries to instruct it. Nothing is stored |
 | `GET /health` | Checks both databases |
 | `GET /openapi/v1.json` | Describes the API |
 
@@ -63,11 +113,7 @@ npm ci
 npx nx serve web
 ```
 
-Then open http://localhost:4200. It lands on Home, where the hero card shortens a link through the real API and hands you to Overview. To make that work locally, start the API first with `docker compose up -d --wait`; it allows calls from `http://localhost:4200`. Home and Overview are built. How it's built groups the three process pages in vertical tabs. Those pages and the other tabs say what they will show and arrive in later slices. A toggle in the header switches between light and dark.
-
-## Deploy it
-
-Once the one-time setup in Step 8 of [docs/deploy/azure-setup.md](docs/deploy/azure-setup.md) is done, pushing a release tag on `main` (`git tag v0.2.0 && git push origin v0.2.0`) runs `.github/workflows/deploy.yml`. It checks that the tag is on main and CI passed there, waits for a person to approve the `production` environment and then ships the web app to Azure Static Web Apps and the API to Azure Container Apps.
+Then open http://localhost:4200. It lands on Home, where the hero card shortens a link through the real API and hands you to Overview. To make that work locally, start the API first with `docker compose up -d --wait`; it allows calls from `http://localhost:4200`. A toggle in the header switches between light and dark.
 
 ## Test it
 
@@ -77,18 +123,52 @@ You need the .NET 10 SDK.
 dotnet test
 ```
 
-Unit tests and scenarios need nothing else. To build, lint and test everything, .NET and Angular, through Nx:
+Unit tests and scenarios need nothing else: the scenarios run the real API in memory with a scripted model, so no test calls Azure. To build, lint and test everything, .NET and Angular, through Nx:
 
 ```
 npx nx run-many -t build lint test
 ```
 
-`npx nx affected -t build lint test` runs only what your branch changed. CI runs the same targets, plus the .NET format check and the Docker checks on every pull request. Four integration tests use the real databases and are skipped when those are not running. To include them, run `docker compose up -d --wait sql cosmos` first.
+`npx nx affected -t build lint test` runs only what your branch changed. CI runs the same targets, plus the .NET format check and the Docker checks on every pull request. Five integration tests use the real databases and are skipped when those are not running. To include them, run `docker compose up -d --wait sql cosmos` first.
+
+## Run the evals
+
+```
+az login
+make evals
+```
+
+This runs the ten cases in [evals/cases.json](evals/cases.json) against the deployed model and prints each verdict, the pass rate, unsafe allows, p95 latency and tokens. It fails on any unsafe allow or a pass rate under 80%. It costs about a cent and is never part of `dotnet test`. How cases are scored, and how prompt injection is handled, is in [evals/README.md](evals/README.md).
+
+## Deploy it
+
+Once the one-time setup in Step 8 of [docs/deploy/azure-setup.md](docs/deploy/azure-setup.md) is done, `make release VERSION=v0.3.0` tags main and pushes the tag. That runs `.github/workflows/deploy.yml`, which checks that the tag is on main and CI passed there, waits for the `production` environment, and then ships the web app to Azure Static Web Apps and the API to Azure Container Apps. The API applies its database migrations when it starts.
 
 ## Work on it
 
-`make` lists the common tasks: `make check` runs what CI runs, `make up` and `make web` run it locally, and `make release VERSION=v0.2.0` tags main to deploy.
+`make` lists the common tasks: `make check` runs what CI runs, `make up` and `make web` run it locally, `make evals` runs the evals, and `make release VERSION=vX.Y.Z` tags main to deploy.
 
 After cloning, run `git config core.hooksPath .githooks` once to turn on the git hooks that protect main.
 
-See SPEC.md for the plan and CLAUDE.md for how the AI works in this repo.
+## How I built this with Claude Code
+
+The whole repo was built with Claude Code, in small slices, with me reviewing each one.
+
+- **The spec came first.** [SPEC.md](SPEC.md) sets the goals, the non-goals and the stack. Spec Kit turned it into [specs/](specs/), and [tasks/BACKLOG.md](tasks/BACKLOG.md) breaks it into slices. Behavior is written as Gherkin in [features/](features/) before the code, and the scenarios run against the real API.
+- **The rules are in the repo.** [CLAUDE.md](CLAUDE.md) tells the AI how to work here: tests first, ask before adding a package, never read `.env` files, never push to main. [docs/process/CODE-PATTERNS.md](docs/process/CODE-PATTERNS.md) holds a golden example to copy. Analyzers and `.editorconfig` fail the build when style drifts, and hooks in `.githooks/` and `.claude/hooks/` block commits to main.
+- **What I review.** The gates are listed in [docs/process/HUMAN-GATES.md](docs/process/HUMAN-GATES.md): scope changes, each slice's diff, new packages, prompt changes (with the eval pass rate), and every sentence of this README.
+- **Decisions are written down.** Short notes in [docs/adr/](docs/adr/) say what was chosen and what was given up.
+
+What the AI got wrong, and how it was caught:
+
+- **The GitHub sign-in to Azure.** The first deploy failed with `AADSTS700213`: the setup trusted GitHub's name-based identity, but GitHub sent the id-based form. Fixed by trusting both (PR 7).
+- **Rate limiting behind Cloudflare.** A review of the open work found that every visitor would share Cloudflare's address, so the whole site would get one bucket. Fixed by reading the visitor's address from a header that is trusted only once the origin accepts Cloudflare traffic alone.
+- **Model quota.** The setup assumed the newest small model; the subscription had no quota for it. The script now falls back through a list, and `gpt-4.1-mini` is what runs.
+- **A small one the tests caught in slice 2:** the page title leaked into the page text sent to the model, counted twice. A fetcher test failed and the HTML cleaner was fixed.
+
+## Honest limits
+
+- A demo, not a production system. Ten eval cases show the method; they do not prove the agent is right in general.
+- The injection tripwire is a short list of patterns. It will miss clever attacks and flag some honest pages. Either mistake only sends a link to a person, which is the safe direction.
+- A visitor can approve their own link even after a `block` verdict, as the spec says. The gate protects the people who open links, not the people who make them.
+- The review limit and daily cap are counted in memory on each replica.

@@ -8,9 +8,7 @@
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/apps/web",
@@ -21,6 +19,16 @@
           {
             "glob": "**/*",
             "input": "apps/web/public"
+          },
+          {
+            "glob": "cases.json",
+            "input": "evals",
+            "output": "eval-data"
+          },
+          {
+            "glob": "*.json",
+            "input": "evals/results",
+            "output": "eval-data/results"
           }
         ],
         "styles": [
@@ -93,9 +101,7 @@
       "executor": "@angular/build:unit-test",
       "options": {
         "watch": false,
-        "setupFiles": [
-          "apps/web/src/test-setup.ts"
-        ]
+        "setupFiles": ["apps/web/src/test-setup.ts"]
       }
     },
     "serve-static": {
@@ -103,9 +109,7 @@
       "readyWhen": {
         "signal": true
       },
-      "dependsOn": [
-        "build"
-      ],
+      "dependsOn": ["build"],
       "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "web:build",

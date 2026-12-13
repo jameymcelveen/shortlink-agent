@@ -47,7 +47,7 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
     summary:
       'Call the live API: create a short link, follow it and read its click stats.',
     icon: 'code',
-    built: false,
+    built: true,
   },
   {
     path: 'agent-trace',
@@ -56,7 +56,7 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
     summary:
       'Watch the review agent work step by step: the prompt, the tool call, the verdict and the human approval.',
     icon: 'bot',
-    built: false,
+    built: true,
   },
   {
     path: 'evals',
@@ -65,7 +65,7 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
     summary:
       'The labeled prompt eval cases, their latest pass rate, and latency and cost over time.',
     icon: 'data-trending',
-    built: false,
+    built: true,
   },
   {
     path: 'security',
@@ -74,7 +74,7 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
     summary:
       'Try the guardrails: the SSRF guard, rate limiting and a prompt-injection page the agent must not obey.',
     icon: 'shield-keyhole',
-    built: false,
+    built: true,
   },
   {
     path: 'architecture',

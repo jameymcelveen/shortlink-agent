@@ -26,8 +26,6 @@ type Accent = 'blue' | 'purple' | 'teal' | 'orange';
 interface HouseRule {
   readonly figure: string;
   readonly text: string;
-  /** Whether the code enforces this rule today, or a later slice adds it. */
-  readonly status: string;
   readonly accent: Accent;
 }
 
@@ -72,19 +70,16 @@ export class Home {
     {
       figure: '7 days',
       text: 'Visitor links expire, and you approve only your own.',
-      status: 'Arrives with the review agent.',
       accent: 'blue',
     },
     {
       figure: '1 person',
       text: 'Approves every risky link. The agent never publishes alone.',
-      status: 'Arrives with the review agent.',
       accent: 'purple',
     },
     {
       figure: '0',
       text: 'Outbound addresses that skip the SSRF guard.',
-      status: 'Enforced today.',
       accent: 'teal',
     },
   ];
@@ -107,7 +102,7 @@ export class Home {
     this.busy.set(true);
     try {
       const url = this.shortenForm.controls.url.value.trim();
-      const link = await firstValueFrom(this.#api.create(url));
+      const link = await firstValueFrom(this.#api.create(url, true));
       this.#created.add(link);
       await this.#router.navigate(['/overview']);
     } catch (error: unknown) {

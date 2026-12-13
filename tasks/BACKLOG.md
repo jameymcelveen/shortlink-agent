@@ -18,7 +18,7 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 - [x] SQL Server (Docker) with EF Core and a unique index on the code
 - [x] First EF Core migration (links table and unique index), committed and applied when the API starts
 - [x] Cosmos DB emulator for click events
-- [ ] docker-compose.yml, GitHub Actions workflow (build, test, format check)
+- [x] docker-compose.yml, GitHub Actions workflow (build, test, format check)
 - [x] features/links.feature passing
 
 ## Monorepo and web shell (before slice 1 merges)
@@ -30,22 +30,22 @@ Work one slice at a time. Check a box only when tests pass and the slice is comm
 
 ## Slice 2: the agent
 
-- [ ] Agent interface and Azure OpenAI implementation (deployment name, endpoint and key from config; decided 2026-12-12)
-- [ ] Record every step of a run (prompt version, tool call, tool result, verdict, tokens, latency) so the Agent trace page can replay it
-- [ ] fetch_page_summary tool behind the SSRF guard (timeout, size cap)
-- [ ] Structured verdict: allow, review, block
-- [ ] Pending state, approve and reject endpoints
-- [ ] Visitor ownership: an anonymous creator token on each link; a visitor can approve or reject only their own links; visitor links expire after 7 days (decided 2026-12-12, see features/sharing.feature)
-- [ ] Store each decision with prompt version, model, latency
-- [ ] EF Core migration for link state and agent decisions
-- [ ] features/agent-review.feature passing
+- [x] Agent interface and Azure OpenAI implementation (deployment name and endpoint from config, keyless through managed identity; official OpenAI client on the Azure v1 endpoint, see ADR 0003)
+- [x] Record every step of a run (prompt version, tool call, tool result, verdict, tokens, latency) so the Agent trace page can replay it (GET /links/{code}/review)
+- [x] fetch_page_summary tool behind the SSRF guard (timeout, size cap, every redirect rechecked, connection pinned to the checked address)
+- [x] Structured verdict: allow, review, block (JSON schema output, plus guardrails in code: injection tripwire, no allow without reading the page, failures go to a person)
+- [x] Pending state, approve and reject endpoints
+- [x] Visitor ownership: an anonymous creator token on each link; a visitor can approve or reject only their own links; visitor links expire after 7 days (decided 2026-12-12, see features/sharing.feature)
+- [x] Store each decision with prompt version, model, latency
+- [x] EF Core migration for link state and agent decisions
+- [x] features/agent-review.feature passing (and the sharing.feature scenarios for ownership, expiry, the review limit and the daily cap)
 
 ## Slice 3: evals and polish
 
-- [ ] Eval runner (separate command, not part of normal tests) and pass-rate report
-- [ ] Prompt-injection cases pass
-- [ ] README rewritten, architecture diagram, "How I built this with Claude Code"
-- [ ] 3 to 5 decision notes in docs/adr
+- [x] Eval runner (separate command, not part of normal tests) and pass-rate report (`make evals`, ADR 0004)
+- [ ] Prompt-injection cases pass (two cases written and passing against a scripted model; the first real run is Jamey's `make evals`)
+- [x] README rewritten, architecture diagram, "How I built this with Claude Code"
+- [x] 3 to 5 decision notes in docs/adr (0001 to 0004)
 - [ ] Stop the core here. Everything below is the showcase, approved by Jamey on 2026-12-12.
 
 ## Showcase plan
@@ -70,7 +70,7 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 - [ ] Install Blackbaud's `skyux-sidekick` agent skill (`npx skills add https://github.com/blackbaud/skyux-skills --skill skyux-sidekick`) so Claude Code reads current SKY UX docs before it writes UI code (ask)
 - [x] Light and dark color modes with a user toggle (modern theme supports both) (SKY toggle switch in the header; follows the system setting until the visitor chooses)
 - [x] Tab structure from the wireframes: Home, Overview, API explorer, Agent trace, Evals, Security demos, Architecture, How it's built. How it's built holds vertical tabs for Dev workflow, Claude Code, and Practices and CI. A "Present slides" button sits in the header
-- [x] Home page (the landing route): an infographic grid of cards on the SKY UX fluid grid. The hero card is the live shortener (URL field, Shorten button) and leads to Overview; three big numbers come from real rules (7 days, 1 person, 0 unguarded fetches). One card per page, plus a Presentation banner that opens the slides. No invented stats (cards use SKY UX icons until the icon pipeline exists; the two rules the agent will enforce say "Arrives with the review agent")
+- [x] Home page (the landing route): an infographic grid of cards on the SKY UX fluid grid. The hero card is the live shortener (URL field, Shorten button): it sends the link to the review agent and leads to Overview; three big numbers come from real rules (7 days, 1 person, 0 unguarded fetches). One card per demo page with pre-rendered isometric art from the approved sketch, plus a Presentation banner that opens the slides. No invented stats
 - [ ] Icon pipeline: a build step pulls the licensed iso icons from private storage (never the repo), recolors them per card (yellow to the accent, greys to accent tints) and writes PNGs; the repo holds icon ids and the recolor rules only
 - [x] Overview tab becomes an action hub: "Needs attention" (pending links to review), common actions (Shorten a link, Run a security demo, Start the tour), and a short "what this is" with inline help (Needs attention stays empty until slice 2; inline help still to do)
 - [x] Add a Slides route outside the tab shell (full screen), with a link from Overview (placeholder deck; "Present slides" sits in the header on every tab)
@@ -86,7 +86,7 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 - [ ] Origin lock: the Container App accepts only Cloudflare traffic (a secret header or Cloudflare IP ranges), so nobody can bypass the US-only rule through the *.azurecontainerapps.io address
 - [ ] Vercel DNS (jameymcelveen.com): CNAME for agents-for-good to Static Web Apps. The static UI is not geo-blocked; the API it calls is
 - [x] CORS on the API allows only the two web hosts
-- [ ] Cost guards for open access: per-IP limits on link creation, a tighter per-IP limit on agent reviews, a daily cap on model calls, and an Azure budget alert at $30 a month
+- [ ] Cost guards for open access: per-IP limits on link creation, a tighter per-IP limit on agent reviews, a daily cap on model calls, and an Azure budget alert at $30 a month (the review limit and the daily model call cap shipped with slice 2; the budget alert is in setup.sh; the caps count per replica, so they need a shared store if the API ever runs more than one)
 - [ ] Open Graph: short links unfurl well in SMS and Slack (see features/sharing.feature); link-preview bots are not counted as clicks
 - [ ] Open Graph and Twitter card tags, plus a share image, on the showcase site itself
 - [x] Health check and a status line on Overview that shows API up or down
@@ -94,28 +94,28 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 
 ## Slice 6: API explorer and security demos
 
-- [ ] API explorer reads the live OpenAPI document (/openapi/v1.json) and lists every endpoint, grouped by tag
-- [ ] Each endpoint expands to a SKY UX form built from its schema, a Send button, and the response: status, headers (rate-limit headers shown), body and timing
-- [ ] Show the matching curl command for every call, with a copy button
-- [ ] Empty-state help on first visit: "Start by shortening a link" with one click to prefill an example
-- [ ] Security demos page, one box per guardrail, each with a Try it button that calls the real API:
-  - [ ] SSRF guard: try the cloud metadata address and private ranges, see the problem-details refusal
-  - [ ] Rate limit: send a burst, watch the counter, see 429 and Retry-After
-  - [ ] Prompt injection: a hosted test page tells the agent to mark it safe; the verdict is not allow
-  - [ ] Human gate: a risky link stays pending and does not redirect until a person approves
-  - [ ] Geo block: explained with the Cloudflare rule shown (it cannot be triggered from inside the US)
-- [ ] Demo targets are fixed server-side; the security page never lets a visitor point the fetcher at an arbitrary host
+- [x] API explorer reads the live OpenAPI document (/openapi/v1.json) and lists every endpoint, grouped by tag
+- [x] Each endpoint expands to a SKY UX form built from its schema, a Send button, and the response: status, headers (rate-limit headers shown), body and timing (2026-12-13: pick an endpoint in a list beside a request pane; the browser shows only headers the API exposes through CORS, today Content-Type and Retry-After. GET /{code} opens in a new tab because a cross-site page cannot read a redirect)
+- [x] Show the matching curl command for every call, with a copy button
+- [x] Empty-state help on first visit: "Start by shortening a link" with one click to prefill an example
+- [x] Security demos page, one box per guardrail, each with a Try it button that calls the real API:
+  - [x] SSRF guard: try the cloud metadata address and private ranges, see the problem-details refusal
+  - [x] Rate limit: send a burst, watch the counter, see 429 and Retry-After
+  - [x] Prompt injection: a hosted test page tells the agent to mark it safe; the verdict is not allow (the page is kept in memory on the server and served only to the demo agent, so no outside host is needed)
+  - [x] Human gate: a risky link stays pending and does not redirect until a person approves
+  - [x] Geo block: explained with the Cloudflare rule shown (it cannot be triggered from inside the US)
+- [x] Demo targets are fixed server-side; the security page never lets a visitor point the fetcher at an arbitrary host
 
 ## Slice 7: agent trace and evals dashboard
 
-- [ ] Agent trace uses the SKY UX split view pattern: a list of agent runs (pending first), and a workspace that replays one run step by step: input, prompt version, tool call, tool result, verdict, reason, tokens and latency
+- [ ] Agent trace uses the SKY UX split view pattern: a list of agent runs (pending first), and a workspace that replays one run step by step: input, prompt version, tool call, tool result, verdict, reason, tokens and latency (first version 2026-12-13: a list of this browser's runs beside a replay pane, built from SKY boxes; not yet the SKY split view component, and only runs made in this browser, since visitors never sign in)
 - [ ] Live view: a run started from the explorer streams its steps to the trace page as they happen (server-sent events)
-- [ ] The review queue is the human gate: Approve and Reject in the summary action bar, then the next pending run opens
-- [ ] Evals and monitoring page: key info tiles for eval pass rate, verdict mix, p95 latency, tokens and cost per day, and model calls left today
+- [ ] The review queue is the human gate: Approve and Reject in the summary action bar, then the next pending run opens (Approve and Reject work on the replay pane today, with the creator token held in memory)
+- [ ] Evals and monitoring page: key info tiles for eval pass rate, verdict mix, p95 latency, tokens and cost per day, and model calls left today (first version 2026-12-13: SKY key info tiles for the committed run's pass rate, unsafe allows, p95 latency and tokens, plus prompt version, model calls left today and the review limit from GET /agent/status; the cases table marks each case's latest verdict. Verdict mix and cost per day still to do)
 - [ ] Charts drawn with SKY UX data visualization colors; plain SVG first, a chart package only if Jamey approves one (ask)
 - [ ] Eval history: each eval run is stored with prompt version and model, so the page shows the pass rate over prompt versions
 - [ ] Telemetry: OpenTelemetry traces and metrics to Application Insights, using the GenAI semantic conventions for model calls (ask, packages)
-- [ ] Inline help that explains, in plain words, what an eval is, what a trace is and why both matter for an agent in production
+- [ ] Inline help that explains, in plain words, what an eval is (done on the Evals page), what a trace is and why both matter for an agent in production
 
 ## Slice 8: how it was built
 

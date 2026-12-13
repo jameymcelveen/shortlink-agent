@@ -5,13 +5,13 @@
   <div class="sla-home-grid">
     <section class="sla-hero" aria-labelledby="sla-hero-heading">
       <h3 id="sla-hero-heading" class="sla-hero-heading">
-        Shorten a link.<br />The API checks it first.
+        Shorten a link.<br />The agent checks it first.
       </h3>
       <div class="sla-hero-lead">
         <p class="sla-hero-intro">
-          Paste any web address. The API checks it against the SSRF guard and
-          gives it a short code. Soon a review agent will read the page, score
-          the risk, and send anything risky to a person before it goes live.
+          Paste any web address. A review agent reads the page through the SSRF
+          guard, scores the risk, and holds anything risky for a person to
+          approve before it goes live.
         </p>
         <div class="sla-hero-art" aria-hidden="true">
           <img
@@ -66,7 +66,6 @@
           <li class="sla-rule" [attr.data-accent]="rule.accent">
             <span class="sla-rule-figure">{{ rule.figure }}</span>
             <span class="sla-rule-text">{{ rule.text }}</span>
-            <span class="sla-rule-status">{{ rule.status }}</span>
           </li>
         }
       </ul>

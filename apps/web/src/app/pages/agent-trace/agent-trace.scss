@@ -1,0 +1,127 @@
+.sla-trace-box {
+  display: block;
+  margin-bottom: var(--sky-space-gap-section-l, 24px);
+}
+
+.sla-trace-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sky-space-gap-action_group-m, 12px);
+  align-items: flex-end;
+}
+
+.sla-trace-input {
+  flex: 1 1 24rem;
+}
+
+.sla-trace-examples {
+  margin-top: var(--sky-space-gap-text_action-s, 8px);
+}
+
+.sla-trace-split {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
+  gap: var(--sky-space-gap-section-l, 24px);
+}
+
+@media (max-width: 767px) {
+  .sla-trace-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sla-trace-runs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sla-trace-run {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.sla-trace-run-selected {
+  border-color: var(--sky-color-border-selected, #1870b8);
+}
+
+.sla-trace-run-code {
+  font-family: monospace;
+}
+
+.sla-trace-gate {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.sla-trace-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 16px 0;
+}
+
+.sla-trace-facts dt {
+  font-weight: 600;
+}
+
+.sla-trace-facts dd {
+  margin: 0;
+}
+
+.sla-trace-steps {
+  padding-left: 1.5rem;
+}
+
+.sla-trace-step {
+  margin-bottom: 12px;
+}
+
+.sla-trace-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.sla-trace-step-kind {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+}
+
+.sla-trace-step-time {
+  margin-left: auto;
+  opacity: 0.8;
+}
+
+.sla-trace-step-detail {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 12rem;
+  overflow: auto;
+  padding: 8px;
+  border-radius: 4px;
+  background: var(
+    --sky-color-background-container-secondary,
+    rgba(127, 127, 127, 0.1)
+  );
+  font-size: 0.8125rem;
+}
+
+.sla-trace-empty {
+  margin: 0;
+}

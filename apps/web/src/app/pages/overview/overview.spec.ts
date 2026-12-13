@@ -37,12 +37,27 @@ describe('Overview', () => {
     expect(link?.rel).toContain('noopener');
   });
 
+  it('lists links waiting for a person under Needs attention', async () => {
+    const app = await renderApp('/home');
+    TestBed.inject(CreatedLinks).add({
+      code: 'CDFGHJK',
+      shortUrl: 'https://lnk.test/CDFGHJK',
+      status: 'pending',
+      creatorToken: 'token',
+    });
+    await app.router.navigateByUrl('/overview');
+    await settle(app.fixture);
+    expect(app.text()).toContain('Review it on Agent trace');
+    expect(app.text()).not.toContain('Nothing waits for you');
+  });
+
   it('offers the common actions', async () => {
     const app = await renderApp('/overview');
     const actions = await app.loader.getAllHarnesses(SkyActionButtonHarness);
     const headers = await Promise.all(actions.map((a) => a.getHeaderText()));
     expect(headers).toEqual([
       'Shorten a link',
+      'Ask the agent',
       'Run a security demo',
       'Start the tour',
     ]);

@@ -458,6 +458,10 @@ create_openai() {
 
     # Keyless: the API signs in with its managed identity. No OpenAI key is stored anywhere.
     assign_role "$API_IDENTITY_PRINCIPAL" ServicePrincipal "Cognitive Services OpenAI User" "$OPENAI_ID"
+    # You, so `make evals` can call the model with your az login. Still no key.
+    local me
+    me=$(az ad signed-in-user show --query id -o tsv)
+    assign_role "$me" User "Cognitive Services OpenAI User" "$OPENAI_ID"
 }
 
 create_container_app() {

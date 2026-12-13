@@ -32,13 +32,34 @@
             <a [href]="link.shortUrl" target="_blank" rel="noopener">{{
               link.shortUrl
             }}</a>
-            <sky-status-indicator
-              descriptionType="success"
-              indicatorType="success"
-            >
-              Live. It passed the SSRF guard. Agent review arrives in a later
-              slice.
-            </sky-status-indicator>
+            @switch (link.status) {
+              @case ("pending") {
+                <sky-status-indicator
+                  descriptionType="warning"
+                  indicatorType="warning"
+                >
+                  Waiting for you. The agent asked for a person to look.
+                </sky-status-indicator>
+              }
+              @case ("rejected") {
+                <sky-status-indicator
+                  descriptionType="danger"
+                  indicatorType="danger"
+                >
+                  Rejected. It never redirects.
+                </sky-status-indicator>
+              }
+              @default {
+                <sky-status-indicator
+                  descriptionType="success"
+                  indicatorType="success"
+                >
+                  Live. It passed the SSRF guard{{
+                    link.review ? " and the review agent" : ""
+                  }}.
+                </sky-status-indicator>
+              }
+            }
           </li>
         }
       </ul>
@@ -52,10 +73,21 @@
   class="sla-overview-box"
 >
   <sky-box-content>
-    <p class="sla-overview-empty">
-      Nothing yet. Once the review agent is built, links it flags as risky wait
-      here for a person to approve or reject.
-    </p>
+    @if (pending().length === 0) {
+      <p class="sla-overview-empty">
+        Nothing waits for you. Links the review agent holds back appear here
+        until you approve or reject them on the Agent trace page.
+      </p>
+    } @else {
+      <ul class="sla-link-list">
+        @for (link of pending(); track link.code) {
+          <li class="sla-link">
+            <span>{{ link.shortUrl }}</span>
+            <a [routerLink]="['/', 'agent-trace']">Review it on Agent trace</a>
+          </li>
+        }
+      </ul>
+    }
   </sky-box-content>
 </sky-box>
 
@@ -78,9 +110,9 @@
   <sky-box-content>
     <p>
       A short-link service built for the Blackbaud Agents for Good tech
-      discussion. The link service works today: it refuses unsafe addresses,
-      rate limits requests and counts clicks. A review agent that reads each
-      page and asks a person about risky links comes next.
+      discussion. It refuses unsafe addresses, rate limits requests and counts
+      clicks. A review agent on Azure OpenAI reads each page you send it, and
+      any link it is not sure about waits for a person to approve.
     </p>
   </sky-box-content>
 </sky-box>
