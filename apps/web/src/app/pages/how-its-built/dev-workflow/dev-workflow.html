@@ -6,7 +6,8 @@
     </h2>
     <p class="wf-lede">
       A replay of the loop every feature in this repo went through. The files
-      shown are real excerpts from the repo.
+      shown are real excerpts from the repo. Select any stop to jump straight
+      to it, forward or back.
     </p>
   </header>
 
@@ -14,13 +15,14 @@
     <svg
       class="wf-map"
       [attr.viewBox]="view"
-      role="img"
+      role="group"
       [attr.aria-label]="summary()"
     >
       <!-- The floor: each stop sits on a pad, joined by a cable. -->
       @for (segment of segments(); track $index) {
-        <path class="wf-cable" [attr.d]="segment.d" />
+        <path class="wf-cable" [attr.d]="segment.d" aria-hidden="true" />
         <path
+          aria-hidden="true"
           class="wf-cable-done"
           [class.is-done]="segment.done"
           [attr.d]="segment.d"
@@ -29,11 +31,13 @@
       }
 
       <path
+        aria-hidden="true"
         class="wf-arc"
         [class.is-active]="repairing()"
         [attr.d]="arc()"
       />
       <text
+        aria-hidden="true"
         class="wf-arc-label"
         [class.is-active]="repairing()"
         [attr.x]="arcLabel().x"
@@ -43,7 +47,34 @@
       </text>
 
       @for (stop of stops(); track stop.id) {
-        <g class="wf-stop" [attr.data-state]="stop.state" [style.--wf-color]="stop.color">
+        <g
+          class="wf-stop"
+          role="button"
+          tabindex="0"
+          [attr.data-state]="stop.state"
+          [attr.aria-label]="stop.jumpLabel"
+          [attr.aria-current]="stop.current ? 'step' : null"
+          [style.--wf-color]="stop.color"
+          (click)="jumpTo(stop.id)"
+          (keydown.enter)="jumpTo(stop.id); $event.preventDefault()"
+          (keydown.space)="jumpTo(stop.id); $event.preventDefault()"
+        >
+          <title>{{ stop.jumpLabel }}</title>
+          <rect
+            class="wf-hit"
+            [attr.x]="stop.hit.x"
+            [attr.y]="stop.hit.y"
+            [attr.width]="stop.hit.width"
+            [attr.height]="stop.hit.height"
+            rx="14"
+          />
+          <ellipse
+            class="wf-focus"
+            [attr.cx]="stop.pad.x"
+            [attr.cy]="stop.pad.y"
+            rx="54"
+            ry="21"
+          />
           <ellipse
             class="wf-pad"
             [attr.cx]="stop.pad.x"
@@ -75,6 +106,7 @@
       }
 
       <g
+        aria-hidden="true"
         class="wf-token"
         [class.on-arc]="onArc()"
         [style.transform]="'translate(' + token().x + 'px, ' + token().y + 'px)'"

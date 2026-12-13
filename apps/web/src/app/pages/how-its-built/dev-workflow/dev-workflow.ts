@@ -17,6 +17,7 @@ import { ColorModeService } from '../../../shell/color-mode';
 import workflowData from './dev-workflow.workflow.json';
 import {
   BEATS,
+  beatFor,
   FINISHED,
   StopState,
   stopStates,
@@ -39,6 +40,8 @@ const VIEW_H = 270;
 const ICON = 92;
 const PAD_Y = [190, 214, 186, 210, 222, 192, 210];
 const ARC_TOP = 22;
+/** Each stop's clickable area is this wide, centered on its pad. */
+const HIT_W = 116;
 
 interface Point {
   readonly x: number;
@@ -100,18 +103,29 @@ export class DevWorkflow {
   protected readonly stops = computed(() => {
     const theme = this.#colorMode.mode() === 'dark' ? 'night' : 'day';
     const states = this.states();
+    const here = this.#stationAt(this.beat());
     return this.workflow.stations.map((station, i) => {
       const pad = this.#pads[i];
       const anchor = this.#icons.anchor(station.icon);
       const top = pad.y - (anchor.cy - anchor.bbox.t) * ICON;
+      const labelY = top - 12;
       return {
         ...station,
         state: states[i],
+        current: station.id === here,
+        jumpLabel: `Jump to ${station.label}`,
         pad,
         src: this.#icons.url(station.icon, station.color, theme),
         iconX: pad.x - anchor.cx * ICON,
         iconY: pad.y - anchor.cy * ICON,
-        labelY: top - 12,
+        labelY,
+        // The whole stop answers a click: label, icon and pad.
+        hit: {
+          x: pad.x - HIT_W / 2,
+          y: labelY - 20,
+          width: HIT_W,
+          height: pad.y + 24 - (labelY - 20),
+        },
       };
     });
   });
@@ -271,6 +285,20 @@ export class DevWorkflow {
     this.#enter(Math.max(0, this.beat() - 1), false);
   }
 
+  /**
+   * Jumps the light straight to a stop, forward or back, and pauses there so
+   * the reviewer can read it. A stop the story visits twice (Build, Review)
+   * opens on its first visit, unless the light is already there.
+   */
+  public jumpTo(stationId: string): void {
+    const beat = beatFor(stationId, this.beat());
+    if (beat < 0) {
+      return;
+    }
+    this.pause();
+    this.#enter(beat, false);
+  }
+
   public replay(): void {
     this.pause();
     this.#enter(0, false);
@@ -328,6 +356,10 @@ export class DevWorkflow {
     this.#arcTimers.push(
       setTimeout(() => this.onArc.set(false), points.length * ARC_STEP_MS),
     );
+  }
+
+  #stationAt(beat: number): string | null {
+    return beat >= FINISHED ? null : BEATS[beat].station;
   }
 
   #padFor(beat: number): Point {

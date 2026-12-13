@@ -57,6 +57,17 @@ export const BEATS: readonly Beat[] = [
 /** The beat after the last one: every stop done and the release out. */
 export const FINISHED = BEATS.length;
 
+/**
+ * The beat a jump to a stop lands on: the stop's first visit, or the current
+ * beat when the light is already on that stop. -1 when no beat visits it.
+ */
+export function beatFor(station: string, current: number): number {
+  if (BEATS[current]?.station === station) {
+    return current;
+  }
+  return BEATS.findIndex((b) => b.station === station);
+}
+
 /** The state of every stop at a beat, in station order. */
 export function stopStates(
   stations: readonly WorkflowStation[],
