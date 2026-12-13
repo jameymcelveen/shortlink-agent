@@ -1,0 +1,184 @@
+<sky-box
+  headingLevel="2"
+  headingText="Ask the agent to review a link"
+  class="sla-trace-box"
+>
+  <sky-box-content>
+    <p>
+      The agent reads the page through one tool, answers allow, review or block,
+      and only allow goes live. Anything else waits for you.
+    </p>
+    <form class="sla-trace-form" [formGroup]="form" (ngSubmit)="submit()">
+      <sky-input-box class="sla-trace-input" labelText="URL to review">
+        <input
+          type="url"
+          formControlName="url"
+          autocomplete="url"
+          placeholder="https://example.org/annual-giving-campaign"
+        />
+      </sky-input-box>
+      <button class="sky-btn sky-btn-primary" type="submit" [disabled]="busy()">
+        Review it
+      </button>
+    </form>
+    <p class="sla-trace-examples">
+      Try:
+      @for (example of examples; track example) {
+        <button
+          class="sky-btn sky-btn-link"
+          type="button"
+          (click)="useExample(example)"
+        >
+          {{ example }}
+        </button>
+      }
+    </p>
+    <div aria-live="polite">
+      @if (busy()) {
+        <sky-wait
+          [isWaiting]="true"
+          ariaLabel="The agent is reviewing the link"
+        />
+      }
+      @if (error(); as message) {
+        <sky-status-indicator descriptionType="danger" indicatorType="danger">
+          {{ message }}
+        </sky-status-indicator>
+      }
+    </div>
+  </sky-box-content>
+</sky-box>
+
+@if (reviewed().length === 0) {
+  <sky-box headingLevel="2" headingText="Runs" class="sla-trace-box">
+    <sky-box-content>
+      <p class="sla-trace-empty">
+        No runs yet. Review a link above and its run appears here, step by step.
+      </p>
+    </sky-box-content>
+  </sky-box>
+} @else {
+  <div class="sla-trace-split">
+    <sky-box headingLevel="2" headingText="Your runs" class="sla-trace-box">
+      <sky-box-content>
+        <ul class="sla-trace-runs">
+          @for (link of reviewed(); track link.code) {
+            <li>
+              <button
+                type="button"
+                class="sla-trace-run"
+                [class.sla-trace-run-selected]="link.code === selectedCode()"
+                [attr.aria-pressed]="link.code === selectedCode()"
+                (click)="select(link)"
+              >
+                <span class="sla-trace-run-code">{{ link.code }}</span>
+                @if (link.review; as review) {
+                  <sky-label [labelType]="verdictTone(review.verdict)">{{
+                    review.verdict
+                  }}</sky-label>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      </sky-box-content>
+    </sky-box>
+
+    <sky-box headingLevel="2" headingText="Replay" class="sla-trace-box">
+      <sky-box-content>
+        @if (selected(); as link) {
+          <p>
+            <a [href]="link.shortUrl" target="_blank" rel="noopener">{{
+              link.shortUrl
+            }}</a>
+          </p>
+          <sky-status-indicator
+            [descriptionType]="statusTone(link.status)"
+            [indicatorType]="statusTone(link.status)"
+          >
+            {{ statusText(link.status) }}
+          </sky-status-indicator>
+          @if (link.status === "pending" && link.creatorToken) {
+            <div class="sla-trace-gate">
+              <button
+                class="sky-btn sky-btn-primary"
+                type="button"
+                [disabled]="deciding()"
+                (click)="decide(link, true)"
+              >
+                Approve
+              </button>
+              <button
+                class="sky-btn sky-btn-default"
+                type="button"
+                [disabled]="deciding()"
+                (click)="decide(link, false)"
+              >
+                Reject
+              </button>
+            </div>
+          }
+          @if (runError(); as message) {
+            <sky-status-indicator
+              descriptionType="danger"
+              indicatorType="danger"
+            >
+              {{ message }}
+            </sky-status-indicator>
+          }
+          @if (run(); as review) {
+            <dl class="sla-trace-facts">
+              <dt>Verdict</dt>
+              <dd>
+                <sky-label [labelType]="verdictTone(review.verdict)">{{
+                  review.verdict
+                }}</sky-label>
+              </dd>
+              <dt>Reason</dt>
+              <dd>{{ review.reason }}</dd>
+              <dt>Prompt</dt>
+              <dd>{{ review.promptVersion }}</dd>
+              <dt>Model</dt>
+              <dd>{{ review.model }}</dd>
+              <dt>Time</dt>
+              <dd>{{ review.latencyMs }} ms</dd>
+              <dt>Tokens</dt>
+              <dd>
+                {{ review.inputTokens }} in, {{ review.outputTokens }} out
+              </dd>
+            </dl>
+            @if (review.flags.length > 0) {
+              <sky-alert alertType="warning">
+                Guardrails stepped in:
+                @for (flag of review.flags; track flag) {
+                  {{ flagText(flag) }}
+                }
+              </sky-alert>
+            }
+            <h3 class="sla-trace-steps-heading">Steps</h3>
+            <ol class="sla-trace-steps">
+              @for (step of review.steps; track step.number) {
+                <li class="sla-trace-step" [attr.data-kind]="step.kind">
+                  <div class="sla-trace-step-head">
+                    <span class="sla-trace-step-kind">{{ step.kind }}</span>
+                    <span class="sla-trace-step-title">{{ step.title }}</span>
+                    <span class="sla-trace-step-time"
+                      >{{ step.elapsedMs }} ms</span
+                    >
+                  </div>
+                  @if (step.detail) {
+                    <pre class="sla-trace-step-detail">{{ step.detail }}</pre>
+                  }
+                </li>
+              }
+            </ol>
+          } @else if (!runError()) {
+            <sky-wait [isWaiting]="true" ariaLabel="Loading the run" />
+          }
+        } @else {
+          <p class="sla-trace-empty">Pick a run to replay it.</p>
+        }
+      </sky-box-content>
+    </sky-box>
+  </div>
+}
