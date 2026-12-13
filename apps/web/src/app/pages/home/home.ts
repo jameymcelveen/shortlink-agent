@@ -12,18 +12,15 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { SkyInputBoxModule } from '@skyux/forms';
-import { SkyIconModule } from '@skyux/icon';
 import { SkyStatusIndicatorModule, SkyWaitModule } from '@skyux/indicators';
-import {
-  SkyActionButtonModule,
-  SkyBoxModule,
-  SkyFluidGridModule,
-} from '@skyux/layout';
 import { firstValueFrom } from 'rxjs';
 import { CreatedLinks } from '../../api/created-links';
 import { LinkApi } from '../../api/link-api';
 import { problemMessage } from '../../api/problem-message';
 import { HOME_PATH, SHOWCASE_PAGES } from '../showcase-pages';
+
+/** The accent hues the Home cards and rule tiles use. */
+type Accent = 'blue' | 'purple' | 'teal' | 'orange';
 
 /** One of the house rules shown under the hero form. */
 interface HouseRule {
@@ -31,21 +28,29 @@ interface HouseRule {
   readonly text: string;
   /** Whether the code enforces this rule today, or a later slice adds it. */
   readonly status: string;
+  readonly accent: Accent;
 }
 
+/** Card accents from the approved Home sketch, by page path. */
+const CARD_ACCENTS: Readonly<Record<string, Accent>> = {
+  'api-explorer': 'orange',
+  'agent-trace': 'purple',
+  evals: 'teal',
+  security: 'orange',
+  architecture: 'blue',
+  'how-its-built': 'purple',
+};
+
 /**
- * The landing page: a hero card that shortens a link for real, then one card
- * per showcase page and a banner that opens the slides.
+ * The landing page: a hero card that shortens a link for real, one card per
+ * demo page with its own isometric art, and a banner that opens the slides.
+ * Overview has no card: the hero form leads there, and so does its tab.
  */
 @Component({
   selector: 'sla-home',
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    SkyActionButtonModule,
-    SkyBoxModule,
-    SkyFluidGridModule,
-    SkyIconModule,
     SkyInputBoxModule,
     SkyStatusIndicatorModule,
     SkyWaitModule,
@@ -60,24 +65,27 @@ export class Home {
   readonly #router = inject(Router);
 
   protected readonly cards = SHOWCASE_PAGES.filter(
-    (page) => page.path !== HOME_PATH,
-  );
+    (page) => page.path !== HOME_PATH && page.path in CARD_ACCENTS,
+  ).map((page) => ({ ...page, accent: CARD_ACCENTS[page.path] }));
 
   protected readonly rules: readonly HouseRule[] = [
     {
-      figure: '0',
-      text: 'Outbound addresses that skip the SSRF guard.',
-      status: 'Enforced today.',
+      figure: '7 days',
+      text: 'Visitor links expire, and you approve only your own.',
+      status: 'Arrives with the review agent.',
+      accent: 'blue',
     },
     {
       figure: '1 person',
       text: 'Approves every risky link. The agent never publishes alone.',
       status: 'Arrives with the review agent.',
+      accent: 'purple',
     },
     {
-      figure: '7 days',
-      text: 'Visitor links expire, and you approve only your own.',
-      status: 'Arrives with the review agent.',
+      figure: '0',
+      text: 'Outbound addresses that skip the SSRF guard.',
+      status: 'Enforced today.',
+      accent: 'teal',
     },
   ];
 
