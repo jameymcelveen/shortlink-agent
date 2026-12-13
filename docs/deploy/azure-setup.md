@@ -229,8 +229,9 @@ infra/azure/setup.sh outputs
 3. Create the `production` environment: **Settings > Environments > New environment**, name it `production`, tick **Required reviewers** and add yourself, and under **Deployment branches and tags** choose **Selected branches and tags** and add the tag rule `v*`. Every deploy then waits for your approval, and only release tags can use the environment's Azure sign-in.
 4. Give that environment its own Azure sign-in. Jobs that use an environment sign in as `repo:jameymcelveen/shortlink-agent:environment:production`, not as the main branch. GitHub may also name the repo by its numeric ids in that subject (`repo:jameymcelveen@686020/shortlink-agent@1493396715:environment:production`), so the script trusts both forms. Running the script again adds those credentials and skips everything that exists:
    ```bash
-   infra/azure/setup.sh core
+   infra/azure/setup.sh oidc     # or: make azure-oidc
    ```
+   The `oidc` phase does only this step, so it takes seconds. `core` also does it, along with everything else.
 5. After Step 7 (lockdown), add one more variable, `CLIENT_ADDRESS_HEADER` = `CF-Connecting-IP`. The API then rate limits each visitor by the address Cloudflare reports, instead of putting everyone in one bucket. Leave it unset until the lockdown is done, or anyone could reach the app directly and pick their own address.
 
 ### How a deploy runs
@@ -242,6 +243,8 @@ git switch main && git pull
 git tag v0.2.0
 git push origin v0.2.0
 ```
+
+`make release VERSION=v0.2.0` does the same after checking that you are on a clean, up-to-date main.
 
 [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) first checks that the tag points at a commit on `main` and that CI passed on that commit. To deploy a tag again, run the workflow by hand from the Actions tab and pick the tag. After you approve the `production` environment, two jobs run side by side:
 

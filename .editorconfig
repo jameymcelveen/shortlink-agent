@@ -52,3 +52,6 @@ dotnet_diagnostic.CA1707.severity = none
 # Written by the EF Core tools
 [**/Migrations/*.cs]
 generated_code = true
+
+[Makefile]
+indent_style = tab
