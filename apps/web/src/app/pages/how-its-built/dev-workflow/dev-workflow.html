@@ -131,13 +131,12 @@
             Open on GitHub
           </a>
         </figcaption>
-        <pre class="wf-file-body"><code>@for (line of lines(); track $index) {<span class="wf-line">{{ line }}</span>
-}</code></pre>
+        <pre class="wf-file-body"><code><sla-code-lines [lines]="lines()" [file]="now.station.artifact.file" [fadeIn]="true" /></code></pre>
       } @else {
         <figcaption class="wf-file-head">
           <span class="wf-file-name">Makefile</span>
         </figcaption>
-        <pre class="wf-file-body"><code><span class="wf-line">make release VERSION=vX.Y.Z</span></code></pre>
+        <pre class="wf-file-body"><code><sla-code-lines [lines]="releaseLine" file="Makefile" /></code></pre>
       }
     </figure>
 

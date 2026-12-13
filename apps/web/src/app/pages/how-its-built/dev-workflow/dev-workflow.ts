@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { MetroIconRegistry } from '@shortlink-agent/metro-map';
 import { SkyLabelModule, type SkyLabelType } from '@skyux/indicators';
+import { CodeLines } from '../../../code/code-lines';
 import { ColorModeService } from '../../../shell/color-mode';
 import workflowData from './dev-workflow.workflow.json';
 import {
@@ -68,7 +69,7 @@ const STATE_TONE: Record<StopState, SkyLabelType> = {
  */
 @Component({
   selector: 'sla-dev-workflow',
-  imports: [SkyLabelModule],
+  imports: [CodeLines, SkyLabelModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dev-workflow.html',
   styleUrl: './dev-workflow.scss',
@@ -80,6 +81,7 @@ export class DevWorkflow {
   protected readonly stateLabel = STATE_LABEL;
   protected readonly stateTone = STATE_TONE;
   protected readonly lastBeat = FINISHED;
+  protected readonly releaseLine = ['make release VERSION=vX.Y.Z'];
 
   /** Where the light is: an index into BEATS, or FINISHED. */
   protected readonly beat = signal(0);
