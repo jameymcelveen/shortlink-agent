@@ -61,6 +61,8 @@ npx nx run-many -t build lint test
 
 ## Work on it
 
+`make` lists the common tasks: `make check` runs what CI runs, `make up` and `make web` run it locally, and `make release VERSION=v0.2.0` tags main to deploy.
+
 After cloning, run `git config core.hooksPath .githooks` once to turn on the git hooks that protect main.
 
 See SPEC.md for the plan and CLAUDE.md for how the AI works in this repo.

@@ -8,6 +8,9 @@
 #   infra/azure/setup.sh domains                                bind custom domains (after DNS)
 #   infra/azure/setup.sh lockdown                               API accepts Cloudflare traffic only
 #   infra/azure/setup.sh outputs                                print values for GitHub
+#   infra/azure/setup.sh oidc                                   only the GitHub Actions sign-in
+#
+# Set UPGRADE_EXTENSIONS=1 to also upgrade the Azure CLI extensions it uses.
 #
 # It never prints a secret. Secrets go straight into Key Vault.
 # Works with the bash 3.2 that ships on macOS.
@@ -114,9 +117,9 @@ load_context() {
     command -v openssl >/dev/null 2>&1 || die "openssl not found"
     az account show -o none >/dev/null 2>&1 || die "Not signed in. Run: az login"
 
-    SUB_ID=$(az account show --query id -o tsv)
-    TENANT_ID=$(az account show --query tenantId -o tsv)
-    SUB_NAME=$(az account show --query name -o tsv)
+    # One call for all three; the name goes last because it can hold spaces.
+    IFS=$'\t' read -r SUB_ID TENANT_ID SUB_NAME < <(az account show --query '[id, tenantId, name]' -o tsv | paste -sd '\t' -)
+    [ -n "${SUB_ID:-}" ] || die "Could not read the subscription. Run: az account show"
 
     # Globally unique names need a suffix. It is the same on every run for this subscription.
     SUFFIX="${SUFFIX:-$(hash6 "$SUB_ID")}"
@@ -158,20 +161,34 @@ EOF
 # ---------------------------------------------------------------------------
 register_providers() {
     say "Resource providers"
-    local p state
+    # One call lists what is already registered; the rest register side by side.
+    local registered p pids="" missing=""
+    registered=$(az provider list --query "[?registrationState=='Registered'].namespace" -o tsv 2>/dev/null || true)
     for p in Microsoft.App Microsoft.OperationalInsights Microsoft.Insights Microsoft.ContainerRegistry \
         Microsoft.KeyVault Microsoft.Sql Microsoft.DocumentDB Microsoft.CognitiveServices \
         Microsoft.Web Microsoft.ManagedIdentity Microsoft.Consumption; do
-        state=$(az provider show -n "$p" --query registrationState -o tsv 2>/dev/null || echo NotRegistered)
-        if [ "$state" = "Registered" ]; then
+        if printf '%s\n' "$registered" | grep -qx "$p"; then
             skip "$p"
         else
-            az provider register -n "$p" --wait -o none
-            ok "$p registered"
+            missing="$missing $p"
+            az provider register -n "$p" --wait -o none &
+            pids="$pids $!"
         fi
     done
-    az extension add --name containerapp --upgrade --only-show-errors -o none
-    az extension add --name application-insights --upgrade --only-show-errors -o none
+    for p in $pids; do wait "$p"; done
+    [ -z "$missing" ] || ok "registered:$missing"
+
+    local ext installed
+    installed=$(az extension list --query '[].name' -o tsv 2>/dev/null || true)
+    for ext in containerapp application-insights; do
+        if ! printf '%s\n' "$installed" | grep -qx "$ext"; then
+            az extension add --name "$ext" --only-show-errors -o none
+            ok "CLI extension $ext"
+        elif [ "${UPGRADE_EXTENSIONS:-0}" = "1" ]; then
+            az extension update --name "$ext" --only-show-errors -o none || true
+            ok "CLI extension $ext upgraded"
+        fi
+    done
 }
 
 create_group() {
@@ -216,9 +233,8 @@ create_identities() {
             ok "$id"
         fi
     done
-    API_IDENTITY_ID=$(az identity show -g "$RG" -n "$API_IDENTITY" --query id -o tsv)
-    API_IDENTITY_PRINCIPAL=$(az identity show -g "$RG" -n "$API_IDENTITY" --query principalId -o tsv)
-    API_IDENTITY_CLIENT=$(az identity show -g "$RG" -n "$API_IDENTITY" --query clientId -o tsv)
+    IFS=$'\t' read -r API_IDENTITY_ID API_IDENTITY_PRINCIPAL API_IDENTITY_CLIENT < <(az identity show -g "$RG" -n "$API_IDENTITY" \
+        --query '[id, principalId, clientId]' -o tsv | paste -sd '\t' -)
     GH_IDENTITY_PRINCIPAL=$(az identity show -g "$RG" -n "$GH_IDENTITY" --query principalId -o tsv)
 }
 
@@ -230,8 +246,7 @@ create_registry() {
         az acr create -g "$RG" -n "$ACR" -l "$LOCATION" --sku Basic --admin-enabled false -o none
         ok "$ACR (Basic)"
     fi
-    ACR_ID=$(az acr show -g "$RG" -n "$ACR" --query id -o tsv)
-    ACR_LOGIN=$(az acr show -g "$RG" -n "$ACR" --query loginServer -o tsv)
+    IFS=$'\t' read -r ACR_ID ACR_LOGIN < <(az acr show -g "$RG" -n "$ACR" --query '[id, loginServer]' -o tsv | paste -sd '\t' -)
     assign_role "$API_IDENTITY_PRINCIPAL" ServicePrincipal AcrPull "$ACR_ID"
 }
 
@@ -525,8 +540,9 @@ create_static_web_app() {
 }
 
 add_federated_credential() {
+    # Reads FEDERATED_NAMES, listed once by create_github_oidc, instead of asking Azure each time.
     local name="$1" subject="$2"
-    if exists az identity federated-credential show -g "$RG" --identity-name "$GH_IDENTITY" -n "$name"; then
+    if printf '%s\n' "$FEDERATED_NAMES" | grep -qx "$name"; then
         skip "federated credential $name"
     else
         az identity federated-credential create -g "$RG" --identity-name "$GH_IDENTITY" -n "$name" \
@@ -545,6 +561,7 @@ create_github_oidc() {
     # default change cannot break deploys.
     local owner="${GITHUB_REPO%%/*}" name="${GITHUB_REPO#*/}"
     local by_ids="repo:${owner}@${GITHUB_OWNER_ID}/${name}@${GITHUB_REPO_ID}"
+    FEDERATED_NAMES=$(az identity federated-credential list -g "$RG" --identity-name "$GH_IDENTITY" --query '[].name' -o tsv 2>/dev/null || true)
     add_federated_credential "github-${GITHUB_BRANCH}" "repo:${GITHUB_REPO}:ref:refs/heads/${GITHUB_BRANCH}"
     add_federated_credential "github-${GITHUB_BRANCH}-ids" "${by_ids}:ref:refs/heads/${GITHUB_BRANCH}"
     # Deploy jobs that use a GitHub environment sign in with that environment's
@@ -602,11 +619,17 @@ load_existing() {
     exists az group show -n "$RG" \
         || die "Resource group $RG not found. Run the core setup first: ALERT_EMAIL=<you> infra/azure/setup.sh"
 
-    local missing=""
-    exists az containerapp env show -g "$RG" -n "$ACA_ENV" || missing="$missing $ACA_ENV"
-    exists az containerapp show -g "$RG" -n "$API_APP" || missing="$missing $API_APP"
-    exists az staticwebapp show -g "$RG" -n "$SWA" || missing="$missing $SWA"
-    exists az identity show -g "$RG" -n "$GH_IDENTITY" || missing="$missing $GH_IDENTITY"
+    # The four checks run side by side; each writes its name to a file when it is missing.
+    local missing="" tmp
+    tmp=$(mktemp -d)
+    { exists az containerapp env show -g "$RG" -n "$ACA_ENV" || echo "$ACA_ENV" > "$tmp/1"; } &
+    { exists az containerapp show -g "$RG" -n "$API_APP" || echo "$API_APP" > "$tmp/2"; } &
+    { exists az staticwebapp show -g "$RG" -n "$SWA" || echo "$SWA" > "$tmp/3"; } &
+    { exists az identity show -g "$RG" -n "$GH_IDENTITY" || echo "$GH_IDENTITY" > "$tmp/4"; } &
+    wait
+    missing=$(cat "$tmp"/* 2>/dev/null | tr '\n' ' ' | sed 's/ $//' || true)
+    rm -rf "$tmp"
+    [ -z "$missing" ] || missing=" $missing"
     if [ -n "$missing" ]; then
         die "Core setup has not finished. Missing in $RG:$missing
 Run the core setup again (it skips what already exists): ALERT_EMAIL=<you> infra/azure/setup.sh
@@ -763,7 +786,15 @@ main() {
         domains) bind_domains ;;
         lockdown) lockdown ;;
         outputs) print_outputs ;;
-        *) die "Unknown phase '$phase'. Use core, dns, domains, lockdown or outputs." ;;
+        oidc)
+            # Only the GitHub Actions sign-in: identities, registry and trust. Seconds, not minutes.
+            exists az identity show -g "$RG" -n "$GH_IDENTITY" \
+                || die "$GH_IDENTITY not found. Run the core setup first: ALERT_EMAIL=<you> infra/azure/setup.sh"
+            GH_IDENTITY_PRINCIPAL=$(az identity show -g "$RG" -n "$GH_IDENTITY" --query principalId -o tsv)
+            ACR_ID=$(az acr show -g "$RG" -n "$ACR" --query id -o tsv)
+            create_github_oidc
+            ;;
+        *) die "Unknown phase '$phase'. Use core, dns, domains, lockdown, outputs or oidc." ;;
     esac
 }
 
