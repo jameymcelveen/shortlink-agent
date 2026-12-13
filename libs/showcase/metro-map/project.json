@@ -1,0 +1,24 @@
+{
+  "name": "metro-map",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/showcase/metro-map/src",
+  "prefix": "sla",
+  "projectType": "library",
+  "tags": [
+    "scope:showcase",
+    "type:ui"
+  ],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "web:build:development",
+        "tsConfig": "libs/showcase/metro-map/tsconfig.spec.json",
+        "watch": false,
+        "setupFiles": [
+          "libs/showcase/metro-map/src/test-setup.ts"
+        ]
+      }
+    }
+  }
+}

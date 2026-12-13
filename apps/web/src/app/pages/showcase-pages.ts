@@ -83,7 +83,7 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
     summary:
       'Ride the metro map from the browser to the model and back, one stop at a time.',
     icon: 'vehicle-subway',
-    built: false,
+    built: true,
   },
   {
     path: HOW_ITS_BUILT_PATH,

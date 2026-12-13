@@ -127,6 +127,7 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 ## Slice 9: architecture tour and slides
 
 - [ ] Metro map component (approved spike, see docs/showcase/metro-map.md): a JSON-driven Angular standalone component in libs/showcase/metro-map. Grid of raised tiles, lines drawn flat and tilted with CSS 3D, upright icons placed by per-icon anchors, glass labels that never cover icons, sparks with arrival pulses, night and day looks. Pure geometry functions get unit tests first
+- [ ] Icons on the deployed site: fill `iso-icons/` at deploy time without committing the licensed SVGs (check the Envato license first)
 - [ ] Export the metro map as a custom element with Angular Elements once a non-Angular surface needs it (ask, package)
 - [ ] Architecture tour: built on the metro map component, an animated diagram of one request, from browser through Cloudflare, the API, rate limiter, URL guard, SQL Server, the agent and Azure OpenAI, the tool fetch through the SSRF guard, the human gate and the Cosmos click event
 - [ ] Each node opens a flyout with a plain explanation and a link to the code

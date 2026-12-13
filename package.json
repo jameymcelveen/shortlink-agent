@@ -3,7 +3,9 @@
   "version": "0.0.0",
   "license": "UNLICENSED",
   "private": true,
-  "scripts": {},
+  "scripts": {
+    "icons:sync": "node tools/iso-icons/sync-icons.mjs"
+  },
   "devDependencies": {
     "@angular-devkit/core": "~22.2.0",
     "@angular-devkit/schematics": "~22.2.0",
