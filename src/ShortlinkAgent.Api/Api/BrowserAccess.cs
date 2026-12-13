@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.Extensions.Options;
 using ShortlinkAgent.Links;
+using ShortlinkAgent.Payments;
 
 namespace ShortlinkAgent.Api;
 
@@ -22,8 +23,8 @@ public static class BrowserAccess
             .Configure<IOptions<ShortLinkOptions>>((cors, links) => cors.AddDefaultPolicy(policy => policy
                 .WithOrigins([.. links.Value.WebOrigins])
                 .WithMethods(HttpMethods.Get, HttpMethods.Post)
-                .WithHeaders("Content-Type", CreatorTokens.HeaderName)
-                .WithExposedHeaders("Retry-After")));
+                .WithHeaders("Content-Type", CreatorTokens.HeaderName, X402Headers.PaymentSignature)
+                .WithExposedHeaders("Retry-After", X402Headers.PaymentRequired, X402Headers.PaymentResponse)));
         return services;
     }
 

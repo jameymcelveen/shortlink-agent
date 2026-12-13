@@ -104,3 +104,11 @@
   font-size: 0.8125rem;
   opacity: 0.8;
 }
+
+.sla-explorer-payment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sky-space-gap-stacked-m, 10px);
+  margin-block-end: var(--sky-space-gap-stacked-m, 10px);
+}

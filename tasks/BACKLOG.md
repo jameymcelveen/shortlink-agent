@@ -138,6 +138,27 @@ Items marked (ask) add a package or a paid service and need Jamey's yes first.
 - [ ] Slide content in one typed file: the problem, the stack, how a short link works (create, code, store, share, click, 302, click event, stats), the agent and its gate, evals, security, the process, what I would do next
 - [ ] Walkthrough video script (recording is Jamey's)
 
+## Slice 10: x402 agent payments (Jamey's ask, 2026-12-13)
+
+- [x] features/x402.feature: challenge, pay, replay refused, underpay refused, expired refused, failed work never charged, unreadable header
+- [x] POST /x402/links behind an x402 version 2 gate, testnet only (start-up fails on any other network), price and payee from configuration
+- [x] Simulated facilitator behind IPaymentFacilitator: checks every field and the nonce, not the signature, and moves no money
+- [x] CORS lets the web app send PAYMENT-SIGNATURE and read PAYMENT-REQUIRED and PAYMENT-RESPONSE
+- [x] API explorer decodes the 402 challenge and pays it with a demo wallet in one click
+- [ ] Real facilitator on Base Sepolia (for example the public x402.org one) with real EIP-712 signature checks. An outside service and maybe a package, so ask Jamey first
+- [ ] Security demos box for x402: replay and underpayment refused, live
+- [ ] Bazaar discovery metadata in the challenge, so x402 directories can list the endpoint (xee.la spec 003 story 4)
+
+## MCP server (backlog only, not started)
+
+Jamey wrote "MPC server" on 2026-12-13. Read as an MCP (Model Context Protocol) server, since this is an agent demo. Confirm with Jamey before building.
+
+- [ ] Small MCP server that exposes the API as tools for any MCP client (Claude Desktop, Claude Code): shorten_link, get_link, get_link_stats, get_review, and the x402 paid shorten. Decisions stay with people: no approve or reject tool, so the human gate holds
+- [ ] Pick the transport and SDK (the official C# MCP SDK as a tool in the same solution, or streamable HTTP on the API). Verify the SDK is current, and ask before adding the package
+- [ ] Every tool call goes through the same guards as the HTTP API: SSRF guard, rate limits, daily model cap
+- [ ] A scenario per tool, plus a prompt-injection case where a page tells the calling model to approve its own link
+- [ ] Showcase: a short section on the Claude Code page showing the tools in use
+
 ## Stretch
 
 - [ ] Chrome extension (Manifest V3) in apps/chrome-extension: shortens the current tab's URL through lnk.jamey.co and copies it

@@ -26,7 +26,7 @@ public static class LinkEndpoints
             .WithSummary("Reject a pending link (creator only)");
     }
 
-    private static async Task<Results<Created<CreateLinkResult>, ProblemHttpResult>> CreateAsync(
+    internal static async Task<Results<Created<CreateLinkResult>, ProblemHttpResult>> CreateAsync(
         CreateLinkRequest request,
         ILinkService links,
         ReviewRateLimit reviewLimit,

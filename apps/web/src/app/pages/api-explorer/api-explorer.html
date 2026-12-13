@@ -139,6 +139,53 @@
                 >
                 <span>{{ reply.elapsedMs }} ms</span>
               </p>
+              @if (reply.payment; as payment) {
+                <div class="sla-explorer-payment">
+                  <sky-status-indicator
+                    descriptionType="attention"
+                    indicatorType="warning"
+                  >
+                    x402 payment required: {{ price(payment) }}. Testnet only,
+                    settled by a simulated facilitator, so no real money moves.
+                  </sky-status-indicator>
+                  @if (payment.accepts[0]; as accepted) {
+                    <dl class="sla-explorer-headers">
+                      <dt>reason</dt>
+                      <dd>{{ payment.error }}</dd>
+                      <dt>pay to</dt>
+                      <dd>{{ accepted.payTo }}</dd>
+                      <dt>asset</dt>
+                      <dd>{{ accepted.asset }}</dd>
+                      <dt>network</dt>
+                      <dd>{{ accepted.network }}</dd>
+                    </dl>
+                  }
+                  <button
+                    class="sky-btn sky-btn-primary"
+                    type="button"
+                    [disabled]="sending()"
+                    (click)="payAndRetry()"
+                  >
+                    Pay with the demo wallet and retry
+                  </button>
+                </div>
+              }
+              @if (reply.settlement; as settlement) {
+                <sky-status-indicator
+                  [descriptionType]="
+                    settlement.success ? 'completed' : 'danger'
+                  "
+                  [indicatorType]="settlement.success ? 'success' : 'danger'"
+                >
+                  @if (settlement.success) {
+                    Paid with x402 from {{ settlement.payer }}. Transaction
+                    {{ settlement.transaction }}.
+                  } @else {
+                    The x402 payment was not settled:
+                    {{ settlement.errorReason }}.
+                  }
+                </sky-status-indicator>
+              }
               @if (reply.headers.length > 0) {
                 <dl class="sla-explorer-headers">
                   @for (header of reply.headers; track header[0]) {
@@ -150,7 +197,8 @@
               <pre class="sla-explorer-code">{{ reply.body || "(empty)" }}</pre>
               <p class="sla-explorer-note">
                 A browser shows a page only the headers the API lets it read,
-                such as Content-Type and Retry-After. curl shows them all.
+                such as Content-Type, Retry-After and the x402 payment headers.
+                curl shows them all.
               </p>
             }
           </div>
