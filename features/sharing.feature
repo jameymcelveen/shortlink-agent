@@ -29,3 +29,21 @@ Feature: Sharing short links
     When I create a link with review enabled
     Then the link is pending
     And the response says the agent is resting until tomorrow
+
+  Scenario: A visitor can approve only their own links
+    Given a visitor created a pending link
+    And another visitor created a different pending link
+    When the first visitor tries to approve the other visitor's link
+    Then the request is refused
+    And the other link stays pending
+
+  Scenario: Visitor links expire after 7 days
+    Given a visitor created a live link 8 days ago
+    When someone opens its short URL
+    Then they see a page that says the link has expired
+    And they are not redirected
+
+  Scenario: Jamey's personal links need his sign-in
+    Given I am not signed in as the owner
+    When I try to create a personal link
+    Then the request is refused

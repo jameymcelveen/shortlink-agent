@@ -32,13 +32,14 @@ detailed AI design guidelines and the spot illustration library. We follow the p
 
 | Page | SKY UX pattern | Main components |
 | --- | --- | --- |
+| Home | Landing page, boxes in a fluid grid | hero box with an input box and one primary button, card boxes that link to each tab, key info for the three big numbers |
 | Overview | Action hub | page header, needs attention list, action buttons (up to three secondary), boxes in a fluid grid |
 | API explorer | List page with expandable items | repeater (expandable), input box, status indicator, box for the response |
 | Agent trace | Split view page | split view, repeater, summary action bar (Approve primary, Reject secondary), flyout for page details |
 | Evals and monitoring | Action hub with data | key info, boxes in a fluid grid, data visualization colors |
 | Security demos | Boxes in a fluid grid | box, alert, status indicator, toast for results of background calls |
-| Architecture | Custom, inside a page | flyout for node details, vertical tabs for the two views |
-| Dev workflow, Claude Code, Practices | Page sections | vertical progress indicator (passive), description list, tabs for file views |
+| Architecture | Custom, inside a page: the metro map component | flyout for node details, vertical tabs for the two views |
+| How it's built | Vertical tabs, one per process page | Dev workflow and Claude Code: waterfall progress indicator as a click-through walkthrough, step actions open a modal with the real file. Practices and CI: page sections, description list |
 | Slides | Full-screen page | horizontal progress indicator, key info for big numbers |
 
 ## Content rules
@@ -64,3 +65,11 @@ Blackbaud's AI design guideline is internal; only its topic list is public: AI a
 keep humans in the loop, icons and human-AI interaction.
 This project already keeps a human in the loop: the agent proposes, a person approves anything risky. Label
 agent output as the agent's, show its reason, and make the human decision the primary action.
+
+## Decisions from the design review (2026-12-12 and 13)
+
+- Home is the landing page. Its look follows a colorful isometric infographic: white boxes on a light grey page, big numbers, and blue, orange, purple and teal accents. Accent text must still pass 4.5:1, so the bright orange and teal are for art and fills, with darker shades for text.
+- Icons are licensed iso art, recolored per card at build time and served as PNGs. Each icon also has an anchor (the center of its footprint) so it sits centered on a tile. Never commit the raw SVGs.
+- The waterfall progress indicator is used on purpose for the walkthroughs. SKY designed it for setup tasks done over several sittings, at about 400 px wide, as the only content on the page. We keep the width and the step actions and note the stretch in an ADR.
+- Slides open full screen from a "Present slides" button in the header, outside the tab shell.
+- The metro map's night look (dark ground, glowing lines) is the default for the tour; the day look must work in light mode. Motion stops under prefers-reduced-motion.
