@@ -14,6 +14,8 @@ builder.Services.AddSingleton<IUrlGuard, UrlGuard>();
 builder.Services.AddScoped<ILinkService, LinkService>();
 builder.Services.AddStorage(builder.Configuration);
 
+builder.Services.AddClientAddressFromProxy();
+builder.Services.AddWebAppCors();
 builder.Services.AddPerAddressRateLimit();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails(problems => problems.CustomizeProblemDetails = context =>
@@ -28,8 +30,10 @@ builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadReq
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseCors();
 app.UseRateLimiter();
 
 app.MapHealthChecks("/health").DisableRateLimiting();

@@ -1,0 +1,97 @@
+<h2 class="sla-home-title">A link shortener with a careful agent inside</h2>
+
+<sky-fluid-grid [disableMargin]="true">
+  <sky-row>
+    <sky-column [screenSmall]="12" [screenMedium]="7">
+      <sky-box
+        class="sla-hero"
+        headingLevel="3"
+        headingText="Shorten a link. The API checks it first."
+      >
+        <sky-box-content>
+          <p class="sla-hero-intro">
+            Paste any web address. The API checks it against the SSRF guard and
+            gives it a short code. Soon a review agent will read the page, score
+            the risk, and send anything risky to a person before it goes live.
+          </p>
+          <form
+            class="sla-hero-form"
+            [formGroup]="shortenForm"
+            (ngSubmit)="shorten()"
+          >
+            <sky-input-box
+              class="sla-hero-input"
+              labelText="Long URL"
+              [stacked]="true"
+            >
+              <input
+                type="url"
+                formControlName="url"
+                autocomplete="url"
+                placeholder="https://example.org/annual-giving"
+              />
+            </sky-input-box>
+            <button
+              class="sky-btn sky-btn-primary sla-hero-submit"
+              type="submit"
+              [disabled]="busy()"
+            >
+              Shorten it
+            </button>
+          </form>
+          <div aria-live="polite" class="sla-hero-status">
+            @if (busy()) {
+              <sky-wait [isWaiting]="true" ariaLabel="Shortening the link" />
+            }
+            @if (error(); as message) {
+              <sky-status-indicator
+                descriptionType="error"
+                indicatorType="danger"
+              >
+                {{ message }}
+              </sky-status-indicator>
+            }
+          </div>
+          <ul class="sla-rules" aria-label="House rules">
+            @for (rule of rules; track rule.figure) {
+              <li class="sla-rule">
+                <span class="sla-rule-figure">{{ rule.figure }}</span>
+                <span class="sla-rule-text">{{ rule.text }}</span>
+                <span class="sla-rule-status">{{ rule.status }}</span>
+              </li>
+            }
+          </ul>
+        </sky-box-content>
+      </sky-box>
+    </sky-column>
+    <sky-column [screenSmall]="12" [screenMedium]="5">
+      <a class="sla-banner" routerLink="/slides">
+        <sky-icon iconName="filmstrip-play" iconSize="xl" />
+        <span class="sla-banner-text">
+          <span class="sla-banner-title">Agents for Good</span>
+          <span class="sla-banner-kicker">Presentation</span>
+          <span class="sla-banner-summary">
+            How a short link and its redirect work, as a SKY UX slideshow.
+          </span>
+        </span>
+      </a>
+    </sky-column>
+  </sky-row>
+</sky-fluid-grid>
+
+<h3 class="sla-section-title">Every page, one click away</h3>
+<sky-action-button-container>
+  @for (card of cards; track card.path) {
+    <sky-action-button [permalink]="{ route: { commands: ['/', card.path] } }">
+      <sky-action-button-icon [iconName]="card.icon" />
+      <sky-action-button-header>{{ card.title }}</sky-action-button-header>
+      <sky-action-button-details>
+        <span class="sla-card-kicker">{{ card.kicker }}.</span>
+        {{ card.summary }}
+        @if (!card.built) {
+          <span class="sla-card-soon">Coming in a later slice.</span>
+        }
+      </sky-action-button-details>
+    </sky-action-button>
+  }
+</sky-action-button-container>

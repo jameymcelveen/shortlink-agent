@@ -226,30 +226,19 @@ infra/azure/setup.sh outputs
      | gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN --repo jameymcelveen/shortlink-agent
    ```
 
-The deploy workflow itself is a separate slice once PR 1 is merged. Its shape, for reference:
+3. Create the `production` environment: **Settings > Environments > New environment**, name it `production`, tick **Required reviewers** and add yourself, and under **Deployment branches** allow `main` only. Every deploy then waits for your approval, and no other branch can use the environment's Azure sign-in.
+4. Give that environment its own Azure sign-in. Jobs that use an environment sign in as `repo:jameymcelveen/shortlink-agent:environment:production`, not as the main branch. Running the script again adds that credential and skips everything that exists:
+   ```bash
+   infra/azure/setup.sh core
+   ```
+5. After Step 7 (lockdown), add one more variable, `CLIENT_ADDRESS_HEADER` = `CF-Connecting-IP`. The API then rate limits each visitor by the address Cloudflare reports, instead of putting everyone in one bucket. Leave it unset until the lockdown is done, or anyone could reach the app directly and pick their own address.
 
-```yaml
-permissions:
-  id-token: write   # lets the job ask GitHub for an OIDC token
-  contents: read
-jobs:
-  deploy-api:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: azure/login@v2
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - run: |
-          az acr build -r ${{ vars.ACR_NAME }} -t shortlink-api:${{ github.sha }} -f src/ShortlinkAgent.Api/Dockerfile .
-          az containerapp update -g ${{ vars.AZURE_RESOURCE_GROUP }} -n ${{ vars.API_APP_NAME }} \
-            --image ${{ vars.ACR_NAME }}.azurecr.io/shortlink-api:${{ github.sha }}
-```
+### How a deploy runs
 
-The first real deploy also needs the target port set to 8080 if the API started on the placeholder image:
-`az containerapp ingress update -g rg-shortlink -n ca-shortlink-api --target-port 8080`.
+[`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) starts when CI passes on `main` (or by hand from the Actions tab). After you approve the `production` environment, two jobs run side by side:
+
+- **Web app**: builds `apps/web` for production and uploads `dist/apps/web/browser` to the Static Web App with the deploy token. `staticwebapp.config.json` sends every app address to `index.html` and sets the security headers, including a Content-Security-Policy that only lets the page call `lnk.jamey.co` and the SKY UX CDN.
+- **API**: signs in to Azure with OIDC, builds the image, pushes it to the registry, sets the ingress port to 8080 (the placeholder image used 80), points the Container App at the new image with the web origins it should allow, and waits until Azure reports the new revision ready.
 
 ## Step 9. Check it works
 
@@ -279,17 +268,17 @@ The Cosmos free tier slot frees up once the account is gone, and the GitHub OIDC
 
 Being straight about it, the infrastructure is ready before the code is:
 
-1. **Rate limiting by real client address.** The API limits per IP. Behind Cloudflare and the Container Apps proxy, every request arrives from a proxy address, so the limit would apply to everyone at once. The API needs forwarded headers support that trusts Cloudflare and reads `CF-Connecting-IP`.
-2. **Azure OpenAI client.** The script sets `AzureOpenAI__Endpoint`, `AzureOpenAI__Deployment` and `AZURE_CLIENT_ID`. The agent slice has to read those names (or we rename them) and sign in with `DefaultAzureCredential`. SPEC.md still says Anthropic API; it needs updating to match the Azure OpenAI decision.
+1. **Rate limiting by real client address.** Done: with `ShortLinks__ClientAddressHeader=CF-Connecting-IP` (the `CLIENT_ADDRESS_HEADER` variable in Step 8) the API limits each visitor by the address Cloudflare reports. It is off until you set it, because it is only safe after the lockdown.
+2. **Azure OpenAI client.** The script sets `AzureOpenAI__Endpoint`, `AzureOpenAI__Deployment` and `AZURE_CLIENT_ID`. The agent slice has to read those names (or we rename them) and sign in with `DefaultAzureCredential`.
 3. **Application Insights.** The connection string is set, but the API does not send telemetry yet. It needs the Azure Monitor OpenTelemetry package (a new package, so your call).
-4. **CORS.** The UI on two domains calls the API on `lnk.jamey.co`, so the API needs a CORS policy for exactly those two origins.
+4. **CORS.** Done: the API allows browser calls from the origins in `ShortLinks__WebOrigins` only, and the deploy sets the two UI hosts.
 5. **SQL sign-in.** Today it is a SQL login with a vaulted password, to match the current connection string. A later step can switch to Entra-only with the managed identity and no password at all.
-6. **SPEC.md non-goals.** It still says no Angular app and no Azure deployment. Those decisions changed; the spec should say so.
 
 ## Guesses to check on the first run
 
 - Azure OpenAI needs no access form for `gpt-5.4-mini` on a pay-as-you-go subscription.
-- Free trial subscriptions block ACR Tasks (the script falls back to local Docker, then a placeholder).
+- Free trial subscriptions block ACR Tasks (the script falls back to local Docker, then a placeholder). The deploy workflow builds with Docker on the runner, so it does not need ACR Tasks.
+- The API starts after its SQL migration runs. The free SQL database pauses when idle and can take a minute to wake, so the first deploy after a quiet spell may wait on the startup probe.
 - `ip.src.country` is the current Cloudflare field name.
 - Azure's Static Web Apps certificate keeps renewing while Cloudflare proxies the name.
 - The token cost estimate, which depends entirely on how much you use the agent.

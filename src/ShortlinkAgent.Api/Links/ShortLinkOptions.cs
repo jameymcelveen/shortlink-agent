@@ -10,6 +10,19 @@ public sealed class ShortLinkOptions
     [Required]
     public Uri? PublicBaseUrl { get; set; }
 
+    /// <summary>
+    /// Web app origins allowed to call this API from a browser, such as https://agents-for-good.jamey.co.
+    /// Empty means no browser origin is allowed.
+    /// </summary>
+    public IList<string> WebOrigins { get; } = [];
+
+    /// <summary>
+    /// Header that carries the visitor's address when a trusted proxy sits in front, such as CF-Connecting-IP behind
+    /// Cloudflare. Leave it empty when clients connect directly. Only set it when the origin accepts traffic from
+    /// that proxy alone, or anyone could pick their own address and dodge the rate limit.
+    /// </summary>
+    public string? ClientAddressHeader { get; set; }
+
     [Range(1, int.MaxValue)]
     public int RequestsPerMinute { get; set; } = 60;
 

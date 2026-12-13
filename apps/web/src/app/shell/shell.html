@@ -1,8 +1,16 @@
 <sky-page layout="tabs">
   <sky-page-header pageTitle="ShortLink Agent">
+    <sky-page-header-actions>
+      <div class="sla-shell-actions">
+        <sla-color-mode-toggle />
+        <a class="sky-btn sky-btn-primary" routerLink="/slides">
+          Present slides
+        </a>
+      </div>
+    </sky-page-header-actions>
     <sky-page-header-details>
-      A short-link service, with a human-gated LLM agent on the way. .NET
-      API, Angular with SKY UX, one Nx monorepo.
+      A short-link service, with a human-gated LLM agent on the way. .NET API,
+      Angular with SKY UX, one Nx monorepo.
     </sky-page-header-details>
   </sky-page-header>
   <sky-page-content>
@@ -17,7 +25,9 @@
           [tabIndexValue]="i"
         >
           @if (i === activeIndex()) {
-            <router-outlet />
+            <div class="sla-tab-content">
+              <router-outlet />
+            </div>
           }
         </sky-tab>
       }

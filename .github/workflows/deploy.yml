@@ -1,0 +1,124 @@
+name: Deploy
+
+# Deploys main to Azure after CI passes on it. Both jobs use the "production"
+# environment, so a required reviewer on that environment (GitHub, Settings >
+# Environments) makes a person approve each deploy before it runs.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  # The commit CI tested. A manual run deploys the commit it was started on.
+  DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  web:
+    name: Web app to Static Web Apps
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      NX_NO_CLOUD: "true"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the web app
+        run: npx nx run web:build:production --output-style=static
+      # Uploads the built files only. The deploy token is the one secret here,
+      # and it can do nothing but upload to this one Static Web App.
+      - uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: dist/apps/web/browser
+          output_location: ""
+          skip_app_build: true
+          skip_api_build: true
+
+  api:
+    name: API to Container Apps
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # lets the job ask GitHub for an OIDC token; no stored cloud password
+    env:
+      IMAGE: ${{ vars.ACR_NAME }}.azurecr.io/shortlink-api:${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+          persist-credentials: false
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build and push the API image
+        run: |
+          az acr login --name "${{ vars.ACR_NAME }}"
+          docker build --platform linux/amd64 -t "$IMAGE" -f src/ShortlinkAgent.Api/Dockerfile .
+          docker push "$IMAGE"
+      - name: Point the Container App at the new image
+        env:
+          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+          APP: ${{ vars.API_APP_NAME }}
+          # Set this variable only after `infra/azure/setup.sh lockdown` limits the
+          # app to Cloudflare. Until then the header could be spoofed.
+          CLIENT_ADDRESS_HEADER: ${{ vars.CLIENT_ADDRESS_HEADER }}
+        run: |
+          # The app may still be on the placeholder image, which listens on port 80.
+          az containerapp ingress update -g "$RG" -n "$APP" --target-port 8080 -o none
+          env_vars=(
+            "ShortLinks__WebOrigins__0=https://agents-for-good.jamey.co"
+            "ShortLinks__WebOrigins__1=https://agents-for-good.jameymcelveen.com"
+          )
+          if [ -n "$CLIENT_ADDRESS_HEADER" ]; then
+            env_vars+=("ShortLinks__ClientAddressHeader=$CLIENT_ADDRESS_HEADER")
+          else
+            # Clearing the GitHub variable must turn the header off again.
+            az containerapp update -g "$RG" -n "$APP" \
+              --remove-env-vars ShortLinks__ClientAddressHeader -o none
+          fi
+          az containerapp update -g "$RG" -n "$APP" --image "$IMAGE" \
+            --set-env-vars "${env_vars[@]}" -o none
+      - name: Wait for the new revision to be ready
+        env:
+          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+          APP: ${{ vars.API_APP_NAME }}
+        run: |
+          # Asks Azure, not the public address, so it works before DNS and after
+          # the origin lock. The revision is ready once its health probes pass.
+          for attempt in $(seq 1 30); do
+            latest=$(az containerapp show -g "$RG" -n "$APP" --query properties.latestRevisionName -o tsv)
+            ready=$(az containerapp show -g "$RG" -n "$APP" --query properties.latestReadyRevisionName -o tsv)
+            if [ "$latest" = "$ready" ]; then
+              echo "Revision $latest is ready."
+              exit 0
+            fi
+            echo "Waiting for $latest (attempt $attempt)..."
+            sleep 10
+          done
+          echo "Revision $latest did not become ready. Check its logs:"
+          echo "az containerapp logs show -g $RG -n $APP --revision $latest"
+          exit 1

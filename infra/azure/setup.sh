@@ -22,6 +22,7 @@ PREFIX="${PREFIX:-shortlink}"
 RG="${RG:-rg-${PREFIX}}"
 GITHUB_REPO="${GITHUB_REPO:-jameymcelveen/shortlink-agent}"
 GITHUB_BRANCH="${GITHUB_BRANCH:-main}"
+GITHUB_ENVIRONMENT="${GITHUB_ENVIRONMENT:-production}"
 
 UI_HOST_CF="${UI_HOST_CF:-agents-for-good.jamey.co}"
 UI_HOST_VERCEL="${UI_HOST_VERCEL:-agents-for-good.jameymcelveen.com}"
@@ -493,6 +494,8 @@ create_container_app() {
             --env-vars \
                 "ASPNETCORE_ENVIRONMENT=Production" \
                 "ShortLinks__PublicBaseUrl=https://${API_HOST}" \
+                "ShortLinks__WebOrigins__0=https://${UI_HOST_CF}" \
+                "ShortLinks__WebOrigins__1=https://${UI_HOST_VERCEL}" \
                 "ConnectionStrings__Links=secretref:links-conn" \
                 "Cosmos__ConnectionString=secretref:cosmos-conn" \
                 "Cosmos__DatabaseName=${COSMOS_DB}" \
@@ -529,6 +532,18 @@ create_github_oidc() {
             --subject "repo:${GITHUB_REPO}:ref:refs/heads/${GITHUB_BRANCH}" \
             --audiences api://AzureADTokenExchange -o none
         ok "federated credential $cred"
+    fi
+    # Deploy jobs that use a GitHub environment sign in with that environment's
+    # subject instead of the branch, so they need a credential of their own.
+    local env_cred="github-env-${GITHUB_ENVIRONMENT}"
+    if exists az identity federated-credential show -g "$RG" --identity-name "$GH_IDENTITY" -n "$env_cred"; then
+        skip "federated credential $env_cred"
+    else
+        az identity federated-credential create -g "$RG" --identity-name "$GH_IDENTITY" -n "$env_cred" \
+            --issuer https://token.actions.githubusercontent.com \
+            --subject "repo:${GITHUB_REPO}:environment:${GITHUB_ENVIRONMENT}" \
+            --audiences api://AzureADTokenExchange -o none
+        ok "federated credential $env_cred"
     fi
     local rg_id
     rg_id=$(az group show -n "$RG" --query id -o tsv)
