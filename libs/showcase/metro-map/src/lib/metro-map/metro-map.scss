@@ -11,6 +11,11 @@
 .mm-night .mm-route{stroke-width:7}
 .mm-night .mm-casing{display:none}
 .mm-sparks{mix-blend-mode:plus-lighter}
+.mm-block-sign{fill:var(--bc);stroke:var(--top);stroke-width:3}
+.mm-block-bar{fill:var(--top)}
+.mm-block-wave{fill:none;stroke:var(--bc);stroke-width:3}
+.mm-night .mm-block-sign{stroke:#fff;filter:drop-shadow(0 0 6px var(--bc))}
+.mm-night .mm-block-bar{fill:#fff}
 .mm-tile{position:absolute;transform-style:preserve-3d}
 .mm-tile i{position:absolute;display:block}
 .mm-t,.mm-pt{inset:0;background:var(--top);border:2px solid var(--c);border-radius:4px}
@@ -25,6 +30,12 @@
 .mm-mk{position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-1px}
 .mm-layer{position:absolute;inset:0;pointer-events:none}
 .mm-pin img{display:block;width:100%;height:100%}
+.mm-plane{z-index:0}
+.mm-layer{z-index:1}
+.mm-crowded .mm-pin{pointer-events:auto;cursor:pointer}
+.mm-crowded .mm-label{opacity:0;transition:opacity .15s}
+.mm-crowded .mm-label.is-shown{opacity:1}
+.mm-hint{flex-basis:100%;order:-1;margin:0;font-size:13px;opacity:.75}
 .mm-label{display:flex;gap:6px;align-items:center;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink);background:var(--glass);border:1px solid var(--glassedge);backdrop-filter:blur(3px) saturate(150%);box-shadow:0 2px 9px #0002}
 .mm-label b{width:9px;height:9px;border-radius:50%}
 .mm-ring,.mm-burst::before,.mm-burst::after{--hoop:0 0 4px #fff5,0 0 10px var(--pc),0 0 22px color-mix(in srgb,var(--pc) 72%,#0000),inset 0 0 10px var(--pc)}

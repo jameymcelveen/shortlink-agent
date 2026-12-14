@@ -8,7 +8,16 @@ import { MetroLine } from '../metro-map.model';
   template: `
     <ul>
       @for (line of lines(); track line.id) {
-        <li><i [style.background]="line.color"></i>{{ line.name }}</li>
+        <li>
+          <i [style.background]="line.color"></i>
+          @if (line.blocked) {
+            <svg class="stop" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="8" [attr.fill]="line.color" />
+              <rect x="6.5" y="3" width="3" height="10" rx="1" fill="#fff" />
+            </svg>
+          }
+          {{ line.name }}
+        </li>
       }
     </ul>
   `,
@@ -27,6 +36,11 @@ import { MetroLine } from '../metro-map.model';
       height: 8px;
       border-radius: 4px;
       margin-right: 8px;
+    }
+    .stop {
+      width: 16px;
+      height: 16px;
+      margin: 0 8px -3px -6px;
     }
   `,
 })

@@ -6,6 +6,7 @@ import {
   StationFraction,
   stationFractions,
   stationLines,
+  trimEnd,
 } from './geometry';
 import { MetroLine, MetroMap } from './metro-map.model';
 
@@ -26,6 +27,14 @@ export interface LineView {
   readonly d: string;
   readonly stops: readonly StationFraction[];
   readonly sparks: Spark[];
+  /** Where a blocked line ends, and its direction in degrees on the flat plane. */
+  readonly block?: BlockMarker;
+}
+
+export interface BlockMarker {
+  readonly x: number;
+  readonly y: number;
+  readonly angle: number;
 }
 
 export interface StationView {
@@ -51,6 +60,9 @@ export interface MetroView {
 /** Tile size as a share of the cell. 54 of 60 px in the spike. */
 export const TILE_SHARE = 0.9;
 
+/** How far short of its last station a blocked line stops, as a share of the cell. */
+export const BLOCK_SHORT = 1.1;
+
 const DEFAULT_SPARKS: readonly number[] = [3, 5];
 const DEFAULT_SPEED: readonly number[] = [140, 260];
 
@@ -62,11 +74,12 @@ export function buildView(map: MetroMap, uid: string, random: () => number = Mat
   const { cols, rows, cell } = map.grid;
   const between = (range: readonly number[]): number =>
     range[0] + random() * ((range[1] ?? range[0]) - range[0]);
-  const sparkCount = map.motion?.sparksPerLine ?? DEFAULT_SPARKS;
-  const speed = map.motion?.speed ?? DEFAULT_SPEED;
 
   const lines = map.lines.map((line): LineView => {
-    const points = resolveRoute(map, line);
+    const sparkCount = line.motion?.sparksPerLine ?? map.motion?.sparksPerLine ?? DEFAULT_SPARKS;
+    const speed = line.motion?.speed ?? map.motion?.speed ?? DEFAULT_SPEED;
+    const full = resolveRoute(map, line);
+    const points = line.blocked ? trimEnd(full, cell * BLOCK_SHORT) : full;
     const route = buildRoute(points, BEND_RADIUS);
     const sparks: Spark[] = [];
     const count = Math.round(between(sparkCount));
@@ -87,6 +100,7 @@ export function buildView(map: MetroMap, uid: string, random: () => number = Mat
       d: route.d,
       stops: stationFractions(points, route),
       sparks,
+      block: line.blocked ? blockMarker(points) : undefined,
     };
   });
 
@@ -106,4 +120,12 @@ export function buildView(map: MetroMap, uid: string, random: () => number = Mat
   );
 
   return { width: cols * cell, height: rows * cell, cell, lines, stations };
+}
+
+function blockMarker(points: readonly { x: number; y: number }[]): BlockMarker {
+  const end = points[points.length - 1];
+  const before = points[points.length - 2] ?? end;
+  const angle = (Math.atan2(end.y - before.y, end.x - before.x) * 180) / Math.PI;
+  const round = (n: number): number => Math.round(n * 100) / 100;
+  return { x: round(end.x), y: round(end.y), angle: round(angle) };
 }

@@ -50,6 +50,24 @@ export function resolveRoute(map: MetroMap, line: MetroLine): RoutePoint[] {
   });
 }
 
+/**
+ * Pulls the last point back toward the one before it by `by` px, but never
+ * past the middle of that segment. The moved point is no longer a stop.
+ * Used for blocked lines, which end short of their last station.
+ */
+export function trimEnd(points: readonly RoutePoint[], by: number): RoutePoint[] {
+  const last = points[points.length - 1];
+  const before = points[points.length - 2];
+  if (!last || !before) {
+    return [...points];
+  }
+  const dx = before.x - last.x;
+  const dy = before.y - last.y;
+  const len = Math.hypot(dx, dy);
+  const k = len === 0 ? 0 : Math.min(by, len / 2) / len;
+  return [...points.slice(0, -1), { x: last.x + dx * k, y: last.y + dy * k }];
+}
+
 const fmt = (n: number): string => String(Math.round(n * 100) / 100);
 
 /**
@@ -136,7 +154,8 @@ export function stationFractions(
 export function stationLines(map: MetroMap): Map<string, MetroLine[]> {
   const result = new Map<string, MetroLine[]>();
   for (const line of map.lines) {
-    for (const point of line.route) {
+    const reached = line.blocked ? line.route.slice(0, -1) : line.route;
+    for (const point of reached) {
       if (typeof point === 'string') {
         const list = result.get(point) ?? [];
         if (!list.includes(line)) {

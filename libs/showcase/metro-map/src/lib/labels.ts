@@ -69,3 +69,14 @@ export function placeLabels(
   }
   return placed;
 }
+
+/**
+ * True when any placed label overlaps another label or covers an icon.
+ * The map hides its labels then and shows one at a time on hover or tap.
+ */
+export function labelsCrowded(spots: ReadonlyMap<string, Rect>, icons: readonly Rect[]): boolean {
+  const rects = [...spots.values()];
+  return rects.some(
+    (r, i) => icons.some((icon) => hit(r, icon)) || rects.slice(i + 1).some((o) => hit(r, o)),
+  );
+}

@@ -4,6 +4,7 @@ import {
   resolveRoute,
   stationFractions,
   stationLines,
+  trimEnd,
 } from './geometry';
 import { MetroMap } from './metro-map.model';
 
@@ -119,5 +120,38 @@ describe('stationLines', () => {
     const lines = stationLines(map);
     expect(lines.get('two')?.map((l) => l.id)).toEqual(['a', 'b']);
     expect(lines.get('one')?.map((l) => l.id)).toEqual(['a']);
+  });
+
+  it('leaves out the station a blocked line never reaches', () => {
+    const blocked: MetroMap = {
+      ...map,
+      lines: [...map.lines, { id: 'x', name: 'X line', color: '#e5484d', route: ['one', 'two'], blocked: true }],
+    };
+    const lines = stationLines(blocked);
+    expect(lines.get('one')?.map((l) => l.id)).toEqual(['a', 'x']);
+    expect(lines.get('two')?.map((l) => l.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('trimEnd', () => {
+  it('pulls the last point back along the last segment and drops its station', () => {
+    const points = trimEnd(
+      [
+        { x: 0, y: 0, station: 'a' },
+        { x: 100, y: 0 },
+        { x: 100, y: 200, station: 'b' },
+      ],
+      50,
+    );
+    expect(points).toEqual([
+      { x: 0, y: 0, station: 'a' },
+      { x: 100, y: 0 },
+      { x: 100, y: 150 },
+    ]);
+  });
+
+  it('never pulls back past the point before', () => {
+    const points = trimEnd([{ x: 0, y: 0 }, { x: 30, y: 0, station: 'b' }], 50);
+    expect(points[1]).toEqual({ x: 15, y: 0 });
   });
 });

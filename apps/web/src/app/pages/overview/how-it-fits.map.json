@@ -2,7 +2,7 @@
   "$schema": "../../../../../../libs/showcase/metro-map/metro-map.schema.json",
   "id": "how-it-fits",
   "title": "How it fits together",
-  "description": "A visitor opens short links and the SKY UX web app creates them through the ShortLink API. The URL guard checks every address before SQL Server stores the link, and click events go to Cosmos DB. When a link asks for review, the review agent calls Azure OpenAI and reads the page only through the page fetcher, which reaches public addresses only. The agent's answer either sends the link live or holds it at the human gate until its creator approves or rejects it.",
+  "description": "A visitor opens short links and the SKY UX web app creates them through the ShortLink API. The URL guard checks every address before SQL Server stores the link, and click events go to Cosmos DB. When a link asks for review, the review agent calls Azure OpenAI and reads the page only through the page fetcher, which reaches public addresses only. The agent's answer either sends the link live or holds it at the human gate until its creator approves or rejects it. An attacker flooding the API is stopped at its edge by per-address rate limits and a US-only rule at Cloudflare.",
   "grid": {"cols": 12, "rows": 12, "cell": 60},
   "theme": "night",
   "lines": [
@@ -11,10 +11,12 @@
     {"id": "agent", "name": "Agent line: review true sends the link to the agent, which chats with Azure OpenAI in a JSON schema", "color": "#ff6a3d", "route": ["api", "agent", {"x": 3, "y": 9}, "openai"]},
     {"id": "fetch", "name": "Fetch line: fetch_page_summary reads the page, public addresses only", "color": "#19c2a8", "route": ["agent", "fetcher", "page"]},
     {"id": "allow", "name": "Allow line: an allow answer sends the link live", "color": "#2fbf71", "route": ["agent", {"x": 7, "y": 5}, "live"]},
-    {"id": "human", "name": "Human line: review or block holds the link until its creator approves or rejects it", "color": "#a27bff", "route": ["agent", "gate", {"x": 11, "y": 7}, "sql"]}
+    {"id": "human", "name": "Human line: review or block holds the link until its creator approves or rejects it", "color": "#a27bff", "route": ["agent", "gate", {"x": 11, "y": 7}, "sql"]},
+    {"id": "attack", "name": "Blocked: a flood of requests stops at the API edge (rate limits per address, US-only traffic at Cloudflare)", "color": "#e5484d", "route": ["attacker", "api"], "blocked": true, "motion": {"sparksPerLine": [7, 9], "speed": [420, 520]}}
   ],
   "stations": [
     {"id": "visitor", "label": "Visitor", "x": 1, "y": 1, "line": "visit", "icon": "programming-26"},
+    {"id": "attacker", "label": "Attacker", "x": 1, "y": 3, "line": "attack", "icon": "programming-19"},
     {"id": "web", "label": "Web app (SKY UX)", "x": 1, "y": 5, "line": "create", "icon": "programming-46"},
     {"id": "api", "label": "ShortLink API", "x": 5, "y": 3, "line": "create", "icon": "programming-15"},
     {"id": "guard", "label": "URL guard", "x": 8, "y": 3, "line": "create", "icon": "security-46"},
@@ -27,5 +29,5 @@
     {"id": "live", "label": "Link goes live", "x": 8, "y": 5, "line": "allow", "icon": "startup-48"},
     {"id": "gate", "label": "Human gate", "x": 8, "y": 7, "line": "human", "icon": "programming-26"}
   ],
-  "motion": {"sparksPerLine": [2, 4], "speed": [140, 240]}
+  "motion": {"sparksPerLine": [1, 2], "speed": [70, 120]}
 }

@@ -16,7 +16,7 @@ import {
 import { MetroIconRegistry } from '../icon-registry';
 import { MetroLegendComponent } from '../metro-legend/metro-legend';
 import { iconBox } from '../icons';
-import { placeLabels } from '../labels';
+import { labelsCrowded, placeLabels } from '../labels';
 import { MetroMap, MetroTheme } from '../metro-map.model';
 import { buildView, LineView, TILE_SHARE } from '../metro-view';
 
@@ -76,6 +76,10 @@ export class MetroMapComponent {
     return result;
   });
   protected readonly playing = signal(!prefersReducedMotion());
+  /** True when the labels would overlap: they hide and show one at a time. */
+  protected readonly crowded = signal(false);
+  /** The station whose label shows while the map is crowded. */
+  protected readonly shown = signal<string | null>(null);
 
   readonly #registry = inject(MetroIconRegistry);
   readonly #failed = signal<ReadonlySet<string>>(new Set());
@@ -126,6 +130,8 @@ export class MetroMapComponent {
             })
           : null;
       observer?.observe(this._stage().nativeElement);
+      // Label widths change when the web fonts arrive, so place them again.
+      void document.fonts?.ready.then(() => this.#layout());
       let frame = 0;
       const step = (): void => {
         this.#tick();
@@ -145,13 +151,28 @@ export class MetroMapComponent {
     this.#failed.update((set) => new Set(set).add(url));
   }
 
+  /** Shows a station's label on hover while the map is crowded. */
+  protected showLabel(id: string | null): void {
+    this.shown.set(id);
+  }
+
+  /** A tap shows a station's label, and a second tap hides it. */
+  protected tapLabel(id: string): void {
+    this.shown.update((current) => (current === id ? null : id));
+  }
+
   protected togglePlay(): void {
     this.playing.update((on) => !on);
   }
 
   protected stopNames(line: LineView): string {
     const labels = new Map(this.map().stations.map((s) => [s.id, s.label]));
-    return line.stops.map((s) => labels.get(s.station) ?? s.station).join(', ');
+    const names = line.stops.map((s) => labels.get(s.station) ?? s.station);
+    const target = line.line.route[line.line.route.length - 1];
+    if (line.block && typeof target === 'string') {
+      names.push(`stopped before ${labels.get(target) ?? target}`);
+    }
+    return names.join(', ');
   }
 
   /** Fits the plane to the stage, then places icons, bursts and labels. */
@@ -214,6 +235,7 @@ export class MetroMapComponent {
       placed.map((p) => p.icon),
       { width, height: stage.clientHeight },
     );
+    this.crowded.set(labelsCrowded(spots, placed.map((p) => p.icon)));
     for (const p of placed) {
       const spot = spots.get(p.station.id);
       if (spot) {

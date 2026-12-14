@@ -1,4 +1,4 @@
-import { placeLabels, Rect } from './labels';
+import { labelsCrowded, placeLabels, Rect } from './labels';
 
 const overlaps = (a: Rect, b: Rect): boolean =>
   a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
@@ -57,5 +57,30 @@ describe('placeLabels', () => {
     const a = spot(placed, 'a');
     expect(a.l).toBeGreaterThanOrEqual(4);
     expect(a.t).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('labelsCrowded', () => {
+  const icons = [icon(0, 0), icon(200, 0)];
+
+  it('is false when every label is clear of icons and other labels', () => {
+    const spots = new Map<string, Rect>([
+      ['a', { l: 50, r: 120, t: 0, b: 20 }],
+      ['b', { l: 250, r: 320, t: 0, b: 20 }],
+    ]);
+    expect(labelsCrowded(spots, icons)).toBe(false);
+  });
+
+  it('is true when two labels overlap', () => {
+    const spots = new Map<string, Rect>([
+      ['a', { l: 50, r: 120, t: 0, b: 20 }],
+      ['b', { l: 100, r: 170, t: 10, b: 30 }],
+    ]);
+    expect(labelsCrowded(spots, icons)).toBe(true);
+  });
+
+  it('is true when a label covers an icon', () => {
+    const spots = new Map<string, Rect>([['a', { l: 180, r: 250, t: 0, b: 20 }]]);
+    expect(labelsCrowded(spots, icons)).toBe(true);
   });
 });

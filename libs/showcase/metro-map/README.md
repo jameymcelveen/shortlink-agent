@@ -25,7 +25,11 @@ See [metro-map.schema.json](metro-map.schema.json), and
 - `lines`: an id, name, `#rrggbb` color and a `route` of station ids. Put a `{ "x": 10, "y": 4 }`
   cell in the route where the line should bend between stations. Bends are rounded.
 - `stations`: an id, label, cell, home `line` (sets the tile and icon color) and an optional `icon` id.
-- `motion`: lights per line and their speed in px per second, each as `[min, max]`.
+- `motion`: lights per line and their speed in px per second, each as `[min, max]`. A line can set its
+  own `motion` to override the map's.
+- `blocked: true` on a line ends it short of its last station at a red no-entry marker, and the key shows
+  the same marker. Use it for traffic that never gets through, such as an attack stopped at the API. The
+  last route point must be a station, and that station does not count the line as one of its own.
 
 ## Icons
 
@@ -55,6 +59,9 @@ Dev workflow) is in [docs/iso-icons.md](../../../docs/iso-icons.md).
 - Icons and labels are not tilted. They sit in flat layers at each station marker's screen position. Each
   icon is shifted by its anchor (the center of its footprint, measured from the art).
 - Labels are glass pills. Each tries six spots and takes the first that touches no icon and no other label.
+  When any label would still overlap another label or cover an icon (usually at narrow widths), the labels
+  hide, a hint under the map says so, and a station's label shows on hover or tap. Layout runs again once the
+  web fonts load, since they change label widths.
 - Lights are SVG `animateMotion` circles. Each frame compares every light's phase with the stations'
   positions along the line and fires the ring pulse and border burst, at most once per 650 ms per station.
 
