@@ -191,7 +191,7 @@ export const PRACTICES: readonly Practice[] = [
   },
 ];
 
-/** The architecture decision records in docs/adr, newest last. */
+/** The architecture decision records in docs/adr, in number order. */
 export const ADRS: readonly PracticeFile[] = [
   {
     label: '0001 Reqnroll as the Gherkin runner',
@@ -211,10 +211,6 @@ export const ADRS: readonly PracticeFile[] = [
     path: 'docs/adr/0005-animated-dev-workflow.md',
   },
   {
-    label: '0006 The Claude Code walkthrough links files instead of modals',
-    path: 'docs/adr/0006-claude-code-walkthrough.md',
-  },
-  {
     label: '0006 x402 payments with a simulated facilitator',
     path: 'docs/adr/0006-x402-payments.md',
   },
@@ -225,5 +221,13 @@ export const ADRS: readonly PracticeFile[] = [
   {
     label: '0008 Use official SKY UX components instead of look-alikes',
     path: 'docs/adr/0008-official-sky-ux-components.md',
+  },
+  {
+    label: '0009 QikLog live logs, for local debugging only',
+    path: 'docs/adr/0009-qiklog-live-logs.md',
+  },
+  {
+    label: '0010 The Claude Code walkthrough links files instead of modals',
+    path: 'docs/adr/0010-claude-code-walkthrough.md',
   },
 ];

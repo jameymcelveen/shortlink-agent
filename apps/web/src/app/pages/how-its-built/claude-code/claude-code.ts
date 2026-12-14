@@ -18,7 +18,7 @@ import { CLAUDE_CODE_STEPS, REPO_URL } from './claude-code.steps';
  * left, and a SKY box with the current step's real excerpt on the right. Back,
  * Next and Start over are the indicator's own nav and reset buttons, so the
  * indicator owns the step state and this component only follows it. See
- * ADR 0006.
+ * ADR 0010.
  */
 @Component({
   selector: 'sla-claude-code',
