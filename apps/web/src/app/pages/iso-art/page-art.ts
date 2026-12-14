@@ -57,6 +57,12 @@ export const PAGE_ART = {
   claudeSkill: { icon: 'ml-robot-head-monitor', color: PURPLE },
   claudeMcp: { icon: 'ml-flowchart', color: PURPLE },
   claudeGates: { icon: 'programming-26', color: PURPLE },
+  // How it's built: Inception, one per document in the paper trail.
+  inceptionEpic: { icon: 'programming-03', color: BLUE },
+  inceptionRefinement: { icon: 'ml-chat-binary', color: BLUE },
+  inceptionBrief: { icon: 'ml-document-code', color: BLUE },
+  inceptionPlan: { icon: 'programming-28', color: TEAL },
+  inceptionFeatures: { icon: 'programming-20', color: TEAL },
   // How it's built: Practices and CI, one per practice.
   practiceCompiler: { icon: 'programming-42', color: BLUE },
   practiceFormat: { icon: 'programming-28', color: TEAL },

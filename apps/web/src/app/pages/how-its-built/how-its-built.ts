@@ -10,6 +10,7 @@ import { SkyVerticalTabsetModule } from '@skyux/tabs';
 import { ShowcasePage } from '../showcase-page';
 import { ClaudeCode } from './claude-code/claude-code';
 import { DevWorkflow } from './dev-workflow/dev-workflow';
+import { Inception } from './inception/inception';
 import { Practices } from './practices/practices';
 import { HOW_ITS_BUILT_PATH, HOW_ITS_BUILT_SECTIONS } from '../showcase-pages';
 
@@ -22,6 +23,7 @@ import { HOW_ITS_BUILT_PATH, HOW_ITS_BUILT_SECTIONS } from '../showcase-pages';
   imports: [
     ClaudeCode,
     DevWorkflow,
+    Inception,
     Practices,
     ShowcasePage,
     SkyVerticalTabsetModule,
@@ -40,6 +42,9 @@ import { HOW_ITS_BUILT_PATH, HOW_ITS_BUILT_SECTIONS } from '../showcase-pages';
         >
           @if (i === activeIndex()) {
             @switch (section.path) {
+              @case ('inception') {
+                <sla-inception />
+              }
               @case ('workflow') {
                 <sla-dev-workflow />
               }

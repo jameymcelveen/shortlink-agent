@@ -176,6 +176,12 @@ export const CUSTOM_ENTRIES: readonly XrayEntry[] = [
     why: 'An animated architecture diagram. No SKY UX component draws one.',
   },
   {
+    id: 'paper-trail',
+    name: 'Paper trail',
+    selector: '.inc-trail',
+    why: 'Documents as signed sheets on a timeline. SKY UX has no document card.',
+  },
+  {
     id: 'dev-workflow',
     name: 'Workflow animation',
     selector: '.wf',

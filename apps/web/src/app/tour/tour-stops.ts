@@ -80,6 +80,13 @@ export const TOUR_STOPS: readonly TourStop[] = [
     look: 'Call an endpoint, then try the x402 one.',
   },
   {
+    id: 'inception',
+    title: 'Inception',
+    route: '/how-its-built/inception',
+    why: 'Where work starts: an epic from a stakeholder, refined by the team into a brief, with who approved each step.',
+    look: 'Follow the paper trail.',
+  },
+  {
     id: 'workflow',
     title: 'Dev workflow',
     route: '/how-its-built/workflow',

@@ -22,7 +22,21 @@ Feature: Showcase web app
 
   Scenario: How it's built groups the process pages
     When I open the How it's built tab
-    Then I see vertical tabs for Dev workflow, Claude Code, and Practices and CI
+    Then I see vertical tabs for Inception, Dev workflow, Claude Code, and Practices and CI
+    And Inception is the tab that opens first
+
+  Scenario: Follow the paper trail from epic to brief
+    Given I am on the Inception page
+    Then I see the epic, the refinement notes, the brief, the plan and the features, in that order
+    And each one says who wrote it, what went in, what came out and who approved it
+    And each one links to the real file in the repo
+    And the plan and the features are marked as handed off to the Dev workflow
+    And the page says the engagement is illustrative
+
+  Scenario: Tell the product manager from the product owner
+    Given I am on the Inception page
+    Then I see that the product manager faces the customer
+    And the product owner faces the team
 
   Scenario: Step through the dev workflow
     Given I am on the Dev workflow

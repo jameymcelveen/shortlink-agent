@@ -1,0 +1,132 @@
+<section class="inc" aria-labelledby="inc-title">
+  <header class="inc-head">
+    <p class="inc-eyebrow">Inception</p>
+    <h2 id="inc-title" class="inc-title">
+      Before the build, <span class="inc-title-chip">a paper trail</span>
+    </h2>
+    <p class="inc-lede">
+      Work starts with a client's story, not with code. Follow the documents
+      from the epic the stakeholders signed to the scenarios the team builds
+      against. Each one has an owner, an input, an output and a sign-off, and
+      each one opens the real file.
+    </p>
+  </header>
+
+  <sky-alert class="inc-note" alertType="info">
+    <strong>An illustrative engagement.</strong> The food bank and its people
+    are invented, and the epic and the refinement notes were written after the
+    build. The brief, the plan and the features are the real files this repo was
+    built from.
+    <a [href]="repoUrl + readme" target="_blank" rel="noopener"
+      >Read how the trail works</a
+    >
+  </sky-alert>
+
+  <div class="inc-roles">
+    @for (role of roles; track role.id) {
+      <sky-box
+        class="inc-role"
+        headingLevel="3"
+        [headingText]="role.title + ' (' + role.short + ')'"
+        [attr.data-role]="role.id"
+      >
+        <sky-box-content>
+          <sky-label class="inc-faces" labelType="info">{{
+            role.faces
+          }}</sky-label>
+          <ul class="inc-role-points">
+            @for (point of role.points; track point) {
+              <li>{{ point }}</li>
+            }
+          </ul>
+        </sky-box-content>
+      </sky-box>
+    }
+  </div>
+
+  <ol class="inc-trail" aria-label="The paper trail, from epic to features">
+    @for (doc of trail; track doc.id; let i = $index) {
+      <li
+        class="inc-doc"
+        [class.is-handoff]="doc.handoff"
+        [class.has-divider]="i === firstHandoff"
+        [attr.data-doc]="doc.id"
+      >
+        @if (i === firstHandoff) {
+          <p class="inc-handoff-line">
+            <span>Handed off to the build</span>
+          </p>
+        }
+        <span class="inc-num" aria-hidden="true">{{ i + 1 }}</span>
+        <article class="inc-sheet" [attr.aria-labelledby]="'inc-doc-' + doc.id">
+          <span class="inc-stamp" aria-hidden="true">{{
+            doc.handoff ? "Handed off" : "Signed off"
+          }}</span>
+          <sla-iso-art [name]="doc.art" />
+          <p class="inc-kicker">Document {{ i + 1 }} of {{ trail.length }}</p>
+          <h3 class="inc-doc-title" [id]="'inc-doc-' + doc.id">
+            {{ doc.title }}
+          </h3>
+          <p class="inc-what">{{ doc.what }}</p>
+          <blockquote class="inc-quote">
+            @for (line of doc.quote; track $index) {
+              <p>{{ line }}</p>
+            }
+          </blockquote>
+
+          <sky-description-list class="inc-facts" mode="horizontal">
+            <sky-description-list-content>
+              <sky-description-list-term>Who</sky-description-list-term>
+              <sky-description-list-description>{{
+                doc.stamp.who
+              }}</sky-description-list-description>
+            </sky-description-list-content>
+            <sky-description-list-content>
+              <sky-description-list-term>Input</sky-description-list-term>
+              <sky-description-list-description>{{
+                doc.stamp.input
+              }}</sky-description-list-description>
+            </sky-description-list-content>
+            <sky-description-list-content>
+              <sky-description-list-term>Output</sky-description-list-term>
+              <sky-description-list-description>{{
+                doc.stamp.output
+              }}</sky-description-list-description>
+            </sky-description-list-content>
+            <sky-description-list-content>
+              <sky-description-list-term>Approved by</sky-description-list-term>
+              <sky-description-list-description>{{
+                doc.stamp.approvedBy
+              }}</sky-description-list-description>
+            </sky-description-list-content>
+          </sky-description-list>
+
+          <p class="inc-links">
+            <a
+              class="inc-file"
+              [href]="repoUrl + doc.file"
+              target="_blank"
+              rel="noopener"
+              >Open {{ doc.file }}</a
+            >
+            @if (doc.handoff) {
+              <a class="inc-continue" [routerLink]="workflowLink"
+                >Continues in the Dev workflow</a
+              >
+            }
+          </p>
+        </article>
+      </li>
+    }
+  </ol>
+
+  <div class="inc-next">
+    <p>
+      From the plan on, the Dev workflow takes over: Spec Kit, Gherkin, failing
+      tests, build, review and ship.
+    </p>
+    <a class="sky-btn sky-btn-primary" [routerLink]="workflowLink"
+      >Hand off to the Dev workflow</a
+    >
+  </div>
+</section>
