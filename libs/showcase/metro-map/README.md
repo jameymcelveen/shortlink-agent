@@ -59,6 +59,9 @@ Dev workflow) is in [docs/iso-icons.md](../../../docs/iso-icons.md).
 - Icons and labels are not tilted. They sit in flat layers at each station marker's screen position. Each
   icon is shifted by its anchor (the center of its footprint, measured from the art).
 - Labels are glass pills. Each tries six spots and takes the first that touches no icon and no other label.
+  When any label would still overlap another label or cover an icon (usually at narrow widths), the labels
+  hide, a hint under the map says so, and a station's label shows on hover or tap. Layout runs again once the
+  web fonts load, since they change label widths.
 - Lights are SVG `animateMotion` circles. Each frame compares every light's phase with the stations'
   positions along the line and fires the ring pulse and border burst, at most once per 650 ms per station.
 

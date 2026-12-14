@@ -135,4 +135,15 @@ describe('MetroMapComponent', () => {
     );
     expect(items[2]).toBe('Attack line: SQL Server, stopped before API');
   });
+
+  it('shows a station label on tap and hides it on a second tap', async () => {
+    const pin = element.querySelectorAll<HTMLElement>('.mm-pin')[1];
+    const label = element.querySelectorAll('.mm-label')[1];
+    pin.click();
+    await fixture.whenStable();
+    expect(label.classList).toContain('is-shown');
+    pin.click();
+    await fixture.whenStable();
+    expect(label.classList).not.toContain('is-shown');
+  });
 });
