@@ -220,3 +220,10 @@ export const XRAY_ENTRIES: readonly XrayEntry[] = [
 
 /** Marks parts of the page the X-ray view leaves out, such as itself. */
 export const XRAY_IGNORE_ATTR = 'data-xray-ignore';
+
+/**
+ * Marks a part of the page that stays put while the page scrolls, such as
+ * the sticky header. Outlines inside it are pinned to the window, not the
+ * page, so they stay on what they outline.
+ */
+export const XRAY_PINNED_ATTR = 'data-xray-pinned';

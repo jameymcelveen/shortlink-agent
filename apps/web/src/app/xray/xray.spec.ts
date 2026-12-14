@@ -82,6 +82,33 @@ describe('X-ray view', () => {
     expect(element.querySelector('sla-xray-overlay')).not.toBeNull();
   });
 
+  it('pins outlines in the sticky header to the window, not the page', async () => {
+    const { element, fixture, openXray } = await openAt('/security');
+    expect(element.querySelector('.sla-header')?.hasAttribute('data-xray-pinned')).toBe(true);
+    // jsdom has no layout, so give every element a size and scroll the page.
+    const rect = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(20, 10, 40, 40));
+    const scroll = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(500);
+    try {
+      await openXray();
+      const xray = TestBed.inject(XrayService);
+      const nav = xray.boxes().find((box) => box.entry.id === 'header-nav');
+      expect(nav).toMatchObject({ pinned: true, top: 10 });
+      const box = xray.boxes().find((b) => b.entry.id === 'box');
+      expect(box).toMatchObject({ pinned: false, top: 510 });
+      await settle(fixture);
+      const layers = element.querySelectorAll('sla-xray-overlay .sla-xray-layer');
+      expect(layers[1].classList).toContain('sla-xray-layer-pinned');
+      expect(layers[1].querySelectorAll('.sla-xray-box').length).toBe(
+        xray.pinnedBoxes().length,
+      );
+    } finally {
+      rect.mockRestore();
+      scroll.mockRestore();
+    }
+  });
+
   it('pushes the page over while its panel is open', async () => {
     const { element, fixture, openXray } = await openAt('/home');
     const shell = () => element.querySelector('sla-shell');

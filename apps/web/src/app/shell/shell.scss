@@ -5,7 +5,13 @@
   display: block;
 }
 
+// The header sticks to the top of the window, so the tour, X-ray and other
+// actions are in reach on long pages. It sits over the page and its X-ray
+// outlines (z-index 900) and under the side panels (1000).
 .sla-header {
+  position: sticky;
+  top: 0;
+  z-index: 950;
   border-bottom: 1px solid var(--sky-color-border-container-base, #dfe3ea);
   background-color: var(--sky-color-background-container-base, #fff);
 }
