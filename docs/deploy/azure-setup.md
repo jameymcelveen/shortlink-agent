@@ -250,7 +250,7 @@ git push origin v0.2.0
 
 [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) first checks that the tag points at a commit on `main` and that CI passed on that commit. To deploy a tag again, run the workflow by hand from the Actions tab and pick the tag. Once the `production` environment allows it (right away, or after your approval if you added a required reviewer), two jobs run side by side:
 
-- **Web app**: builds `apps/web` for production and uploads `dist/apps/web/browser` to the Static Web App with the deploy token. `staticwebapp.config.json` sends every app address to `index.html` and sets the security headers, including a Content-Security-Policy that only lets the page call `lnk.jamey.co` and the SKY UX CDN.
+- **Web app**: builds `apps/web` for production and uploads `dist/apps/web/browser` to the Static Web App with the deploy token. `staticwebapp.config.json` sends every app address to `index.html` and sets the security headers, including a Content-Security-Policy that only lets the page call `lnk.jamey.co`, the SKY UX CDN and `qiklog.com`, and load scripts only from itself and `qiklog.com` (for optional live logs, see [LIVE-LOGS.md](../process/LIVE-LOGS.md)).
 - **API**: signs in to Azure with OIDC, builds the image tagged with the release name (for example `shortlink-api:v0.2.0`), pushes it to the registry, sets the ingress port to 8080 (the placeholder image used 80), points the Container App at the new image with the web origins it should allow, and waits until Azure reports the new revision ready.
 
 ### Fixes without a terminal

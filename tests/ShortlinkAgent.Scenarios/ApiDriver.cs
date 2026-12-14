@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using ShortlinkAgent.Agent;
 using ShortlinkAgent.Clicks;
 using ShortlinkAgent.Links;
@@ -32,6 +33,9 @@ public sealed class ApiDriver : IDisposable
 
     /// <summary>A QikLog log link, to run the API with live logs on. Null leaves them off, as in Azure.</summary>
     public string? QikLogLink { get; set; }
+
+    /// <summary>Every line the API logs while it runs.</summary>
+    public CapturedLogs Logs { get; } = new();
 
     public InMemoryLinkStore Links { get; } = new();
 
@@ -61,11 +65,16 @@ public sealed class ApiDriver : IDisposable
             host.UseSetting("ShortLinks:ClientAddressHeader", ClientAddressHeader);
             host.UseSetting("ShortLinks:RequestsPerMinute", RequestsPerMinute.ToString(CultureInfo.InvariantCulture));
             host.UseSetting("QikLog:Link", QikLogLink);
+            // A test link is not real. Send it nothing, whatever the levels in appsettings say.
+            host.UseSetting("Logging:QikLog:LogLevel:Default", "None");
+            host.UseSetting("Logging:QikLog:LogLevel:Microsoft", "None");
+            host.UseSetting("Logging:QikLog:LogLevel:Microsoft.EntityFrameworkCore.Database.Command", "None");
             host.UseSetting("AzureOpenAI:Endpoint", "https://model.example/");
             host.UseSetting("AzureOpenAI:ReviewsPerMinute", ReviewsPerMinute.ToString(CultureInfo.InvariantCulture));
             host.ConfigureTestServices(services =>
             {
                 services.RemoveAll<IHostedService>();
+                services.AddSingleton<ILoggerProvider>(Logs);
                 services.RemoveAll<ILinkStore>();
                 services.RemoveAll<IClickStore>();
                 services.AddSingleton<ILinkStore>(Links);

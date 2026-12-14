@@ -49,5 +49,6 @@ app.MapOpenApi();
 app.MapLinkEndpoints();
 app.MapAgentEndpoints();
 app.MapPaymentEndpoints();
+app.MapLiveLogEndpoints();
 
 app.Run();
