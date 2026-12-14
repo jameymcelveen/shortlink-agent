@@ -31,6 +31,7 @@ import {
 } from '../../api/link-api';
 import { problemMessage } from '../../api/problem-message';
 import { IsoArt } from '../iso-art/iso-art';
+import { LiveLogPanel } from '../../live-log/live-log-panel';
 
 /** How a SKY status indicator or label should look for a state. */
 type Tone = 'success' | 'warning' | 'danger';
@@ -74,6 +75,7 @@ const FLAG_TEXT: Readonly<Record<string, string>> = {
   imports: [
     CodeLines,
     IsoArt,
+    LiveLogPanel,
     ReactiveFormsModule,
     SkyAlertModule,
     SkyBoxModule,

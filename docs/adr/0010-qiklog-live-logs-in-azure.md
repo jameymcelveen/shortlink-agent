@@ -19,6 +19,9 @@ stops sending for the rest of the process.
   so Cloudflare never keeps an old link. The production web app asks for it at startup, waits at most two
   seconds, and loads the QikLog browser script only on a 200. Swapping links never needs a web build.
 - The site's Content-Security-Policy allows `https://qiklog.com` in `script-src` and `connect-src`.
+- The Agent trace page shows a Live log panel with QikLog's `<qiklog-tail>` embed while a link is set. That adds
+  `https://www.qiklog.com` to `script-src`, and `https://api.qiklog.com` and `wss://api.qiklog.com` to
+  `connect-src`. The embed script loads only when the panel shows.
 - The API allows the `x-correlation-id` header from the browser only while a link is set.
 - In Production, EF Core SQL commands go to the link only at Warning (`appsettings.Production.json`), so SQL
   does not fill the 500 lines. `Logging__QikLog__LogLevel__Microsoft.EntityFrameworkCore.Database.Command=Information`

@@ -17,6 +17,13 @@ export function apiLinkSource(apiBaseUrl: string): string {
   return `${apiBaseUrl}/live-logs`;
 }
 
+let foundLink: string | undefined;
+
+/** The link found at startup, for the live log panel. Undefined while live logs are off. */
+export function liveLogLink(): string | undefined {
+  return foundLink;
+}
+
 const LINK = /^https:\/\/qiklog\.com\/l\/[A-Za-z0-9]+$/;
 
 export function loadLiveLogs(
@@ -47,6 +54,7 @@ async function load(
   fetchFn: typeof fetch,
 ): Promise<boolean> {
   const link = await readLink(linkSource, fetchFn);
+  foundLink = link;
   if (!link) {
     return false;
   }

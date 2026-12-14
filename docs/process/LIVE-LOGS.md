@@ -29,6 +29,14 @@ az containerapp update -g <rg> -n <api-app> \
   --set-env-vars Logging__QikLog__LogLevel__Microsoft.EntityFrameworkCore.Database.Command=Information
 ```
 
+## Watch it on the site
+
+While live logs are on, the Agent trace page shows a **Live log** panel at the bottom. It streams the same link
+with QikLog's own `<qiklog-tail>` embed, in the site's light or dark mode, so you can review a link and watch its
+lines arrive. While live logs are off, the panel is not shown and the embed script is never loaded. The site's
+Content-Security-Policy allows the embed from `https://www.qiklog.com` and its stream from `https://api.qiklog.com`
+and `wss://api.qiklog.com`.
+
 ## Turn it off in Azure
 
 ```bash
