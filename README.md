@@ -30,6 +30,12 @@ A small C# short-link service with one human-gated LLM agent, and an Angular web
 
 *A long link goes in, a short one comes out. The robot flags the risky ones, and a person decides.*
 
+## Quickstart
+
+Clone the repo, run `zx doctor`, then `docker compose up --build`. [Run it](#run-it) has the first request to try.
+
+`zx` is my own command-line toolbox, and this step is optional. `zx doctor` checks that the machine has git, gh, go, dotnet, node, npm, python3, docker and make, that a git identity is set and gh is signed in, and that this project's one extra tool, claude, is installed. It does not check that Docker is running, so start Docker first.
+
 ## What works today
 
 - **Short links.** `POST /links` makes a 7-character code from a consonant-only alphabet (so a code can never spell a word), `GET /{code}` redirects and records a click in Cosmos DB, and `GET /links/{code}/stats` counts them. Links live in SQL Server. Visitor links expire after 7 days.

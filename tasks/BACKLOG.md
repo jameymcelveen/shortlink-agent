@@ -192,4 +192,4 @@ I wrote "MPC server", then "If MCP is not hard go for it last", so it is an MCP 
 - [ ] Architecture tests (layering rules) so the code patterns are enforced, not just written down
 - [ ] Optional analyzers beyond the built-in ones (verify current packages before adding)
 - [ ] Optional: a small "repo doctor" check (script, or zx doctor) that verifies CLAUDE.md, .editorconfig, analyzers, CI and no secrets are all in place
-- [ ] README quickstart: "Clone, run zx doctor, then docker compose up." Check zx help doctor for the exact stack name first, and only claim what it actually checks
+- [x] README quickstart: "Clone, run zx doctor, then docker compose up." Check zx help doctor for the exact stack name first, and only claim what it actually checks
