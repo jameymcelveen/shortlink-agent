@@ -9,6 +9,7 @@ import {
 import {
   XRAY_ENTRIES,
   XRAY_IGNORE_ATTR,
+  XRAY_PINNED_ATTR,
   XrayEntry,
 } from './xray-catalog';
 
@@ -18,10 +19,14 @@ export interface XrayFinding {
   readonly element: Element;
 }
 
-/** An outline to draw, in page coordinates. */
+/**
+ * An outline to draw, in page coordinates, or in window coordinates when
+ * it is pinned (inside a part of the page that does not scroll).
+ */
 export interface XrayBox {
   readonly key: string;
   readonly entry: XrayEntry;
+  readonly pinned: boolean;
   readonly top: number;
   readonly left: number;
   readonly width: number;
@@ -90,6 +95,14 @@ export class XrayService {
 
   public readonly isOpen = this.#open.asReadonly();
   public readonly boxes = this.#boxes.asReadonly();
+  /** Outlines that scroll with the page. */
+  public readonly pageBoxes = computed(() =>
+    this.#boxes().filter((box) => !box.pinned),
+  );
+  /** Outlines pinned to the window, such as those in the sticky header. */
+  public readonly pinnedBoxes = computed(() =>
+    this.#boxes().filter((box) => box.pinned),
+  );
   public readonly counts = computed(() => countFindings(this.#findings()));
   public readonly skyTotal = computed(() =>
     this.counts()
@@ -218,8 +231,9 @@ export class XrayService {
 
   /**
    * Outlines in page coordinates, so the browser moves them with the page
-   * as it scrolls, with no lag. Only a resize or a change on the page needs
-   * a new look.
+   * as it scrolls, with no lag. Outlines inside a pinned part, such as the
+   * sticky header, use window coordinates and stay put. Only a resize or a
+   * change on the page needs a new look.
    */
   #boxesFor(findings: readonly XrayFinding[]): XrayBox[] {
     const scrollX = this.#window?.scrollX ?? 0;
@@ -236,11 +250,13 @@ export class XrayService {
       if (rect.width === 0 && rect.height === 0) {
         continue;
       }
+      const pinned = !!element.closest(`[${XRAY_PINNED_ATTR}]`);
       boxes.push({
         key: `${entry.id}-${n}`,
         entry,
-        top: Math.round(rect.top + scrollY),
-        left: Math.round(rect.left + scrollX),
+        pinned,
+        top: Math.round(rect.top + (pinned ? 0 : scrollY)),
+        left: Math.round(rect.left + (pinned ? 0 : scrollX)),
         width: Math.round(rect.width),
         height: Math.round(rect.height),
       });
@@ -269,6 +285,7 @@ function sameBoxes(a: readonly XrayBox[], b: readonly XrayBox[]): boolean {
     a.every(
       (box, i) =>
         box.key === b[i].key &&
+        box.pinned === b[i].pinned &&
         box.top === b[i].top &&
         box.left === b[i].left &&
         box.width === b[i].width &&

@@ -15,3 +15,10 @@
   margin-top: 0;
   margin-bottom: var(--sky-space-stacked-s, 8px);
 }
+
+// The header sticks to the top of the window, so keep anything the browser
+// scrolls into view, such as a focused field or a linked section, clear of
+// it. The header is at most two rows tall.
+html {
+  scroll-padding-top: 128px;
+}
