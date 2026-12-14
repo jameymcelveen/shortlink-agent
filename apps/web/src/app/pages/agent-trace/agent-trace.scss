@@ -108,3 +108,11 @@
 .sla-trace-empty {
   margin: 0;
 }
+
+.sla-trace-tabs {
+  display: block;
+}
+
+.sla-trace-tab-body {
+  padding-top: var(--sky-space-gap-section-m, 16px);
+}

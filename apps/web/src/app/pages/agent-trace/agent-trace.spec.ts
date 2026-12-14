@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { SkyStatusIndicatorHarness } from '@skyux/indicators/testing';
 import { CreatedLinks } from '../../api/created-links';
 import { AgentReview, CreatedLink } from '../../api/link-api';
+import { LIVE_LOG_LINK } from '../../live-log/live-log-link';
 import { renderApp, settle, TEST_API } from '../../testing/render';
 
 const pending: CreatedLink = {
@@ -134,5 +135,29 @@ describe('Agent trace', () => {
     const texts = await Promise.all(statuses.map((s) => s.getText()));
     expect(texts).toContain('Live. It redirects.');
     expect(app.element.querySelector('.sla-trace-gate')).toBeNull();
+  });
+
+  it('puts the replay and the live log in tabs while live logs are on', async () => {
+    const app = await renderApp('/agent-trace', [
+      { provide: LIVE_LOG_LINK, useValue: 'https://qiklog.com/l/examplelink' },
+    ]);
+
+    const tabs = Array.from(app.element.querySelectorAll('[role="tab"]')).map(
+      (tab) => tab.textContent?.trim(),
+    );
+    expect(tabs).toEqual(['Replay', 'Live log']);
+    document.head
+      .querySelectorAll('script[src*="qiklog-embed"]')
+      .forEach((script) => script.remove());
+  });
+
+  it('shows only the replay tab while live logs are off', async () => {
+    const app = await renderApp('/agent-trace');
+
+    const tabs = Array.from(app.element.querySelectorAll('[role="tab"]')).map(
+      (tab) => tab.textContent?.trim(),
+    );
+    expect(tabs).toEqual(['Replay']);
+    expect(app.text()).not.toContain('streamed from QikLog');
   });
 });

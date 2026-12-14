@@ -46,7 +46,7 @@ describe('LiveLogPanel', () => {
     const tail = page.querySelector('qiklog-tail');
     expect(tail?.getAttribute('link')).toBe(LINK);
     expect(['light', 'dark']).toContain(tail?.getAttribute('theme'));
-    expect(page.textContent).toContain('Live log');
+    expect(page.textContent).toContain('streamed from QikLog');
     expect(embedScripts()).toHaveLength(1);
     expect(embedScripts()[0].type).toBe('module');
   });
@@ -55,7 +55,7 @@ describe('LiveLogPanel', () => {
     const page = await render(undefined);
 
     expect(page.querySelector('qiklog-tail')).toBeNull();
-    expect(page.textContent).not.toContain('Live log');
+    expect(page.textContent).not.toContain('streamed from QikLog');
     expect(embedScripts()).toHaveLength(0);
   });
 });
