@@ -427,7 +427,7 @@ export const SLIDES: readonly Slide[] = [
     kicker: 'Thank you',
     title: 'Questions?',
     lead: 'Try it live, then read the code.',
-    art: art('tech-23', 'blue'),
+    art: art('career-development-scene-person-with-question-mark', 'blue'),
     points: [
       'agents-for-good.jameymcelveen.com',
       'github.com/jameymcelveen/shortlink-agent',

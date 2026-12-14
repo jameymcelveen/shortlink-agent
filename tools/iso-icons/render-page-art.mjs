@@ -7,7 +7,8 @@
 //
 // Usage: npm run icons:render-pages
 //   ISO_ICON_DIR  where the packs live (default ~/dev/assets/images/iso),
-//                 laid out as <pack>/shadow/<pack>-NN.svg
+//                 laid out as <pack>/shadow/<id>.svg or <pack>/flat/<id>.svg
+//                 (see docs/iso-icons.md)
 //
 // Needs Node 22.6 or later (it loads .ts files with type stripping) and
 // Playwright with Chromium. Playwright is not a dependency of this repo; run
@@ -20,7 +21,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   iconPngName,
-  iconSourcePath,
+  iconSourcePaths,
   recolorIcon,
 } from '../../libs/showcase/metro-map/src/lib/icon-art.ts';
 import { PAGE_ART } from '../../apps/web/src/app/pages/iso-art/page-art.ts';
@@ -60,9 +61,11 @@ for (const { dir, px, wanted } of targets) {
   mkdirSync(dir, { recursive: true });
   for (const { icon, color } of wanted.values()) {
     total++;
-    const file = join(source, iconSourcePath(icon));
-    if (!existsSync(file)) {
-      console.error(`miss  ${icon}: ${file} not found`);
+    const file = iconSourcePaths(icon)
+      .map((path) => join(source, path))
+      .find((path) => existsSync(path));
+    if (!file) {
+      console.error(`miss  ${icon}: no SVG for it under ${source}`);
       missing++;
       continue;
     }

@@ -16,6 +16,25 @@ export function iconSourcePath(id: string): string {
 }
 
 /**
+ * Every place an icon's SVG may live, best first. Most packs are named by
+ * one word (security-46 lives in security/), but scene packs carry hyphens
+ * in their names (career-development-scene-signpost lives in
+ * career-development-scene/), so each leading run of words is tried as the
+ * pack. Each pack is tried with shadows first, then flat, because some
+ * packs (ml and the scene packs) only ship a flat folder.
+ */
+export function iconSourcePaths(id: string): string[] {
+  iconSourcePath(id);
+  const words = id.split('-');
+  const paths: string[] = [];
+  for (let n = 1; n < words.length; n++) {
+    const pack = words.slice(0, n).join('-');
+    paths.push(`${pack}/shadow/${id}.svg`, `${pack}/flat/${id}.svg`);
+  }
+  return paths;
+}
+
+/**
  * The file name of one rendered icon: <id>.<rrggbb>.<theme>.png. Each icon
  * is rendered once per line color and look, so the map never recolors at
  * run time. Ids and colors are checked so a map file can never point
@@ -45,16 +64,23 @@ export function mixHex(a: string, b: string, k: number): string {
 
 /** The highlight yellow every icon in the iso packs uses. */
 const HIGHLIGHT = /#f6d84c/gi;
-const LIGHT_GREY = /#dae0e5\b/gi;
-const NIGHT_GREYS = /#(fff(?:fff)?|dae0e5|c2c7cc|969a9e|5f646b|373a3a)\b/gi;
+// The scene packs (career-development-scene and friends) draw with a
+// slightly different grey set: #ebedef, #d7dce0, #b4b9bf and #3a3a3a.
+const LIGHT_GREY = /#(dae0e5|d7dce0)\b/gi;
+const NIGHT_GREYS =
+  /#(fff(?:fff)?|ebedef|dae0e5|d7dce0|c2c7cc|b4b9bf|969a9e|5f646b|373a3a|3a3a3a)\b/gi;
 const NIGHT: Readonly<Record<string, string>> = {
   '#fff': '#22344a',
   '#ffffff': '#22344a',
+  '#ebedef': '#22344a',
   '#dae0e5': '#2c4260',
+  '#d7dce0': '#2c4260',
   '#c2c7cc': '#1d2d42',
+  '#b4b9bf': '#1d2d42',
   '#969a9e': '#3b5576',
   '#5f646b': '#132033',
   '#373a3a': '#bfe0ff',
+  '#3a3a3a': '#bfe0ff',
 };
 
 /**
