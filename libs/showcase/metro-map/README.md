@@ -33,6 +33,9 @@ The icons are licensed Envato isometric packs. **Never commit the SVG files.** T
 measured anchors ([iso-icon-anchors.ts](src/lib/iso-icon-anchors.ts)) and small rendered PNGs of only
 the icons the maps use, which count as part of the finished site rather than reusable source art.
 
+The full process for adding or swapping an icon anywhere on the site (maps, page art, slides, the
+Dev workflow) is in [docs/iso-icons.md](../../../docs/iso-icons.md).
+
 - `npm run icons:render` reads every `*.map.json`, takes each icon from `~/dev/assets/images/iso`
   (or `ISO_ICON_DIR`), recolors it for its home line, and writes
   `apps/web/public/metro-icons/<id>.<rrggbb>.<night|day>.png` at 128 px. It prints an anchor for any

@@ -5,7 +5,8 @@
 //
 // Usage: npm run icons:render
 //   ISO_ICON_DIR  where the packs live (default ~/dev/assets/images/iso),
-//                 laid out as <pack>/shadow/<pack>-NN.svg
+//                 laid out as <pack>/shadow/<id>.svg or <pack>/flat/<id>.svg
+//                 (see docs/iso-icons.md)
 //
 // It also measures each icon's anchor (the center of its isometric
 // footprint) and prints any that iso-icon-anchors.ts does not have yet.
@@ -20,7 +21,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   iconPngName,
-  iconSourcePath,
+  iconSourcePaths,
   recolorIcon,
 } from '../../libs/showcase/metro-map/src/lib/icon-art.ts';
 
@@ -82,9 +83,11 @@ async function show(svg) {
 let missing = 0;
 const measured = new Map();
 for (const { id, color } of wanted.values()) {
-  const file = join(source, iconSourcePath(id));
-  if (!existsSync(file)) {
-    console.error(`miss  ${id}: ${file} not found`);
+  const file = iconSourcePaths(id)
+    .map((path) => join(source, path))
+    .find((path) => existsSync(path));
+  if (!file) {
+    console.error(`miss  ${id}: no SVG for it under ${source}`);
     missing++;
     continue;
   }

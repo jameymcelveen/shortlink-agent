@@ -1,4 +1,4 @@
-import { iconPngName, iconSourcePath, mixHex, recolorIcon } from './icon-art';
+import { iconPngName, iconSourcePath, iconSourcePaths, mixHex, recolorIcon } from './icon-art';
 import { iconBox } from './icons';
 
 describe('iconSourcePath', () => {
@@ -12,6 +12,25 @@ describe('iconSourcePath', () => {
   it('refuses ids that could leave the icon folder', () => {
     expect(() => iconSourcePath('../secret')).toThrow();
     expect(() => iconSourcePath('a/b')).toThrow();
+  });
+});
+
+describe('iconSourcePaths', () => {
+  it('tries shadow then flat for a one-word pack first', () => {
+    expect(iconSourcePaths('ml-ab-test').slice(0, 2)).toEqual([
+      'ml/shadow/ml-ab-test.svg',
+      'ml/flat/ml-ab-test.svg',
+    ]);
+  });
+
+  it('finds scene packs whose names have hyphens', () => {
+    expect(iconSourcePaths('career-development-scene-signpost')).toContain(
+      'career-development-scene/flat/career-development-scene-signpost.svg',
+    );
+  });
+
+  it('rejects ids that could leave the icon folder', () => {
+    expect(() => iconSourcePaths('../secret')).toThrow();
   });
 });
 
