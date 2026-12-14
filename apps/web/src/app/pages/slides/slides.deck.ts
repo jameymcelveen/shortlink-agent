@@ -105,6 +105,22 @@ export const SLIDES: readonly Slide[] = [
   },
   {
     layout: 'points',
+    kicker: 'The story',
+    title: 'It starts with an epic',
+    lead: 'As a nonprofit communications lead, I want short, branded links that an AI agent checks before they go live, with a person approving anything risky, so that donors trust every link we send and I can see what they click, without hiring a security team.',
+    art: art('tech-23', 'blue'),
+    points: [
+      'Dana, an illustrative client, runs digital at a mid-size food bank with three people and no security team',
+      'Last spring a spoofed "donate here" link fooled real donors',
+      'The product manager brings the epic in; the product owner refines it with the team',
+      'Epic, refinement notes, brief, plan, features: each one signed off before the next',
+    ],
+    notes:
+      'An illustrative engagement: Dana and the food bank are invented, and the epic and refinement notes were written after the build. Every part of the app maps to one line of the story: short links, an agent that checks, a person who approves, and click stats. The paper trail is on the Inception tab.',
+    link: { label: 'Follow the paper trail', path: '/how-its-built/inception' },
+  },
+  {
+    layout: 'points',
     kicker: 'The problem',
     title: 'Why a link shortener?',
     lead: 'A short link hides where it goes. That makes a shortener a trust problem, and a good home for one careful agent.',

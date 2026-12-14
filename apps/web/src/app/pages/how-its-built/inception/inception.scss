@@ -1,0 +1,298 @@
+// The trail reads top to bottom like a stack of signed papers: a dashed
+// spine on the left, a numbered pin per document, and a sheet with a folded
+// corner and a rubber stamp. The stamp is decoration; the same facts are in
+// the description list for screen readers. SKY UX tokens keep both modes.
+:host {
+  --inc-ink: var(--sky-color-text-default, #1a2433);
+  --inc-muted: var(--sky-color-text-deemphasized, #5d6879);
+  --inc-shadow: #1f3a5f;
+  --inc-paper: #fff;
+  --inc-paper-edge: #dbe4f0;
+  --inc-fold: #e6edf7;
+  --inc-spine: #b7c6dc;
+  --inc-quote: #f3f7fd;
+  --inc-signed: #a27bff;
+  --inc-handoff: #19a08b;
+
+  display: block;
+  padding: 0 0 24px 24px;
+}
+
+:host-context(.sky-theme-mode-dark) {
+  --inc-shadow: #000;
+  --inc-paper: #162131;
+  --inc-paper-edge: #2b3d58;
+  --inc-fold: #22324a;
+  --inc-spine: #3a4f6e;
+  --inc-quote: #0f1826;
+  --inc-signed: #c3a8ff;
+  --inc-handoff: #3fd6bd;
+}
+
+.inc-head {
+  margin-bottom: 16px;
+}
+
+.inc-eyebrow,
+.inc-kicker {
+  margin: 0 0 4px;
+  color: var(--inc-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.inc-title {
+  margin: 0 0 8px;
+  color: var(--inc-ink);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.inc-title-chip {
+  display: inline-block;
+  padding: 0 12px 2px;
+  border-radius: 10px;
+  background: #7c4dff;
+  box-shadow: 3px 4px 0 var(--inc-shadow);
+  color: #fff;
+}
+
+.inc-lede {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--inc-muted);
+}
+
+.inc-note {
+  display: block;
+  max-width: 860px;
+  margin-bottom: 20px;
+}
+
+.inc-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  max-width: 860px;
+  margin-bottom: 28px;
+}
+
+.inc-role-points {
+  margin: 8px 0 0;
+  padding-left: 20px;
+
+  li + li {
+    margin-top: 4px;
+  }
+}
+
+// The trail.
+.inc-trail {
+  position: relative;
+  max-width: 860px;
+  margin: 0;
+  padding: 0 0 0 56px;
+  list-style: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: 20px;
+    left: 19px;
+    border-left: 3px dashed var(--inc-spine);
+  }
+}
+
+.inc-doc {
+  position: relative;
+
+  & + & {
+    margin-top: 24px;
+  }
+}
+
+.inc-num {
+  position: absolute;
+  top: 16px;
+  left: -56px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--inc-signed);
+  box-shadow: 2px 3px 0 var(--inc-shadow);
+  color: #fff;
+  font-weight: 800;
+
+  .is-handoff & {
+    background: var(--inc-handoff);
+  }
+}
+
+.inc-handoff-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px -56px;
+  color: var(--inc-handoff);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    border-top: 2px solid currentColor;
+  }
+
+  span {
+    padding: 2px 10px;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    background: var(--inc-paper);
+  }
+}
+
+.has-divider .inc-num {
+  top: 72px;
+}
+
+// A sheet of paper: a folded top-right corner and a second sheet peeking out
+// underneath, so the list reads as documents rather than cards.
+.inc-sheet {
+  position: relative;
+  padding: 20px 24px 16px;
+  border: 1px solid var(--inc-paper-edge);
+  border-radius: 4px 22px 4px 4px;
+  background:
+    linear-gradient(225deg, var(--inc-fold) 0 16px, transparent 16px) no-repeat,
+    var(--inc-paper);
+  box-shadow:
+    5px 5px 0 -1px var(--inc-paper),
+    5px 5px 0 0 var(--inc-paper-edge),
+    4px 8px 18px rgb(20 40 80 / 12%);
+  color: var(--inc-ink);
+}
+
+.inc-stamp {
+  position: absolute;
+  right: 136px;
+  top: 18px;
+  padding: 2px 10px;
+  border: 3px double var(--inc-signed);
+  border-radius: 6px;
+  color: var(--inc-signed);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+
+  .is-handoff & {
+    border-color: var(--inc-handoff);
+    color: var(--inc-handoff);
+  }
+}
+
+.inc-kicker {
+  margin: 0 0 2px;
+  font-size: 0.75rem;
+}
+
+.inc-doc-title {
+  margin: 0 0 4px;
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.inc-what {
+  margin: 0 0 12px;
+  color: var(--inc-muted);
+}
+
+.inc-quote {
+  clear: right;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--inc-signed);
+  border-radius: 0 8px 8px 0;
+  background: var(--inc-quote);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+
+  p {
+    margin: 0;
+  }
+
+  .is-handoff & {
+    border-left-color: var(--inc-handoff);
+  }
+}
+
+.inc-facts {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.inc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.inc-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  max-width: 860px;
+  margin-top: 28px;
+  padding: 16px 20px;
+  border: 2px dashed var(--inc-handoff);
+  border-radius: 12px;
+
+  p {
+    flex: 1 1 320px;
+    margin: 0;
+  }
+}
+
+@media (max-width: 599px) {
+  :host {
+    padding-left: 0;
+  }
+
+  .inc-trail {
+    padding-left: 44px;
+
+    &::before {
+      left: 14px;
+    }
+  }
+
+  .inc-num {
+    left: -44px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .inc-handoff-line {
+    margin-left: -44px;
+  }
+
+  .inc-stamp {
+    position: static;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+}

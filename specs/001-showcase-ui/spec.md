@@ -30,7 +30,7 @@ A reviewer opens the site and lands on Home. The hero card is the real shortener
 
 ### User Story 2 - Find every skill one tab away (Priority: P1)
 
-The tabs are Home, Overview, API explorer, Agent trace, Evals, Security demos, Architecture and How it's built. Each tab has its own address. How it's built holds vertical tabs for Dev workflow, Claude Code, and Practices and CI. Slides open full screen from a "Present slides" button in the header.
+The tabs are Home, Overview, API explorer, Agent trace, Evals, Security demos, Architecture and How it's built. Each tab has its own address. How it's built holds vertical tabs for Inception, Dev workflow, Claude Code, and Practices and CI. Slides open full screen from a "Present slides" button in the header.
 
 **Why this priority**: a reviewer has about 15 minutes and must not get lost.
 

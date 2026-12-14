@@ -69,7 +69,7 @@ describe('Guided tour', () => {
     await openTour();
     expect(statusOf('Home')).toBe('complete');
     expect(statusOf('Overview')).toBe('active');
-    expect(text()).toContain('1 of 12 stops seen');
+    expect(text()).toContain('1 of 13 stops seen');
 
     await router.navigateByUrl('/overview');
     await settle(fixture);
@@ -118,7 +118,7 @@ describe('Guided tour', () => {
     TestBed.resetTestingModule();
     const again = await openAt('/overview');
     await again.openTour();
-    expect(again.text()).toContain('3 of 12 stops seen');
+    expect(again.text()).toContain('3 of 13 stops seen');
 
     [
       ...again.element.querySelectorAll<HTMLButtonElement>(
@@ -128,7 +128,7 @@ describe('Guided tour', () => {
       .find((b) => b.textContent?.trim() === 'Start over')
       ?.click();
     await settle(again.fixture);
-    expect(again.text()).toContain('0 of 12 stops seen');
+    expect(again.text()).toContain('0 of 13 stops seen');
     expect(again.statusOf('Home')).toBe('active');
   });
 

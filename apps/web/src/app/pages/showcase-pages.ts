@@ -90,7 +90,7 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
     title: "How it's built",
     kicker: 'See the process',
     summary:
-      'From brief to spec to Gherkin to passing tests, the Claude Code workflow, and the CI gates.',
+      'From the epic a stakeholder signed to spec, Gherkin and passing tests, the Claude Code workflow, and the CI gates.',
     icon: 'wrench-screwdriver',
     built: true,
   },
@@ -99,9 +99,18 @@ export const SHOWCASE_PAGES: readonly ShowcasePage[] = [
 /** The vertical tabs inside How it's built. Each has its own address. */
 export const HOW_ITS_BUILT_SECTIONS: readonly ShowcasePage[] = [
   {
+    path: 'inception',
+    title: 'Inception',
+    kicker: 'Step 1',
+    summary:
+      'The paper trail before the build: the epic the stakeholders signed, the refinement notes, the brief, the plan and the features.',
+    icon: 'document-text',
+    built: true,
+  },
+  {
     path: 'workflow',
     title: 'Dev workflow',
-    kicker: 'Step 1',
+    kicker: 'Step 2',
     summary:
       'From brief to Spec Kit to Gherkin scenarios to passing tests, one slice at a time.',
     icon: 'workflow-teammate-circle',
@@ -110,7 +119,7 @@ export const HOW_ITS_BUILT_SECTIONS: readonly ShowcasePage[] = [
   {
     path: 'claude-code',
     title: 'Claude Code',
-    kicker: 'Step 2',
+    kicker: 'Step 3',
     summary:
       'How Claude Code was used: CLAUDE.md, slash commands, hooks, sub-agents and the human review gates.',
     icon: 'sparkles',
@@ -119,7 +128,7 @@ export const HOW_ITS_BUILT_SECTIONS: readonly ShowcasePage[] = [
   {
     path: 'practices',
     title: 'Practices and CI',
-    kicker: 'Step 3',
+    kicker: 'Step 4',
     summary:
       'Analyzers, warnings as errors, format checks, the Nx affected pipeline on every pull request, and releases a person approves.',
     icon: 'checkmark-square',

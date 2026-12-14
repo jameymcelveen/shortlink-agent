@@ -112,12 +112,12 @@ describe("How it's built", () => {
 
   it('groups the process pages in vertical tabs', async () => {
     const { router, tabs } = await openAt('/how-its-built');
-    expect(router.url).toBe('/how-its-built/workflow');
+    expect(router.url).toBe('/how-its-built/inception');
     const buttons = await tabs.getTabs();
     const headings = await Promise.all(buttons.map((b) => b.getTabHeading()));
     expect(headings).toEqual(HOW_ITS_BUILT_SECTIONS.map((s) => s.title));
     expect(await (await tabs.getActiveTab())?.getTabHeading()).toBe(
-      'Dev workflow',
+      'Inception',
     );
   });
 
