@@ -1,10 +1,11 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
 
 namespace ShortlinkAgent.Api;
 
 /// <summary>
-/// Sends the API's log lines to a QikLog log link while debugging, with the browser's x-correlation-id on each one.
-/// Off unless QikLog:Link is set. See docs/process/LIVE-LOGS.md.
+/// Sends the API's log lines to a QikLog log link, with the browser's x-correlation-id on each one, and tells the
+/// web app which link to send its own lines to. Off unless QikLog:Link is set. See docs/process/LIVE-LOGS.md.
 /// </summary>
 public static partial class LiveLogs
 {
@@ -35,6 +36,8 @@ public static partial class LiveLogs
     public static WebApplication UseLiveLogs(this WebApplication app)
     {
         var options = app.Services.GetRequiredService<IOptions<QikLogOptions>>().Value;
+        // Says only whether it is on. The link itself is never written to the logs.
+        LogLiveLogs(app.Logger, options.IsOn ? "on" : "off");
         if (!options.IsOn)
         {
             return app;
@@ -65,6 +68,26 @@ public static partial class LiveLogs
         });
         return app;
     }
+
+    /// <summary>
+    /// GET /live-logs gives the web app the link, so swapping links never needs a new web build. Anyone who opens
+    /// the site sees the link anyway, because the browser sends its lines there. 404 while live logs are off.
+    /// </summary>
+    public static void MapLiveLogEndpoints(this IEndpointRouteBuilder app) =>
+        app.MapGet("/live-logs", GetLink).WithName("GetLiveLogLink").WithTags("Diagnostics")
+            .WithSummary("The QikLog log link the web app sends its lines to, when live logs are on")
+            .WithDescription("404 when live logs are off. Never cached. Anyone with the link can read its lines.");
+
+    private static Results<Ok<LiveLogLink>, NotFound> GetLink(IOptions<QikLogOptions> options, HttpContext context)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        return options.Value.IsOn
+            ? TypedResults.Ok(new LiveLogLink(options.Value.Link!))
+            : TypedResults.NotFound();
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "QikLog live logs are {State}")]
+    private static partial void LogLiveLogs(ILogger logger, string state);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "{Method} {Path} threw")]
     private static partial void LogThrew(ILogger logger, Exception exception, string method, string? path);

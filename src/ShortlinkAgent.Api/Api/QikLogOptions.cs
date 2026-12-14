@@ -3,9 +3,9 @@ using System.Text.RegularExpressions;
 namespace ShortlinkAgent.Api;
 
 /// <summary>
-/// Optional live logs for local debugging, bound from the QikLog section. With no link, nothing is added and
-/// nothing is sent. Anyone with the link can read the lines, so it is set only on a developer's machine, in user
-/// secrets or the QikLog__Link environment variable, and never in Azure.
+/// Optional QikLog live logs, bound from the QikLog section. With no link, nothing is added and nothing is sent.
+/// Anyone with the link can read the lines. Locally it lives in user secrets; in Azure it is the QikLog__Link
+/// environment variable on the API's Container App. It is never committed.
 /// </summary>
 public sealed partial class QikLogOptions
 {

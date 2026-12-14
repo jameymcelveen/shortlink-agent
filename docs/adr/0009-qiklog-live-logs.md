@@ -1,7 +1,7 @@
 # ADR 0009: QikLog live logs, for local debugging only
 
 Date: 2026-12-14
-Status: accepted (I asked for it)
+Status: superseded by ADR 0010 (live logs may now run on the deployed site)
 
 ## Context
 The rules say the code calls no outside service except the model API, and that new packages need my yes.

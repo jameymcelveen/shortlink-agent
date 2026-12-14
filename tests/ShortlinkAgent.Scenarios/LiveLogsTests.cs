@@ -1,5 +1,8 @@
 using System.Net;
+using System.Net.Http.Json;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ShortlinkAgent.Api;
 
@@ -8,7 +11,7 @@ namespace ShortlinkAgent.Scenarios;
 /// <summary>QikLog live logs stay off unless a link is set, and then let the web app send its correlation ID.</summary>
 public sealed class LiveLogsTests : IDisposable
 {
-    // Not a real link. Nothing in these tests writes a line at the levels QikLog sends, so nothing is sent.
+    // Not a real link. ApiDriver turns every QikLog level to None, so nothing is sent to it.
     private const string _testLink = "https://qiklog.com/l/examplelink";
 
     private readonly ApiDriver _api = new();
@@ -55,6 +58,61 @@ public sealed class LiveLogsTests : IDisposable
         _api.QikLogLink = "https://internal.example/l/examplelink";
 
         Assert.ThrowsAny<Exception>(() => _api.Client);
+    }
+
+    [Fact]
+    public async Task The_web_app_gets_the_link_while_live_logs_are_on()
+    {
+        _api.QikLogLink = _testLink;
+
+        var response = await _api.Client.GetAsync("/live-logs", Token);
+        var body = await response.Content.ReadFromJsonAsync<LiveLogLink>(Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(_testLink, body?.Link);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+    }
+
+    [Fact]
+    public async Task The_link_endpoint_is_not_found_while_live_logs_are_off()
+    {
+        var response = await _api.Client.GetAsync("/live-logs", Token);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+    }
+
+    [Fact]
+    public void Startup_says_live_logs_are_on_without_logging_the_link()
+    {
+        _api.QikLogLink = _testLink;
+        _ = _api.Client;
+
+        Assert.Contains("QikLog live logs are on", _api.Logs.Lines);
+        Assert.DoesNotContain(_api.Logs.Lines, line => line.Contains("qiklog.com/l/", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void Startup_says_live_logs_are_off()
+    {
+        _ = _api.Client;
+
+        Assert.Contains("QikLog live logs are off", _api.Logs.Lines);
+    }
+
+    [Fact]
+    public void Production_keeps_SQL_out_of_the_link_and_development_does_not()
+    {
+        const string sqlLevel = "Logging:QikLog:LogLevel:Microsoft.EntityFrameworkCore.Database.Command";
+        _ = _api.Client;
+        var root = _api.Services.GetRequiredService<IHostEnvironment>().ContentRootPath;
+
+        var development = new ConfigurationBuilder().SetBasePath(root).AddJsonFile("appsettings.json").Build();
+        var production = new ConfigurationBuilder().SetBasePath(root)
+            .AddJsonFile("appsettings.json").AddJsonFile("appsettings.Production.json").Build();
+
+        Assert.Equal("Information", development[sqlLevel]);
+        Assert.Equal("Warning", production[sqlLevel]);
     }
 
     private static bool IsQikLog(ILoggerProvider provider) =>
