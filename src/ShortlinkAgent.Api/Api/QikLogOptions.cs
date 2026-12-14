@@ -22,12 +22,12 @@ public sealed partial class QikLogOptions
     /// <summary>True for a QikLog log link and nothing else, so a mistyped setting cannot send lines to another host.</summary>
     public static bool IsLogLink(string? value) => value is not null && LogLink().IsMatch(value);
 
-    /// <summary>True for an ID the browser may send: 1 to 64 letters, digits, dots, dashes, underscores or colons.</summary>
+    /// <summary>True for an ID QikLog accepts: 1 to 64 letters, digits, dots, dashes or underscores.</summary>
     public static bool IsCorrelationId(string value) => CorrelationId().IsMatch(value);
 
     [GeneratedRegex("^https://qiklog\\.com/l/[A-Za-z0-9]+\\z")]
     private static partial Regex LogLink();
 
-    [GeneratedRegex("^[A-Za-z0-9._:-]{1,64}\\z")]
+    [GeneratedRegex("^[A-Za-z0-9._-]{1,64}\\z")]
     private static partial Regex CorrelationId();
 }

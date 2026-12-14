@@ -25,6 +25,7 @@ public sealed class QikLogOptionsTests
     [InlineData("")]
     [InlineData("has space")]
     [InlineData("line\nbreak")]
+    [InlineData("trace:123")]
     [InlineData("0123456789012345678901234567890123456789012345678901234567890123456789")]
     public void Odd_correlation_ids_are_dropped(string id) => Assert.False(QikLogOptions.IsCorrelationId(id));
 }

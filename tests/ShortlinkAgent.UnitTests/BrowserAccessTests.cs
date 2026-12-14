@@ -26,4 +26,11 @@ public sealed class BrowserAccessTests
         Assert.DoesNotContain(QikLogOptions.CorrelationHeader, BrowserAccess.AllowedHeaders(new QikLogOptions()));
         Assert.Contains(QikLogOptions.CorrelationHeader, BrowserAccess.AllowedHeaders(new QikLogOptions { Link = "https://qiklog.com/l/examplelink" }));
     }
+
+    [Fact]
+    public void The_correlation_id_header_is_exposed_only_while_live_logs_are_on()
+    {
+        Assert.DoesNotContain(QikLogOptions.CorrelationHeader, BrowserAccess.ExposedHeaders(new QikLogOptions()));
+        Assert.Contains(QikLogOptions.CorrelationHeader, BrowserAccess.ExposedHeaders(new QikLogOptions { Link = "https://qiklog.com/l/examplelink" }));
+    }
 }

@@ -94,9 +94,19 @@ The settings in `Logging:QikLog` choose what goes to the link without changing t
 lines in the background: if QikLog cannot be reached, the API carries on and the lines are dropped. The web
 app waits at most two seconds in all for the link and the QikLog script, then starts without them.
 
-The correlation ID comes from the browser, so anyone can send any value. It is only used to find lines,
-never to decide anything. The API keeps only IDs of up to 64 letters, digits, dots, dashes, underscores and
-colons, and accepts the header from the web app only while a link is set.
+Every request gets a correlation ID while live logs are on, so its lines fold into one card in QikLog's live tail.
+The API takes the first of these that is a valid ID (1 to 64 letters, digits, dots, dashes or underscores):
+
+1. The browser's `x-correlation-id` header, so the browser's line and the API's lines share a card.
+2. The `qiklog-correlation` session cookie, so a visitor's direct requests (such as opening a short link) stay
+   together.
+3. A new one: the request's trace ID, or a new GUID. The API stores it in the `qiklog-correlation` cookie
+   (HttpOnly, Secure, SameSite=Lax, gone when the browser closes).
+
+The API returns the ID in the `x-correlation-id` response header, so a caller such as an agent or `curl` can
+look its request up with `<link>/raw?correlation=<id>`. The ID comes from the caller, so anyone can send any
+value. It is only used to find lines, never to decide anything. The API accepts and exposes the header to the
+web app, and sets the cookie, only while a link is set.
 
 The API refuses to start if `QikLog:Link` is set to anything other than a `https://qiklog.com/l/...` link, so a
 mistyped setting cannot send lines somewhere else.

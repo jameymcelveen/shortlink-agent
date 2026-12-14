@@ -23,6 +23,10 @@ stops sending for the rest of the process.
   `https://www.qiklog.com` to `script-src`, and `https://api.qiklog.com` and `wss://api.qiklog.com` to
   `connect-src`. The embed script loads only when the panel shows.
 - The API allows the `x-correlation-id` header from the browser only while a link is set.
+- Every request gets a correlation ID while a link is set: the browser's header if valid, else the
+  `qiklog-correlation` session cookie, else the trace ID or a new GUID, which is then stored in that cookie. The
+  API returns it in the `x-correlation-id` response header. IDs are letters, digits, `.`, `_` and `-` only,
+  because QikLog drops anything else.
 - In Production, EF Core SQL commands go to the link only at Warning (`appsettings.Production.json`), so SQL
   does not fill the 500 lines. `Logging__QikLog__LogLevel__Microsoft.EntityFrameworkCore.Database.Command=Information`
   on the Container App turns SQL back on. Development is unchanged.
