@@ -24,7 +24,7 @@ public static class BrowserAccess
                 .WithOrigins([.. links.Value.WebOrigins])
                 .WithMethods(HttpMethods.Get, HttpMethods.Post)
                 .WithHeaders(AllowedHeaders(qikLog.Value))
-                .WithExposedHeaders("Retry-After", X402Headers.PaymentRequired, X402Headers.PaymentResponse)));
+                .WithExposedHeaders(ExposedHeaders(qikLog.Value))));
         return services;
     }
 
@@ -32,6 +32,11 @@ public static class BrowserAccess
     public static string[] AllowedHeaders(QikLogOptions qikLog) => qikLog.IsOn
         ? ["Content-Type", CreatorTokens.HeaderName, X402Headers.PaymentSignature, QikLogOptions.CorrelationHeader]
         : ["Content-Type", CreatorTokens.HeaderName, X402Headers.PaymentSignature];
+
+    /// <summary>The response headers the web app may read. The correlation ID is exposed only while live logs are on.</summary>
+    public static string[] ExposedHeaders(QikLogOptions qikLog) => qikLog.IsOn
+        ? ["Retry-After", X402Headers.PaymentRequired, X402Headers.PaymentResponse, QikLogOptions.CorrelationHeader]
+        : ["Retry-After", X402Headers.PaymentRequired, X402Headers.PaymentResponse];
 
     /// <summary>True for a scheme, host and optional port only, such as https://example.org or http://localhost:4200.</summary>
     public static bool IsOrigin(string value) =>

@@ -30,8 +30,9 @@ public static partial class LiveLogs
     }
 
     /// <summary>
-    /// When a link is set, puts the request's x-correlation-id in the log scope so every line it writes carries it.
-    /// The ID comes from the browser, so it is only for finding lines, never for deciding anything.
+    /// When a link is set, gives every request a correlation ID (see <see cref="CorrelationIds"/>), puts it in the log
+    /// scope so every line the request writes carries it, and returns it in the x-correlation-id response header.
+    /// The ID can come from the caller, so it is only for finding lines, never for deciding anything.
     /// </summary>
     public static WebApplication UseLiveLogs(this WebApplication app)
     {
@@ -45,12 +46,28 @@ public static partial class LiveLogs
 
         app.Use(async (context, next) =>
         {
-            var id = context.Request.Headers[QikLogOptions.CorrelationHeader].ToString();
-            if (!QikLogOptions.IsCorrelationId(id))
+            var (id, setCookie) = CorrelationIds.Choose(
+                context.Request.Headers[QikLogOptions.CorrelationHeader].ToString(),
+                context.Request.Cookies[CorrelationIds.CookieName],
+                CorrelationIds.NewId);
+
+            // Added as the response starts, so an error page that clears the headers still carries them.
+            context.Response.OnStarting(() =>
             {
-                await next(context);
-                return;
-            }
+                context.Response.Headers[QikLogOptions.CorrelationHeader] = id;
+                if (setCookie)
+                {
+                    context.Response.Cookies.Append(CorrelationIds.CookieName, id, new CookieOptions
+                    {
+                        HttpOnly = true,
+                        Secure = true,
+                        SameSite = SameSiteMode.Lax,
+                        IsEssential = false,
+                    });
+                }
+
+                return Task.CompletedTask;
+            });
 
             using (app.Logger.BeginScope(new Dictionary<string, object> { ["CorrelationId"] = id }))
             {

@@ -115,6 +115,78 @@ public sealed class LiveLogsTests : IDisposable
         Assert.Equal("Warning", production[sqlLevel]);
     }
 
+    [Fact]
+    public async Task A_request_without_an_id_gets_one_in_scope_and_in_the_response()
+    {
+        _api.QikLogLink = _testLink;
+
+        var response = await _api.Client.PostAsJsonAsync("/links", new { url = "https://example.com/" }, Token);
+
+        var id = Assert.Single(response.Headers.GetValues(QikLogOptions.CorrelationHeader));
+        Assert.True(QikLogOptions.IsCorrelationId(id));
+        Assert.Equal(id, CreatedLinkLine().CorrelationId);
+        Assert.Contains(response.Headers.GetValues("Set-Cookie"), cookie => cookie.StartsWith($"{CorrelationIds.CookieName}={id}", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_valid_browser_id_is_kept()
+    {
+        _api.QikLogLink = _testLink;
+
+        var response = await PostWithIdAsync("01M9SQ9D3R89FH4VKC5N7X72T9");
+
+        Assert.Equal("01M9SQ9D3R89FH4VKC5N7X72T9", Assert.Single(response.Headers.GetValues(QikLogOptions.CorrelationHeader)));
+        Assert.Equal("01M9SQ9D3R89FH4VKC5N7X72T9", CreatedLinkLine().CorrelationId);
+    }
+
+    [Fact]
+    public async Task An_id_with_a_colon_is_replaced()
+    {
+        _api.QikLogLink = _testLink;
+
+        var response = await PostWithIdAsync("trace:123");
+
+        var id = Assert.Single(response.Headers.GetValues(QikLogOptions.CorrelationHeader));
+        Assert.NotEqual("trace:123", id);
+        Assert.True(QikLogOptions.IsCorrelationId(id));
+        Assert.Equal(id, CreatedLinkLine().CorrelationId);
+    }
+
+    [Fact]
+    public async Task The_session_cookie_keeps_a_visitors_requests_together()
+    {
+        _api.QikLogLink = _testLink;
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/health");
+        request.Headers.Add("Cookie", $"{CorrelationIds.CookieName}=session-id-1");
+
+        var response = await _api.Client.SendAsync(request, Token);
+
+        Assert.Equal("session-id-1", Assert.Single(response.Headers.GetValues(QikLogOptions.CorrelationHeader)));
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
+
+    [Fact]
+    public async Task Without_a_link_no_id_header_or_cookie_is_added()
+    {
+        var response = await _api.Client.GetAsync("/health", Token);
+
+        Assert.False(response.Headers.Contains(QikLogOptions.CorrelationHeader));
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
+
+    private async Task<HttpResponseMessage> PostWithIdAsync(string id)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/links")
+        {
+            Content = JsonContent.Create(new { url = "https://example.com/" }),
+        };
+        request.Headers.TryAddWithoutValidation(QikLogOptions.CorrelationHeader, id);
+        return await _api.Client.SendAsync(request, Token);
+    }
+
+    private CapturedLine CreatedLinkLine() =>
+        Assert.Single(_api.Logs.Entries, entry => entry.Message.StartsWith("Created link", StringComparison.Ordinal));
+
     private static bool IsQikLog(ILoggerProvider provider) =>
         provider.GetType().Namespace?.StartsWith("QikLog", StringComparison.Ordinal) == true;
 
