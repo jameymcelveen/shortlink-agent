@@ -1,7 +1,7 @@
 # shortlink-agent
 
 [![CI](https://github.com/jameymcelveen/shortlink-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jameymcelveen/shortlink-agent/actions/workflows/ci.yml)
-[![Deploy](https://github.com/jameymcelveen/shortlink-agent/actions/workflows/deploy.yml/badge.svg?event=push)](https://github.com/jameymcelveen/shortlink-agent/actions/workflows/deploy.yml)
+[![Deploy](https://github.com/jameymcelveen/shortlink-agent/actions/workflows/deploy.yml/badge.svg)](https://github.com/jameymcelveen/shortlink-agent/actions/workflows/deploy.yml)
 [![warnings as errors](https://img.shields.io/badge/warnings-as_errors-2ea44f)](Directory.Build.props)
 [![built with Claude Code](https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white)](CLAUDE.md)
 
@@ -46,7 +46,7 @@ Clone the repo, run `zx doctor`, then `docker compose up --build`. [Run it](#run
 - **An MCP server.** [src/ShortlinkAgent.Mcp](src/ShortlinkAgent.Mcp) gives any MCP client, such as Claude Code or Claude Desktop, four tools over stdio: shorten a link, read it, count its clicks and show the review agent's run. It is built on the official C# MCP SDK and calls the public API, so every call meets the same guards and limits. It has no approve or reject tool, so a pending link waits for a person.
 - **Chrome extension.** `apps/chrome-extension` shortens the page you are on from the toolbar. It sends the address to the review agent, copies a live link to your clipboard, and puts a risky one in front of you with Approve and Reject buttons, so nothing risky reaches the clipboard without your yes. See [its README](apps/chrome-extension/README.md) to load it unpacked.
 - **Evals.** Ten labeled cases, including two prompt-injection pages, run by a separate command that prints a pass rate.
-- **The web app.** Home, Overview, API explorer (every endpoint read from the live OpenAPI document, with a form, the real response and the matching curl command), Agent trace (send a link to the agent, replay its run step by step, approve or reject it), Security demos (try the SSRF guard, a rate limit burst, a prompt-injection page and the human gate against the live API), Evals (what an eval is, the ten cases, the latest committed run and the agent's daily budget) the Architecture metro map and the presentation (Present slides: 15 slides with arrow keys, presenter notes and print to PDF) are built; the other tabs say what they will show and arrive in later slices.
+- **The web app.** Home, Overview, API explorer (every endpoint read from the live OpenAPI document, with a form, the real response and the matching curl command), Agent trace (send a link to the agent, replay its run step by step, approve or reject it), Security demos (try the SSRF guard, a rate limit burst, a prompt-injection page and the human gate against the live API), Evals (what an eval is, the ten cases, the agent's daily budget, and the latest eval run once one is committed), the Architecture metro map, How it's built (Inception, Dev workflow, Claude Code, and Practices and CI) and the presentation (Present slides: 16 slides with arrow keys, presenter notes and print to PDF).
 
 Not yet: eval history and charts, a live stream of runs, telemetry to Application Insights, and Open Graph cards for live links. The plan for each is in [tasks/BACKLOG.md](tasks/BACKLOG.md).
 
@@ -89,7 +89,7 @@ flowchart LR
 
 </details>
 
-In Azure the API runs on Container Apps and uses its managed identity for Azure OpenAI, Key Vault and the container registry, so it holds no keys. The web app is on Static Web Apps. The setup puts Cloudflare in front of `lnk.jamey.co`. The setup is in [docs/deploy/azure-setup.md](docs/deploy/azure-setup.md).
+In Azure the API runs on Container Apps and uses its managed identity for Azure OpenAI, Key Vault and the container registry, so none of those needs a stored key. SQL Server and Cosmos DB still use connection strings, which are kept in Key Vault. The web app is on Static Web Apps. The setup puts Cloudflare in front of `lnk.jamey.co`. The setup is in [docs/deploy/azure-setup.md](docs/deploy/azure-setup.md).
 
 ## How a review works
 
