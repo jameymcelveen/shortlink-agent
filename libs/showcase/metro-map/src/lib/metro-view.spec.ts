@@ -44,3 +44,40 @@ describe('buildView', () => {
     expect(two.lines.map((l) => l.id)).toEqual(['a', 'b']);
   });
 });
+
+describe('buildView with a blocked line', () => {
+  const blockedMap: MetroMap = {
+    ...map,
+    lines: [
+      map.lines[0],
+      {
+        id: 'x',
+        name: 'Attack line',
+        color: '#e5484d',
+        route: ['s1', 's2'],
+        blocked: true,
+        motion: { sparksPerLine: [6, 6], speed: [300, 300] },
+      },
+    ],
+  };
+  const view = buildView(blockedMap, 'mm-2', () => 0.5);
+  const attack = view.lines[1];
+
+  it('ends the line short of its last station, at a block marker', () => {
+    // s1 is at 30,30 and s2 at 210,30; the line stops 1.1 cells (66 px) short.
+    expect(attack.d).toBe('M30,30 L144,30');
+    expect(attack.block).toEqual({ x: 144, y: 30, angle: 0 });
+    expect(view.lines[0].block).toBeUndefined();
+  });
+
+  it('does not count the blocked station as a stop', () => {
+    expect(attack.stops.map((s) => s.station)).toEqual(['s1']);
+  });
+
+  it('lets a line set its own lights and speed', () => {
+    expect(attack.sparks).toHaveLength(6);
+    // 114 px at 300 px per second.
+    expect(attack.sparks[0].dur).toBeCloseTo(0.38, 5);
+    expect(view.lines[0].sparks).toHaveLength(2);
+  });
+});

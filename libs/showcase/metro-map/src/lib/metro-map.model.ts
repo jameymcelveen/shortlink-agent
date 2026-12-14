@@ -43,6 +43,14 @@ export interface MetroLine {
   /** A hex color such as #2f7bf6. */
   readonly color: string;
   readonly route: readonly MetroRoutePoint[];
+  /**
+   * A blocked line stops short of its last station and ends at a block
+   * marker, such as an attack that never gets past the API. Its lights
+   * run to the marker and start over.
+   */
+  readonly blocked?: boolean;
+  /** Lights and speed for this line alone. Falls back to the map's motion. */
+  readonly motion?: MetroMotion;
 }
 
 export interface MetroStation {

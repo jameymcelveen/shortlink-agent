@@ -151,7 +151,12 @@ export class MetroMapComponent {
 
   protected stopNames(line: LineView): string {
     const labels = new Map(this.map().stations.map((s) => [s.id, s.label]));
-    return line.stops.map((s) => labels.get(s.station) ?? s.station).join(', ');
+    const names = line.stops.map((s) => labels.get(s.station) ?? s.station);
+    const target = line.line.route[line.line.route.length - 1];
+    if (line.block && typeof target === 'string') {
+      names.push(`stopped before ${labels.get(target) ?? target}`);
+    }
+    return names.join(', ');
   }
 
   /** Fits the plane to the stage, then places icons, bursts and labels. */

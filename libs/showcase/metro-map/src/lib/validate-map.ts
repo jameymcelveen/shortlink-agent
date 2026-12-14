@@ -24,6 +24,9 @@ export function validateMap(map: MetroMap): string[] {
     if (line.route.length < 2) {
       errors.push(`Line "${line.id}" needs at least two route points.`);
     }
+    if (line.blocked && typeof line.route[line.route.length - 1] !== 'string') {
+      errors.push(`Blocked line "${line.id}" must end at a station.`);
+    }
     for (const point of line.route) {
       if (typeof point === 'string') {
         reached.add(point);

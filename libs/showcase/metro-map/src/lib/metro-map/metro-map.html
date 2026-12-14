@@ -81,6 +81,22 @@
             }
           }
         </g>
+        @for (l of v.lines; track l.pathId) {
+          @if (l.block; as b) {
+            <g
+              class="mm-block"
+              [attr.transform]="'translate(' + b.x + ' ' + b.y + ') rotate(' + b.angle + ')'"
+              [style.--bc]="l.line.color"
+            >
+              <circle class="mm-block-wave" r="17">
+                <animate attributeName="r" values="17;38" dur="0.9s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values=".9;0" dur="0.9s" repeatCount="indefinite" />
+              </circle>
+              <circle class="mm-block-sign" r="17" />
+              <rect class="mm-block-bar" x="-3.5" y="-10" width="7" height="20" rx="2" />
+            </g>
+          }
+        }
       </svg>
       @for (s of v.stations; track s.id) {
         <div

@@ -119,4 +119,20 @@ describe('MetroMapComponent', () => {
     await fixture.whenStable();
     expect(element.querySelector('.mm-stage')?.classList).not.toContain('mm-night');
   });
+
+  it('ends a blocked line at a block marker and says so for screen readers', async () => {
+    fixture.componentRef.setInput('map', {
+      ...map,
+      lines: [
+        ...map.lines,
+        { id: 'atk', name: 'Attack line', color: '#e5484d', route: ['sql', { x: 3, y: 5 }, 'api'], blocked: true },
+      ],
+    });
+    await fixture.whenStable();
+    expect(element.querySelectorAll('.mm-block')).toHaveLength(1);
+    const items = [...element.querySelectorAll('[aria-label="Stations by line"] li')].map(
+      (li) => li.textContent?.trim(),
+    );
+    expect(items[2]).toBe('Attack line: SQL Server, stopped before API');
+  });
 });

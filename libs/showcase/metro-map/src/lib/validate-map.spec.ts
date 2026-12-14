@@ -64,6 +64,17 @@ describe('validateMap', () => {
     expect(errors).toContain('Line "a" color "blue" is not a #rrggbb hex.');
     expect(errors).toContain('No line stops at station "s4".');
   });
+
+  it('reports a blocked line that does not end at a station', () => {
+    const map: MetroMap = {
+      ...good,
+      lines: [
+        ...good.lines,
+        { id: 'x', name: 'X', color: '#e5484d', route: ['s1', { x: 2, y: 3 }], blocked: true },
+      ],
+    };
+    expect(validateMap(map)).toEqual(['Blocked line "x" must end at a station.']);
+  });
 });
 
 describe('toMetroMap', () => {

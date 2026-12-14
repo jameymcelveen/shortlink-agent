@@ -30,5 +30,6 @@ export const ISO_ICON_ANCHORS: Readonly<Record<string, IconAnchor>> = {
   'programming-46': { cx: 0.402, cy: 0.655, bbox: { l: 0, r: 0.805, t: 0.1075, b: 0.8875 } },
   'tech-50': { cx: 0.4, cy: 0.723, bbox: { l: 0.05, r: 0.75, t: 0, b: 0.925 } },
   'ml-document-search': { cx: 0.381, cy: 0.784, bbox: { l: 0.0675, r: 0.695, t: 0.0075, b: 0.965 } },
+  'programming-19': { cx: 0.484, cy: 0.642, bbox: { l: 0, r: 0.969, t: 0, b: 0.922 } },
   'tech-29': { cx: 0.431, cy: 0.646, bbox: { l: 0, r: 0.8625, t: 0.0525, b: 0.895 } },
 };

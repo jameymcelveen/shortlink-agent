@@ -11,6 +11,11 @@
 .mm-night .mm-route{stroke-width:7}
 .mm-night .mm-casing{display:none}
 .mm-sparks{mix-blend-mode:plus-lighter}
+.mm-block-sign{fill:var(--bc);stroke:var(--top);stroke-width:3}
+.mm-block-bar{fill:var(--top)}
+.mm-block-wave{fill:none;stroke:var(--bc);stroke-width:3}
+.mm-night .mm-block-sign{stroke:#fff;filter:drop-shadow(0 0 6px var(--bc))}
+.mm-night .mm-block-bar{fill:#fff}
 .mm-tile{position:absolute;transform-style:preserve-3d}
 .mm-tile i{position:absolute;display:block}
 .mm-t,.mm-pt{inset:0;background:var(--top);border:2px solid var(--c);border-radius:4px}

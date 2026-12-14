@@ -48,7 +48,7 @@ Not yet: eval history and charts, a live stream of runs, telemetry to Applicatio
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-it-fits-dark.png">
-  <img src="docs/images/how-it-fits-light.png" width="880" alt="Isometric metro map of the system. A visitor and the SKY UX web app reach the ShortLink API. The URL guard checks each link before SQL Server stores it, and clicks go to Cosmos DB. The review agent talks to Azure OpenAI and reads the page through the page fetcher. Its answer sends the link live or holds it at the human gate, where the creator approves or rejects it.">
+  <img src="docs/images/how-it-fits-light.png" width="880" alt="Isometric metro map of the system. A visitor and the SKY UX web app reach the ShortLink API. The URL guard checks each link before SQL Server stores it, and clicks go to Cosmos DB. The review agent talks to Azure OpenAI and reads the page through the page fetcher. Its answer sends the link live or holds it at the human gate, where the creator approves or rejects it. An attacker's red line ends at a no-entry sign before the API.">
 </picture>
 
 Each colored line is one path through the system:
@@ -59,6 +59,7 @@ Each colored line is one path through the system:
 - **Fetch line (teal):** the agent's one tool, `fetch_page_summary`, reads the page through the page fetcher, public addresses only.
 - **Allow line (green):** an `allow` answer sends the link live.
 - **Human line (purple):** `review` or `block` holds the link as pending until its creator approves or rejects it. Links, approvals and agent runs are stored in SQL Server.
+- **Blocked (red):** an attacker floods the API and stops at its edge, held back by per-address rate limits and a US-only rule at Cloudflare. The line ends at a no-entry sign.
 
 The same map runs live, with moving lights, on the site's Overview page. Its data is [how-it-fits.map.json](apps/web/src/app/pages/overview/how-it-fits.map.json).
 
@@ -79,6 +80,7 @@ flowchart LR
     fetch -->|public addresses only| internet((The page))
     agent -->|allow| live[Link goes live]
     agent -->|review or block| gate[Pending: creator approves or rejects]
+    attacker([Attacker]) -.->|flood, stopped by rate limits and US-only rule| api
 ```
 
 </details>
