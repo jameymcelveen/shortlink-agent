@@ -5,6 +5,7 @@ using ShortlinkAgent.Links;
 using ShortlinkAgent.Payments;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddLiveLogs();
 
 builder.Services.AddOptions<ShortLinkOptions>()
     .BindConfiguration(ShortLinkOptions.SectionName)
@@ -35,6 +36,8 @@ builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadReq
 
 var app = builder.Build();
 
+// First, so every line a request writes carries its correlation ID. Does nothing unless QikLog:Link is set.
+app.UseLiveLogs();
 app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();

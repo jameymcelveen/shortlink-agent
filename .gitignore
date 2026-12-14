@@ -30,3 +30,6 @@ apps/web/public/**/*.svg
 
 # Personal Claude settings
 CLAUDE.local.md
+
+# QikLog live log link for local debugging (anyone with the link can read it)
+apps/web/qiklog.local.json

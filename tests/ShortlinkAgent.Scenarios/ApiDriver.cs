@@ -30,6 +30,9 @@ public sealed class ApiDriver : IDisposable
     /// <summary>Agent reviews one address may ask for in a minute.</summary>
     public int ReviewsPerMinute { get; set; } = 1000;
 
+    /// <summary>A QikLog log link, to run the API with live logs on. Null leaves them off, as in Azure.</summary>
+    public string? QikLogLink { get; set; }
+
     public InMemoryLinkStore Links { get; } = new();
 
     public ScriptedChatModel Model { get; } = new();
@@ -57,6 +60,7 @@ public sealed class ApiDriver : IDisposable
             host.UseSetting("ShortLinks:WebOrigins:0", WebOrigin);
             host.UseSetting("ShortLinks:ClientAddressHeader", ClientAddressHeader);
             host.UseSetting("ShortLinks:RequestsPerMinute", RequestsPerMinute.ToString(CultureInfo.InvariantCulture));
+            host.UseSetting("QikLog:Link", QikLogLink);
             host.UseSetting("AzureOpenAI:Endpoint", "https://model.example/");
             host.UseSetting("AzureOpenAI:ReviewsPerMinute", ReviewsPerMinute.ToString(CultureInfo.InvariantCulture));
             host.ConfigureTestServices(services =>

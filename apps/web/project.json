@@ -72,10 +72,34 @@
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true,
+          "assets": [
+            {
+              "glob": "**/*",
+              "input": "apps/web/public"
+            },
+            {
+              "glob": "cases.json",
+              "input": "evals",
+              "output": "eval-data"
+            },
+            {
+              "glob": "*.json",
+              "input": "evals/results",
+              "output": "eval-data/results"
+            },
+            {
+              "glob": "qiklog.local.json",
+              "input": "apps/web"
+            }
+          ],
           "fileReplacements": [
             {
               "replace": "apps/web/src/environments/environment.ts",
               "with": "apps/web/src/environments/environment.development.ts"
+            },
+            {
+              "replace": "apps/web/src/start-live-logs.ts",
+              "with": "apps/web/src/start-live-logs.development.ts"
             }
           ]
         }

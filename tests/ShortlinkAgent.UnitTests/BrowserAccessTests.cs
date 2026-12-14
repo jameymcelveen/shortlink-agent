@@ -19,4 +19,11 @@ public sealed class BrowserAccessTests
     [InlineData("ftp://agents-for-good.jamey.co")]
     [InlineData("agents-for-good.jamey.co")]
     public void Anything_else_is_refused(string origin) => Assert.False(BrowserAccess.IsOrigin(origin));
+
+    [Fact]
+    public void The_correlation_id_header_is_allowed_only_while_live_logs_are_on()
+    {
+        Assert.DoesNotContain(QikLogOptions.CorrelationHeader, BrowserAccess.AllowedHeaders(new QikLogOptions()));
+        Assert.Contains(QikLogOptions.CorrelationHeader, BrowserAccess.AllowedHeaders(new QikLogOptions { Link = "https://qiklog.com/l/examplelink" }));
+    }
 }

@@ -20,13 +20,18 @@ public static class BrowserAccess
             .ValidateOnStart();
         services.AddCors();
         services.AddOptions<CorsOptions>()
-            .Configure<IOptions<ShortLinkOptions>>((cors, links) => cors.AddDefaultPolicy(policy => policy
+            .Configure<IOptions<ShortLinkOptions>, IOptions<QikLogOptions>>((cors, links, qikLog) => cors.AddDefaultPolicy(policy => policy
                 .WithOrigins([.. links.Value.WebOrigins])
                 .WithMethods(HttpMethods.Get, HttpMethods.Post)
-                .WithHeaders("Content-Type", CreatorTokens.HeaderName, X402Headers.PaymentSignature)
+                .WithHeaders(AllowedHeaders(qikLog.Value))
                 .WithExposedHeaders("Retry-After", X402Headers.PaymentRequired, X402Headers.PaymentResponse)));
         return services;
     }
+
+    /// <summary>The request headers the web app sends. The correlation ID is allowed only while live logs are on.</summary>
+    public static string[] AllowedHeaders(QikLogOptions qikLog) => qikLog.IsOn
+        ? ["Content-Type", CreatorTokens.HeaderName, X402Headers.PaymentSignature, QikLogOptions.CorrelationHeader]
+        : ["Content-Type", CreatorTokens.HeaderName, X402Headers.PaymentSignature];
 
     /// <summary>True for a scheme, host and optional port only, such as https://example.org or http://localhost:4200.</summary>
     public static bool IsOrigin(string value) =>
