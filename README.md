@@ -232,6 +232,8 @@ It calls https://lnk.jamey.co unless `SHORTLINK_API_URL` says otherwise; use `ht
 
 `make` lists the common tasks: `make check` runs what CI runs, `make up` and `make web` run it locally, `make evals` runs the evals, and `make release VERSION=vX.Y.Z` tags main by hand (merges to main release on their own).
 
+To follow one request from the browser to the SQL while debugging, turn on QikLog live logs. They are off unless you give them a link, and never run on the public site. See [LIVE-LOGS.md](docs/process/LIVE-LOGS.md).
+
 After cloning, run `git config core.hooksPath .githooks` once to turn on the git hooks that protect main.
 
 ## How I built this with Claude Code
