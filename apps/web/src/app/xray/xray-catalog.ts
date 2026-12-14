@@ -127,6 +127,14 @@ export const SKY_ENTRIES: readonly XrayEntry[] = [
     color: '#46a758',
   },
   {
+    id: 'tabs',
+    name: 'Tabs',
+    selector: 'sky-tabset',
+    packageName: '@skyux/tabs',
+    docsUrl: `${DOCS}tabs`,
+    color: '#ffc53d',
+  },
+  {
     id: 'vertical-tabs',
     name: 'Vertical tabs',
     selector: 'sky-vertical-tabset',

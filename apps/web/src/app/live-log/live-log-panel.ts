@@ -5,7 +5,6 @@ import {
   DOCUMENT,
   inject,
 } from '@angular/core';
-import { SkyBoxModule } from '@skyux/layout';
 import { ColorModeService } from '../shell/color-mode';
 import { LIVE_LOG_LINK } from './live-log-link';
 
@@ -15,42 +14,32 @@ export const QIKLOG_EMBED_SCRIPT =
 
 /**
  * Live log: the site's QikLog link streamed into the page with QikLog's own
- * embed component. Shown only while live logs are on. The embed script is
+ * embed component. Renders nothing while live logs are off. The embed script is
  * loaded the first time the panel appears.
  */
 @Component({
   selector: 'sla-live-log-panel',
-  imports: [SkyBoxModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (link) {
-      <sky-box headingLevel="2" headingText="Live log" class="sla-live-log">
-        <sky-box-content>
-          <p>
-            Every API call this page makes, and what the API logs for it,
-            streamed from QikLog as it happens. Lines from one request share a
-            correlation ID. Anyone with this link can read these lines, so
-            nothing secret is logged.
-          </p>
-          <qiklog-tail
-            [attr.link]="link"
-            label="shortlink-agent"
-            [attr.theme]="colorMode.mode()"
-          ></qiklog-tail>
-        </sky-box-content>
-      </sky-box>
+      <p>
+        Every API call this site makes, and what the API logs for it, streamed
+        from QikLog as it happens. Lines from one request share a correlation
+        ID. Anyone with this link can read these lines, so nothing secret is
+        logged.
+      </p>
+      <qiklog-tail
+        [attr.link]="link"
+        label="shortlink-agent"
+        [attr.theme]="colorMode.mode()"
+      ></qiklog-tail>
     }
   `,
   styles: `
-    .sla-live-log {
-      display: block;
-      margin-top: var(--sky-space-gap-section-l, 24px);
-    }
-
     qiklog-tail {
       display: block;
-      height: 24rem;
+      height: 30rem;
       --qiklog-radius: var(--sky-border-radius-s, 6px);
     }
   `,

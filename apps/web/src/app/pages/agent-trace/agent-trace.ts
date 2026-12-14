@@ -19,6 +19,7 @@ import {
   SkyWaitModule,
 } from '@skyux/indicators';
 import { SkyBoxModule, SkyDescriptionListModule } from '@skyux/layout';
+import { SkyTabsModule } from '@skyux/tabs';
 import { firstValueFrom } from 'rxjs';
 import { CreatedLinks } from '../../api/created-links';
 import { CodeLines } from '../../code/code-lines';
@@ -31,6 +32,7 @@ import {
 } from '../../api/link-api';
 import { problemMessage } from '../../api/problem-message';
 import { IsoArt } from '../iso-art/iso-art';
+import { LIVE_LOG_LINK } from '../../live-log/live-log-link';
 import { LiveLogPanel } from '../../live-log/live-log-panel';
 
 /** How a SKY status indicator or label should look for a state. */
@@ -83,6 +85,7 @@ const FLAG_TEXT: Readonly<Record<string, string>> = {
     SkyInputBoxModule,
     SkyLabelModule,
     SkyStatusIndicatorModule,
+    SkyTabsModule,
     SkyWaitModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,6 +95,9 @@ const FLAG_TEXT: Readonly<Record<string, string>> = {
 export class AgentTrace {
   readonly #api = inject(LinkApi);
   readonly #created = inject(CreatedLinks);
+
+  /** The Live log tab shows only while live logs are on. */
+  protected readonly liveLogOn = !!inject(LIVE_LOG_LINK);
 
   protected readonly form = new FormGroup({
     url: new FormControl('', {

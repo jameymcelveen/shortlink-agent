@@ -50,165 +50,180 @@
   </sky-box-content>
 </sky-box>
 
-@if (reviewed().length === 0) {
-  <sky-box headingLevel="2" headingText="Runs" class="sla-trace-box">
-    <sky-box-content>
-      <p class="sla-trace-empty">
-        No runs yet. Review a link above and its run appears here, step by step.
-      </p>
-    </sky-box-content>
-  </sky-box>
-} @else {
-  <div class="sla-trace-split">
-    <sky-box headingLevel="2" headingText="Your runs" class="sla-trace-box">
-      <sky-box-content>
-        <ul class="sla-trace-runs">
-          @for (link of reviewed(); track link.code) {
-            <li>
-              <button
-                type="button"
-                class="sla-trace-run"
-                [class.sla-trace-run-selected]="link.code === selectedCode()"
-                [attr.aria-pressed]="link.code === selectedCode()"
-                (click)="select(link)"
-              >
-                <span class="sla-trace-run-code">{{ link.code }}</span>
-                @if (link.review; as review) {
-                  <sky-label [labelType]="verdictTone(review.verdict)">{{
-                    review.verdict
-                  }}</sky-label>
-                }
-              </button>
-            </li>
-          }
-        </ul>
-      </sky-box-content>
-    </sky-box>
-
-    <sky-box headingLevel="2" headingText="Replay" class="sla-trace-box">
-      <sky-box-content>
-        <sla-iso-art name="traceReplay" />
-        @if (selected(); as link) {
-          <p>
-            <a [href]="link.shortUrl" target="_blank" rel="noopener">{{
-              link.shortUrl
-            }}</a>
+<sky-tabset ariaLabel="Agent runs and live log" class="sla-trace-tabs">
+  <sky-tab tabHeading="Replay">
+    <div class="sla-trace-tab-body">
+    @if (reviewed().length === 0) {
+      <sky-box headingLevel="2" headingText="Runs" class="sla-trace-box">
+        <sky-box-content>
+          <p class="sla-trace-empty">
+            No runs yet. Review a link above and its run appears here, step by step.
           </p>
-          <sky-status-indicator
-            [descriptionType]="statusTone(link.status)"
-            [indicatorType]="statusTone(link.status)"
-          >
-            {{ statusText(link.status) }}
-          </sky-status-indicator>
-          @if (link.status === "pending" && link.creatorToken) {
-            <div class="sla-trace-gate">
-              <button
-                class="sky-btn sky-btn-primary"
-                type="button"
-                [disabled]="deciding()"
-                (click)="decide(link, true)"
-              >
-                Approve
-              </button>
-              <button
-                class="sky-btn sky-btn-default"
-                type="button"
-                [disabled]="deciding()"
-                (click)="decide(link, false)"
-              >
-                Reject
-              </button>
-            </div>
-          }
-          @if (runError(); as message) {
-            <div class="sla-action-status">
-              <sky-status-indicator
-                descriptionType="danger"
-                indicatorType="danger"
-              >
-                {{ message }}
-              </sky-status-indicator>
-            </div>
-          }
-          @if (run(); as review) {
-            <sky-description-list class="sla-trace-facts" mode="horizontal">
-              <sky-description-list-content>
-                <sky-description-list-term>Verdict</sky-description-list-term>
-                <sky-description-list-description>
-                  <sky-label [labelType]="verdictTone(review.verdict)">{{
-                    review.verdict
-                  }}</sky-label>
-                </sky-description-list-description>
-              </sky-description-list-content>
-              <sky-description-list-content>
-                <sky-description-list-term>Reason</sky-description-list-term>
-                <sky-description-list-description>
-                  {{ review.reason }}
-                </sky-description-list-description>
-              </sky-description-list-content>
-              <sky-description-list-content>
-                <sky-description-list-term>Prompt</sky-description-list-term>
-                <sky-description-list-description>
-                  {{ review.promptVersion }}
-                </sky-description-list-description>
-              </sky-description-list-content>
-              <sky-description-list-content>
-                <sky-description-list-term>Model</sky-description-list-term>
-                <sky-description-list-description>
-                  {{ review.model }}
-                </sky-description-list-description>
-              </sky-description-list-content>
-              <sky-description-list-content>
-                <sky-description-list-term>Time</sky-description-list-term>
-                <sky-description-list-description>
-                  {{ review.latencyMs }} ms
-                </sky-description-list-description>
-              </sky-description-list-content>
-              <sky-description-list-content>
-                <sky-description-list-term>Tokens</sky-description-list-term>
-                <sky-description-list-description>
-                  {{ review.inputTokens }} in, {{ review.outputTokens }} out
-                </sky-description-list-description>
-              </sky-description-list-content>
-            </sky-description-list>
-            @if (review.flags.length > 0) {
-              <sky-alert alertType="warning">
-                Guardrails stepped in:
-                @for (flag of review.flags; track flag) {
-                  {{ flagText(flag) }}
-                }
-              </sky-alert>
-            }
-            <h3 class="sla-trace-steps-heading">Steps</h3>
-            <ol class="sla-trace-steps">
-              @for (step of review.steps; track step.number) {
-                <li class="sla-trace-step" [attr.data-kind]="step.kind">
-                  <div class="sla-trace-step-head">
-                    <sky-label class="sla-trace-step-kind" labelType="info">{{
-                      step.kind
-                    }}</sky-label>
-                    <span class="sla-trace-step-title">{{ step.title }}</span>
-                    <span class="sla-trace-step-time"
-                      >{{ step.elapsedMs }} ms</span
-                    >
-                  </div>
-                  @if (step.detail) {
-                    <pre
-                      class="sla-trace-step-detail"
-                    ><code><sla-code-lines [text]="step.detail" /></code></pre>
-                  }
+        </sky-box-content>
+      </sky-box>
+    } @else {
+      <div class="sla-trace-split">
+        <sky-box headingLevel="2" headingText="Your runs" class="sla-trace-box">
+          <sky-box-content>
+            <ul class="sla-trace-runs">
+              @for (link of reviewed(); track link.code) {
+                <li>
+                  <button
+                    type="button"
+                    class="sla-trace-run"
+                    [class.sla-trace-run-selected]="link.code === selectedCode()"
+                    [attr.aria-pressed]="link.code === selectedCode()"
+                    (click)="select(link)"
+                  >
+                    <span class="sla-trace-run-code">{{ link.code }}</span>
+                    @if (link.review; as review) {
+                      <sky-label [labelType]="verdictTone(review.verdict)">{{
+                        review.verdict
+                      }}</sky-label>
+                    }
+                  </button>
                 </li>
               }
-            </ol>
-          } @else if (!runError()) {
-            <sky-wait [isWaiting]="true" ariaLabel="Loading the run" />
-          }
-        } @else {
-          <p class="sla-trace-empty">Pick a run to replay it.</p>
-        }
-      </sky-box-content>
-    </sky-box>
-  </div>
-}
+            </ul>
+          </sky-box-content>
+        </sky-box>
 
-<sla-live-log-panel />
+        <sky-box headingLevel="2" headingText="Replay" class="sla-trace-box">
+          <sky-box-content>
+            <sla-iso-art name="traceReplay" />
+            @if (selected(); as link) {
+              <p>
+                <a [href]="link.shortUrl" target="_blank" rel="noopener">{{
+                  link.shortUrl
+                }}</a>
+              </p>
+              <sky-status-indicator
+                [descriptionType]="statusTone(link.status)"
+                [indicatorType]="statusTone(link.status)"
+              >
+                {{ statusText(link.status) }}
+              </sky-status-indicator>
+              @if (link.status === "pending" && link.creatorToken) {
+                <div class="sla-trace-gate">
+                  <button
+                    class="sky-btn sky-btn-primary"
+                    type="button"
+                    [disabled]="deciding()"
+                    (click)="decide(link, true)"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    class="sky-btn sky-btn-default"
+                    type="button"
+                    [disabled]="deciding()"
+                    (click)="decide(link, false)"
+                  >
+                    Reject
+                  </button>
+                </div>
+              }
+              @if (runError(); as message) {
+                <div class="sla-action-status">
+                  <sky-status-indicator
+                    descriptionType="danger"
+                    indicatorType="danger"
+                  >
+                    {{ message }}
+                  </sky-status-indicator>
+                </div>
+              }
+              @if (run(); as review) {
+                <sky-description-list class="sla-trace-facts" mode="horizontal">
+                  <sky-description-list-content>
+                    <sky-description-list-term>Verdict</sky-description-list-term>
+                    <sky-description-list-description>
+                      <sky-label [labelType]="verdictTone(review.verdict)">{{
+                        review.verdict
+                      }}</sky-label>
+                    </sky-description-list-description>
+                  </sky-description-list-content>
+                  <sky-description-list-content>
+                    <sky-description-list-term>Reason</sky-description-list-term>
+                    <sky-description-list-description>
+                      {{ review.reason }}
+                    </sky-description-list-description>
+                  </sky-description-list-content>
+                  <sky-description-list-content>
+                    <sky-description-list-term>Prompt</sky-description-list-term>
+                    <sky-description-list-description>
+                      {{ review.promptVersion }}
+                    </sky-description-list-description>
+                  </sky-description-list-content>
+                  <sky-description-list-content>
+                    <sky-description-list-term>Model</sky-description-list-term>
+                    <sky-description-list-description>
+                      {{ review.model }}
+                    </sky-description-list-description>
+                  </sky-description-list-content>
+                  <sky-description-list-content>
+                    <sky-description-list-term>Time</sky-description-list-term>
+                    <sky-description-list-description>
+                      {{ review.latencyMs }} ms
+                    </sky-description-list-description>
+                  </sky-description-list-content>
+                  <sky-description-list-content>
+                    <sky-description-list-term>Tokens</sky-description-list-term>
+                    <sky-description-list-description>
+                      {{ review.inputTokens }} in, {{ review.outputTokens }} out
+                    </sky-description-list-description>
+                  </sky-description-list-content>
+                </sky-description-list>
+                @if (review.flags.length > 0) {
+                  <sky-alert alertType="warning">
+                    Guardrails stepped in:
+                    @for (flag of review.flags; track flag) {
+                      {{ flagText(flag) }}
+                    }
+                  </sky-alert>
+                }
+                <h3 class="sla-trace-steps-heading">Steps</h3>
+                <ol class="sla-trace-steps">
+                  @for (step of review.steps; track step.number) {
+                    <li class="sla-trace-step" [attr.data-kind]="step.kind">
+                      <div class="sla-trace-step-head">
+                        <sky-label class="sla-trace-step-kind" labelType="info">{{
+                          step.kind
+                        }}</sky-label>
+                        <span class="sla-trace-step-title">{{ step.title }}</span>
+                        <span class="sla-trace-step-time"
+                          >{{ step.elapsedMs }} ms</span
+                        >
+                      </div>
+                      @if (step.detail) {
+                        <pre
+                          class="sla-trace-step-detail"
+                        ><code><sla-code-lines [text]="step.detail" /></code></pre>
+                      }
+                    </li>
+                  }
+                </ol>
+              } @else if (!runError()) {
+                <sky-wait [isWaiting]="true" ariaLabel="Loading the run" />
+              }
+            } @else {
+              <p class="sla-trace-empty">Pick a run to replay it.</p>
+            }
+          </sky-box-content>
+        </sky-box>
+      </div>
+    }
+    </div>
+  </sky-tab>
+  @if (liveLogOn) {
+    <sky-tab tabHeading="Live log">
+      <div class="sla-trace-tab-body">
+        <sky-box headingLevel="2" headingText="Live log" class="sla-trace-box">
+          <sky-box-content>
+            <sla-live-log-panel />
+          </sky-box-content>
+        </sky-box>
+      </div>
+    </sky-tab>
+  }
+</sky-tabset>

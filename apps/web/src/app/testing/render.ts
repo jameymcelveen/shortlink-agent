@@ -4,7 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { Component } from '@angular/core';
+import { Component, Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   provideRouter,
@@ -41,7 +41,7 @@ export async function settle(
  * Renders the real app routes at a URL, with HTTP faked. Every test goes
  * through the router, the same way a visitor does.
  */
-export async function renderApp(url: string) {
+export async function renderApp(url: string, providers: Provider[] = []) {
   await TestBed.configureTestingModule({
     imports: [TestHost],
     providers: [
@@ -52,6 +52,7 @@ export async function renderApp(url: string) {
       provideInitialTheme('modern'),
       provideGuidedTour(),
       { provide: API_BASE_URL, useValue: TEST_API },
+      ...providers,
     ],
   }).compileComponents();
 
