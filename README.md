@@ -234,7 +234,7 @@ It calls https://lnk.jamey.co unless `SHORTLINK_API_URL` says otherwise; use `ht
 
 `make` lists the common tasks: `make check` runs what CI runs, `make up` and `make web` run it locally, `make evals` runs the evals, and `make release VERSION=vX.Y.Z` tags main by hand (merges to main release on their own).
 
-To follow one request from the browser to the SQL, turn on QikLog live logs, locally or on the deployed site. They are off unless a link is set; in Azure that is one setting, `QikLog__Link` on the API's Container App (`az containerapp update ... --set-env-vars QikLog__Link=...`, and `--remove-env-vars QikLog__Link` to turn it off). A link expires after 24 hours or 500 lines, and while it is on, anyone who opens the site can see the link in the page and read those lines. See [LIVE-LOGS.md](docs/process/LIVE-LOGS.md).
+To follow one request from the browser to the SQL, turn on QikLog live logs, locally or on the deployed site. They are off unless a link is set; in Azure that is one setting, `QikLog__Link` on the API's Container App (`az containerapp update ... --set-env-vars QikLog__Link=...`, and `--remove-env-vars QikLog__Link` to turn it off). A link expires after 24 hours or 500 lines, and while it is on, anyone who opens the site can see the link in the page and read those lines. The Agent trace page then shows a Live log panel that streams it. See [LIVE-LOGS.md](docs/process/LIVE-LOGS.md).
 
 After cloning, run `git config core.hooksPath .githooks` once to turn on the git hooks that protect main.
 
