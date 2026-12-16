@@ -2,9 +2,10 @@
 
 Date: 2026-12-13
 Status: accepted (I asked for it)
+Reviewed and approved: 2026-12-15
 
 ## Context
-Some pages were built when no new packages were allowed, so a few parts were drawn by hand to look like
+Some pages were built overnight with no new packages allowed, so a few parts were drawn by hand to look like
 SKY UX: the Claude Code step list copied the waterfall progress indicator, and several pages had their own
 badges, key and value lists and arrow glyphs. The Chrome extension popup copied SKY colors into its own CSS.
 I asked for the real components wherever SKY UX has one, and said official `@skyux/*` packages are fine.
