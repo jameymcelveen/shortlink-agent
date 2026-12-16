@@ -2,11 +2,13 @@
 
 Date: 2026-12-13
 Status: superseded in part by ADR 0008 (the step list is now the real SKY UX waterfall; the excerpts and GitHub links stay)
+Reviewed and approved: 2026-12-15
 
 ## Context
 The plan for the Claude Code page was a click-through walkthrough on the SKY UX waterfall progress
 indicator, where each step's action opens the real file in a SKY modal. Neither `@skyux/progress-indicator`
-nor `@skyux/modals` is a direct dependency, and new packages need my yes.
+nor `@skyux/modals` is a direct dependency, and new packages need my yes. I asked for the remaining
+pages to be finished without me.
 
 ## Decision
 - The walkthrough is a numbered step list beside one step at a time, styled like the waterfall indicator:
