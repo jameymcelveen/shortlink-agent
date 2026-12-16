@@ -1,7 +1,7 @@
 # ADR 0004: How the agent is evaluated
 
 Date: 2026-12-13
-Status: accepted (decided while I was away; open to change on my review)
+Status: accepted
 
 ## Context
 The spec asks for 8 to 10 labeled cases, a separate runner and a printed pass rate, kept out of the normal
