@@ -1,13 +1,13 @@
 # ADR 0003: How the review agent is built
 
 Date: 2026-12-13
-Status: accepted (decided while I was away; open to change on my review)
+Status: accepted
 Reviewed and approved: 2026-12-15
 
 ## Context
 Slice 2 adds one agent that decides whether a new short link goes live. It calls Azure OpenAI, may read the
 page through one tool, and must never publish a risky link on its own. I asked for the slice to be built
-without me, and said to accept what could be accepted.
+autonomously, and said to accept what could be accepted.
 
 ## Decision
 - **Client.** The official `OpenAI` .NET package (2.15.0) against the Azure OpenAI v1 endpoint

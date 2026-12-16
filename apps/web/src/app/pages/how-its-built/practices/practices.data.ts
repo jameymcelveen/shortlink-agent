@@ -184,7 +184,7 @@ export const PRACTICES: readonly Practice[] = [
     title: 'Decisions are written down',
     points: [
       'Each choice with a trade-off gets a short ADR: context, decision, why',
-      'Decisions made while the owner was away say so, and stay open to review',
+      'Each ADR records when it was reviewed and approved',
     ],
     files: [{ label: 'ADR template', path: 'docs/adr/0000-template.md' }],
     art: 'practiceAdrs',

@@ -1,7 +1,7 @@
 # ADR 0005: The Dev workflow page is an animated pipeline
 
 Date: 2026-12-13
-Status: accepted (I asked for it; open to change on review)
+Status: accepted (I asked for it)
 Reviewed and approved: 2026-12-15
 
 ## Context

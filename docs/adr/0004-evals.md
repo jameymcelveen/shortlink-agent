@@ -1,7 +1,7 @@
 # ADR 0004: How the agent is evaluated
 
 Date: 2026-12-13
-Status: accepted (decided while I was away; open to change on my review)
+Status: accepted
 Reviewed and approved: 2026-12-15
 
 ## Context
