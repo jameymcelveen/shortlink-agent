@@ -1,7 +1,7 @@
 # ADR 0005: The Dev workflow page is an animated pipeline
 
 Date: 2026-12-13
-Status: accepted (I asked for it; open to change on review)
+Status: accepted (I asked for it)
 
 ## Context
 The plan was a click-through walkthrough on the SKY UX waterfall progress indicator. SKY meant that
