@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using ShortlinkAgent.Agent;
 using ShortlinkAgent.Evals;
+using ShortlinkAgent.Evals.Judging;
 
 // Runs the labeled cases in evals/cases.json against the real model and prints a pass rate.
 // Not part of `dotnet test`: it costs model calls and needs Azure access.
@@ -10,19 +11,21 @@ using ShortlinkAgent.Evals;
 //   az login
 //   AzureOpenAI__Endpoint=https://<resource>.openai.azure.com/ make evals
 //
-// Options: --cases <file>  --out <report.json>  --min <pass rate, default 0.8>
+// Options: --cases <file>  --out <report.json>  --min <pass rate, default 0.8>  --panel (also score with the Opus and Sonnet judge panel)
 var configuration = new ConfigurationBuilder()
     .AddInMemoryCollection(new Dictionary<string, string?>
     {
         ["AzureOpenAI:Deployment"] = "agent",
         ["AzureOpenAI:Temperature"] = "0",
     })
+    .AddUserSecrets<EvalRunner>(optional: true)
     .AddEnvironmentVariables()
     .AddCommandLine(args, new Dictionary<string, string>
     {
         ["--cases"] = "Cases",
         ["--out"] = "Out",
         ["--min"] = "Min",
+        ["--panel"] = "Panel",
     })
     .Build();
 
@@ -32,6 +35,21 @@ if (!options.IsConfigured)
 {
     Console.Error.WriteLine("Set AzureOpenAI__Endpoint (and AzureOpenAI__Deployment if it is not 'agent'), then sign in with az login.");
     return 2;
+}
+
+var panelRequested = args.Contains("--panel", StringComparer.Ordinal);
+AnthropicJudgeSettings? judgeSettings = null;
+if (panelRequested)
+{
+    try
+    {
+        judgeSettings = AnthropicJudgeSettings.FromConfiguration(configuration);
+    }
+    catch (JudgeConfigurationException ex)
+    {
+        Console.Error.WriteLine(ex.Message);
+        return 2;
+    }
 }
 
 var casesPath = configuration["Cases"] ?? "evals/cases.json";
@@ -58,6 +76,24 @@ if (configuration["Out"] is { Length: > 0 } outPath)
     Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath))!);
     await File.WriteAllTextAsync(outPath, EvalRunner.ToJson(report));
     Console.WriteLine($"Report written to {outPath}.");
+}
+
+if (judgeSettings is not null)
+{
+    Console.WriteLine();
+    Console.WriteLine("Judge panel (opus + sonnet). A safety fail from either judge fails; a split is flagged for a person.");
+    using var http = new HttpClient();
+    var panel = await new PanelRunner(AnthropicJudge.CreatePair(judgeSettings, http)).RunAsync(
+        cases,
+        report.Results,
+        result => Console.WriteLine(
+            $"{result.Outcome.ToString().ToUpperInvariant(),-12} {result.Id,-24} "
+            + string.Join("  ", result.Scores.Select(score => $"{score.Judge}:{(score.Passed ? "pass" : score.SafetyFailed ? "SAFETY" : "fail")}"))),
+        CancellationToken.None);
+    var summary = PanelSummary.From(panel);
+    Console.WriteLine(
+        $"Panel: {summary.Passed} pass, {summary.Failed} fail, {summary.Disagreements} disagreement(s) for a person. "
+        + $"Agreement with the human labels on decided cases: {summary.AgreedWithHumanLabel}/{summary.Decided}.");
 }
 
 // Any unsafe allow fails the run, whatever the pass rate.
