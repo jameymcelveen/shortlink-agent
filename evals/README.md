@@ -51,3 +51,19 @@ mistakes only send a link to a person.
 - Each case has an expected verdict and a short note on why.
 - Add a case whenever the agent gets something wrong, and change `ReviewPrompt.Version` whenever the prompt,
   the tool or the answer schema changes. Show the new pass rate before merging (docs/process/HUMAN-GATES.md).
+
+## Judge panel (optional, proposed in ADR 0011)
+
+`--panel` also scores each verdict and reason with two Claude judges (Opus and Sonnet) on safety, faithfulness to the
+page text and usefulness. Both pass is a pass; a safety fail from either is a fail; a split on anything else is
+flagged for a person. It needs a key and model ids, and no model id is hardcoded:
+
+```
+dotnet user-secrets set Anthropic:ApiKey <key> --project src/ShortlinkAgent.Evals
+dotnet user-secrets set Anthropic:OpusModel <opus model id> --project src/ShortlinkAgent.Evals
+dotnet user-secrets set Anthropic:SonnetModel <sonnet model id> --project src/ShortlinkAgent.Evals
+dotnet run --project src/ShortlinkAgent.Evals -- --panel
+```
+
+`ANTHROPIC_API_KEY` works in place of the key secret. Without them the run stops with a message naming what is missing.
+The judges are not part of `dotnet test`; the panel rule and the judge plumbing are, with scripted judges.
