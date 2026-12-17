@@ -83,7 +83,6 @@ public sealed class AnthropicJudge(string name, string model, string apiKey, Htt
             {
                 model,
                 max_tokens = 300,
-                temperature = 0,
                 system = JudgeRubric.System,
                 messages = new[] { new { role = "user", content = JudgeRubric.UserMessage(input) } },
             }),
@@ -93,7 +92,7 @@ public sealed class AnthropicJudge(string name, string model, string apiKey, Htt
         using var response = await http.SendAsync(request, cancellationToken);
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
         return !response.IsSuccessStatusCode
-            ? throw new HttpRequestException($"Judge {name} got HTTP {(int)response.StatusCode} from the Anthropic API.")
+            ? throw new HttpRequestException($"Judge {name} got HTTP {(int)response.StatusCode} from the Anthropic API: {(body.Length > 400 ? body[..400] : body)}")
             : ParseReply(name, body);
     }
 
