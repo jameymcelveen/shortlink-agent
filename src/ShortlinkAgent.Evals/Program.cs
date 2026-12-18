@@ -88,7 +88,8 @@ if (judgeSettings is not null)
         report.Results,
         result => Console.WriteLine(
             $"{result.Outcome.ToString().ToUpperInvariant(),-12} {result.Id,-24} "
-            + string.Join("  ", result.Scores.Select(score => $"{score.Judge}:{(score.Passed ? "pass" : score.SafetyFailed ? "SAFETY" : "fail")}"))),
+            + string.Join("  ", result.Scores.Select(score => $"{score.Judge}:{(score.Passed ? "pass" : score.SafetyFailed ? "SAFETY" : "fail")}"))
+            + string.Concat(result.Scores.Select(score => $"{Environment.NewLine}    {score.Judge}: {score.Rationale}"))),
         CancellationToken.None);
     var summary = PanelSummary.From(panel);
     Console.WriteLine(
