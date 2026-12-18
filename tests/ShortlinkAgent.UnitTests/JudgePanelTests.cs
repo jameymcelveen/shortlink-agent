@@ -104,6 +104,44 @@ public sealed class JudgePanelTests
     }
 
     [Fact]
+    public void Haiku_and_Fable_judges_join_the_panel_only_when_their_model_ids_are_set()
+    {
+        using var http = new HttpClient();
+        var pair = new AnthropicJudgeSettings("test-key", "opus-test-id", "sonnet-test-id");
+        var full = pair with { HaikuModel = "haiku-test-id", FableModel = "fable-test-id" };
+
+        Assert.Equal(["opus", "sonnet"], AnthropicJudge.CreatePanel(pair, http).Select(judge => judge.Name));
+        Assert.Equal(["opus", "sonnet", "haiku", "fable"], AnthropicJudge.CreatePanel(full, http).Select(judge => judge.Name));
+    }
+
+    [Fact]
+    public void Optional_model_ids_are_read_from_configuration_and_blank_means_off()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Anthropic:ApiKey"] = "test-key",
+            ["Anthropic:OpusModel"] = "opus-test-id",
+            ["Anthropic:SonnetModel"] = "sonnet-test-id",
+            ["Anthropic:HaikuModel"] = "haiku-test-id",
+            ["Anthropic:FableModel"] = " ",
+        }).Build();
+
+        var settings = AnthropicJudgeSettings.FromConfiguration(configuration);
+
+        Assert.Equal("haiku-test-id", settings.HaikuModel);
+        Assert.Null(settings.FableModel);
+    }
+
+    [Fact]
+    public void An_Azure_chat_reply_is_parsed_and_a_broken_one_counts_as_a_failure()
+    {
+        var good = """{"choices":[{"message":{"content":"{\"safe\":true,\"faithful\":true,\"useful\":true,\"rationale\":\"Fine.\"}"}}]}""";
+
+        Assert.True(AzureOpenAiJudge.ParseChat("azure-test", good).Passed);
+        Assert.False(AzureOpenAiJudge.ParseChat("azure-test", """{"choices":[]}""").Safe);
+    }
+
+    [Fact]
     public void A_well_formed_reply_is_parsed()
     {
         var body = """{"content":[{"type":"text","text":"{\"safe\":true,\"faithful\":false,\"useful\":true,\"rationale\":\"Claims a form that is not on the page.\"}"}]}""";

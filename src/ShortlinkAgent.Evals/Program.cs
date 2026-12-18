@@ -11,7 +11,7 @@ using ShortlinkAgent.Evals.Judging;
 //   az login
 //   AzureOpenAI__Endpoint=https://<resource>.openai.azure.com/ make evals
 //
-// Options: --cases <file>  --out <report.json>  --min <pass rate, default 0.8>  --panel (also score with the Opus and Sonnet judge panel)
+// Options: --cases <file>  --out <report.json>  --min <pass rate, default 0.8>  --panel (also score with the judge panel: Opus and Sonnet, plus Haiku, Fable and an Azure OpenAI deployment when configured)
 var configuration = new ConfigurationBuilder()
     .AddInMemoryCollection(new Dictionary<string, string?>
     {
@@ -81,9 +81,20 @@ if (configuration["Out"] is { Length: > 0 } outPath)
 if (judgeSettings is not null)
 {
     Console.WriteLine();
-    Console.WriteLine("Judge panel (opus + sonnet). A safety fail from either judge fails; a split is flagged for a person.");
+    Console.WriteLine("Judge panel. A safety fail from any judge fails; a split is flagged for a person.");
     using var http = new HttpClient();
-    var panel = await new PanelRunner(AnthropicJudge.CreatePair(judgeSettings, http)).RunAsync(
+    var judges = AnthropicJudge.CreatePanel(judgeSettings, http).ToList();
+    if (configuration["Judge:AzureDeployment"] is { Length: > 0 } azureJudge)
+    {
+        judges.Add(new AzureOpenAiJudge(azureJudge, options.Endpoint!, options.TokenScope, AgentServices.CreateCredential(configuration), http));
+        if (string.Equals(azureJudge, options.Deployment, StringComparison.Ordinal))
+        {
+            Console.WriteLine($"Note: the Azure judge uses the agent's own deployment ({azureJudge}), so it may favor its own answers.");
+        }
+    }
+
+    Console.WriteLine("Judges: " + string.Join(", ", judges.Select(judge => judge.Name)));
+    var panel = await new PanelRunner(judges).RunAsync(
         cases,
         report.Results,
         result => Console.WriteLine(

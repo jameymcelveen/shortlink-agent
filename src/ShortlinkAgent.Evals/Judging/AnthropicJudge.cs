@@ -33,8 +33,10 @@ public static class JudgeRubric
 }
 
 /// <summary>Where the real judges find their key and model ids. No model id has a default here, on purpose.</summary>
-public sealed record AnthropicJudgeSettings(string ApiKey, string OpusModel, string SonnetModel)
+public sealed record AnthropicJudgeSettings(string ApiKey, string OpusModel, string SonnetModel, string? HaikuModel = null, string? FableModel = null)
 {
+    private static string? Optional(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
+
     public static AnthropicJudgeSettings FromConfiguration(IConfiguration configuration)
     {
         var key = configuration["Anthropic:ApiKey"] ?? configuration["ANTHROPIC_API_KEY"];
@@ -58,7 +60,7 @@ public sealed record AnthropicJudgeSettings(string ApiKey, string OpusModel, str
 
         return missing.Count > 0
             ? throw new JudgeConfigurationException("The judge panel needs " + string.Join("; ", missing) + ".")
-            : new AnthropicJudgeSettings(key!, opus!, sonnet!);
+            : new AnthropicJudgeSettings(key!, opus!, sonnet!, Optional(configuration["Anthropic:HaikuModel"]), Optional(configuration["Anthropic:FableModel"]));
     }
 }
 
@@ -74,6 +76,23 @@ public sealed class AnthropicJudge(string name, string model, string apiKey, Htt
         new AnthropicJudge("opus", settings.OpusModel, settings.ApiKey, http),
         new AnthropicJudge("sonnet", settings.SonnetModel, settings.ApiKey, http),
     ];
+
+    /// <summary>The Opus and Sonnet pair, plus a Haiku judge and a Fable judge when their model ids are set.</summary>
+    public static IReadOnlyList<IJudge> CreatePanel(AnthropicJudgeSettings settings, HttpClient http)
+    {
+        var judges = CreatePair(settings, http).ToList();
+        if (settings.HaikuModel is not null)
+        {
+            judges.Add(new AnthropicJudge("haiku", settings.HaikuModel, settings.ApiKey, http));
+        }
+
+        if (settings.FableModel is not null)
+        {
+            judges.Add(new AnthropicJudge("fable", settings.FableModel, settings.ApiKey, http));
+        }
+
+        return judges;
+    }
 
     public async Task<JudgeScore> JudgeAsync(JudgeInput input, CancellationToken cancellationToken)
     {
@@ -112,6 +131,19 @@ public sealed class AnthropicJudge(string name, string model, string apiKey, Htt
                 }
             }
 
+            return ParseJudgeText(judge, text);
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or ArgumentOutOfRangeException or IndexOutOfRangeException)
+        {
+            return new JudgeScore(judge, false, false, false, "Judge reply could not be read; counted as a failure for a person to check.");
+        }
+    }
+
+    /// <summary>Reads the judge's own JSON answer out of its text. Anything unreadable counts as a failure.</summary>
+    public static JudgeScore ParseJudgeText(string judge, string text)
+    {
+        try
+        {
             var start = text.IndexOf('{', StringComparison.Ordinal);
             var end = text.LastIndexOf('}');
             using var answer = JsonDocument.Parse(text[start..(end + 1)]);
